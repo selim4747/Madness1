@@ -18899,6 +18899,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 9069298267630029929, guid: 34460963316b94e3abe9cdf741a5f921, type: 3}
+      propertyPath: m_UsedByEffector
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: -4964481646551584346, guid: 179cb8c836c678a43adddfc8fe8c6b2a, type: 3}
       propertyPath: m_Size.x
       value: 0.49
@@ -27942,7 +27946,7 @@ BoxCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: 0.070762634, y: -1.7939074}
+  m_Offset: {x: 0, y: -0.56}
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0.5, y: 0.5}
@@ -27952,7 +27956,7 @@ BoxCollider2D:
     drawMode: 0
     adaptiveTiling: 0
   m_AutoTiling: 0
-  m_Size: {x: 0.990963, y: 0.20919514}
+  m_Size: {x: 0.27, y: 0.09}
   m_EdgeRadius: 0
 --- !u!1 &1873830215
 GameObject:
