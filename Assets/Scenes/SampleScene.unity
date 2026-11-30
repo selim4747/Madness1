@@ -8220,8 +8220,8 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 1, y: 1, z: 0.2}
-  m_Center: {x: 0, y: 0, z: 0}
+  m_Size: {x: 0.3074145, y: 0.31166545, z: 0.2}
+  m_Center: {x: 0.54174757, y: 0.3441702, z: 0}
 --- !u!1001 &548696852
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -22031,7 +22031,7 @@ BoxCollider2D:
     drawMode: 0
     adaptiveTiling: 0
   m_AutoTiling: 0
-  m_Size: {x: 5.14, y: 2.44}
+  m_Size: {x: 5, y: 2.44}
   m_EdgeRadius: 0
 --- !u!1001 &1471812307
 PrefabInstance:
@@ -23920,7 +23920,6 @@ GameObject:
   m_Component:
   - component: {fileID: 1586456514}
   - component: {fileID: 1586456515}
-  - component: {fileID: 1586456518}
   m_Layer: 0
   m_Name: Masa
   m_TagString: Untagged
@@ -24012,27 +24011,6 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
---- !u!65 &1586456518
-BoxCollider:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1586456513}
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_IsTrigger: 1
-  m_ProvidesContacts: 0
-  m_Enabled: 1
-  serializedVersion: 3
-  m_Size: {x: 5.14, y: 2.44, z: 0.2}
-  m_Center: {x: 0, y: 1.2, z: 0}
 --- !u!1 &1586803165
 GameObject:
   m_ObjectHideFlags: 0
@@ -30153,7 +30131,6 @@ GameObject:
   m_Component:
   - component: {fileID: 2023132164}
   - component: {fileID: 2023132165}
-  - component: {fileID: 2023132167}
   m_Layer: 0
   m_Name: Hali
   m_TagString: Untagged
@@ -30235,27 +30212,6 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
---- !u!65 &2023132167
-BoxCollider:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2023132163}
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_IsTrigger: 0
-  m_ProvidesContacts: 0
-  m_Enabled: 1
-  serializedVersion: 3
-  m_Size: {x: 0.64, y: 4.15, z: 0.2}
-  m_Center: {x: 0, y: 0, z: 0}
 --- !u!1 &2027351392
 GameObject:
   m_ObjectHideFlags: 0
