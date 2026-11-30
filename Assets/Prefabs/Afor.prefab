@@ -32,7 +32,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 24.68976, y: 14.87178, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalScale: {x: 2, y: 2, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 37526595789050194}
@@ -87,7 +87,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 5816501137434817757, guid: 42ca25de16fbb534ba6042f7ea40cfbd, type: 3}
+  m_Sprite: {fileID: -6520526123352331254, guid: 30c9cef049ac740eeb686c204ac5b0eb, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -139,6 +139,8 @@ MonoBehaviour:
   aforFesliSprite: {fileID: 5816501137434817757, guid: 42ca25de16fbb534ba6042f7ea40cfbd, type: 3}
   aforFessizSprite: {fileID: 5816501137434817757, guid: 42ca25de16fbb534ba6042f7ea40cfbd, type: 3}
   animator: {fileID: 0}
+  varsayilanCinsiyet: 1
+  varsayilanYasGrubu: 3
 --- !u!58 &1137791690344521489
 CircleCollider2D:
   m_ObjectHideFlags: 0
