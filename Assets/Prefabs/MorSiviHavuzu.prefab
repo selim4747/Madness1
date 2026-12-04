@@ -106,7 +106,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::MorSiviHavuzu
   dogumSuresi: 4
   kaybolmaSuresi: 0.45
-  siviRenderer: {fileID: 0}
+  siviRenderer: {fileID: 6424656197014683740}
   nabizHizi: 6
   nabizGenligi: 0.08
   dokulmeSesi: {fileID: 0}

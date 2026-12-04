@@ -41,7 +41,7 @@ public class KasaEtkilesim : MonoBehaviour
     public Button mesaiBitirButonu;
     public TextMeshProUGUI mesaiBitirButonuYazisi;
     private float mesaiSayaci = 0f;
-    private float mesaiIcinGerekenSure = 120f;
+    private float mesaiIcinGerekenSure = 30f;
     private bool mesaiKilidiAcik = false;
 
     [Header("Kasa Donanımları")]

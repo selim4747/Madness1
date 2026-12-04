@@ -82,7 +82,7 @@ SpriteRenderer:
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: 0
+  m_SortingOrder: 1
   m_MaskInteraction: 0
   m_Sprite: {fileID: 4326872430171513394, guid: 6e96a8acd8126f345b469880c357b2a8, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -178,6 +178,12 @@ MonoBehaviour:
   defaultSpeed: 2
   data: {fileID: 11400000, guid: 79292ef417289754db80c791db0f0fc5, type: 2}
   bodyRenderer: {fileID: 4366537619429480985}
+  hareketAnimasyonu: {fileID: 0}
   enemyProjectilePrefab: {fileID: 0}
   firePoint: {fileID: 0}
   animator: {fileID: 0}
+  onSprite: {fileID: 0}
+  arkaSprite: {fileID: 0}
+  onDashSprite: {fileID: 0}
+  arkaDashSprite: {fileID: 0}
+  dashHazirlikRengi: {r: 0.85, g: 0.45, b: 1, a: 1}
