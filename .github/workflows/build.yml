@@ -18,14 +18,10 @@ jobs:
   build:
     name: Build (${{ matrix.targetPlatform }})
     runs-on: ubuntu-latest
-    if: ${{ github.event.inputs.platform == 'all' || github.event.inputs.platform == matrix.targetPlatform || github.event_name != 'workflow_dispatch' }}
     strategy:
       fail-fast: false
       matrix:
-        targetPlatform:
-          - Android
-          - StandaloneWindows64
-          - StandaloneOSX
+        targetPlatform: ${{ fromJson((inputs.platform == 'all' || inputs.platform == '') && '["Android","StandaloneWindows64","StandaloneOSX"]' || format('["{0}"]', inputs.platform)) }}
 
     steps:
       - name: Repoyu indir
