@@ -1,0 +1,20 @@
+name: Unity Lisans Al
+
+on:
+  workflow_dispatch:
+
+jobs:
+  lisans:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Aktivasyon dosyasi iste
+        id: getLicense
+        uses: game-ci/unity-request-activation-file@v2
+        with:
+          unityVersion: 6000.4.6f1
+
+      - name: ALF dosyasini yukle
+        uses: actions/upload-artifact@v4
+        with:
+          name: Unity-ALF
+          path: ${{ steps.getLicense.outputs.filePath }}
