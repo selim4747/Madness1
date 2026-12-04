@@ -5,7 +5,7 @@ using UnityEngine;
 [CreateAssetMenu(fileName = "BossData", menuName = "Delilik/Boss Data")]
 public class BossData : ScriptableObject
 {
-    [Header("Taban istatistikler (Gun 10)")]
+    [Header("Taban istatistikler (Gun 10 ve oncesi)")]
     public float baseHealth = 200f;
     public float baseDamage = 3f;
     public float baseMoveSpeed = 1.8f;
@@ -16,7 +16,7 @@ public class BossData : ScriptableObject
     public float healthGrowthPerDay = 1.07f;
     public float damageGrowthPerDay = 1.04f;
 
-    [Header("Faz 2 — destek canavar cagirma")]
+    [Header("Destek canavar / Mor sivi cagirma")]
     public float minionSummonInterval = 4f;
     public int maxSimultaneousMinions = 3;
 
@@ -39,11 +39,12 @@ public class BossData : ScriptableObject
 
     public float GetHealthForDay(int day)
     {
-        return baseHealth * Mathf.Pow(healthGrowthPerDay, day - 10);
+        // 5. gunde (10'dan once) cikinca can/hasar kuculmesin diye 0'dan kucuk us engellenir.
+        return baseHealth * Mathf.Pow(healthGrowthPerDay, Mathf.Max(0, day - 10));
     }
 
     public float GetDamageForDay(int day)
     {
-        return baseDamage * Mathf.Pow(damageGrowthPerDay, day - 10);
+        return baseDamage * Mathf.Pow(damageGrowthPerDay, Mathf.Max(0, day - 10));
     }
 }

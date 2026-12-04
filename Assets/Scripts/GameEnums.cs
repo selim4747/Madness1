@@ -7,21 +7,21 @@ public enum GamePhase
     Tutorial,
     Day,
     Night,
-    DayToNight,     // gunes batisi animasyonu
-    NightToDay,     // gunes dogusu animasyonu
-    DaySummary,     // gun sonu ozet ekrani
+    DayToNight, // gunes batisi animasyonu
+    NightToDay, // gunes dogusu animasyonu
+    DaySummary, // gun sonu ozet ekrani
     Paused,
-    StoryEnding     // hikaye finali
+    StoryEnding // hikaye finali
 }
 
 /// <summary>5 nadirlik seviyesi. Kitabin SABIT kimligidir, restock'ta degismez.</summary>
 public enum Rarity
 {
-    Common,     // Siradan  — 1x  -> 40 Para
-    Rare,       // Nadir    — 2x  -> 80 Para
-    Epic,       // Epik     — 3x  -> 120 Para
-    Legendary,  // Efsanevi — 5x  -> 200 Para
-    Mythic      // Mitik    — 8x  -> 320 Para
+    Common,    // Siradan — 1x -> 40 Para
+    Rare,      // Nadir — 2x -> 80 Para
+    Epic,      // Epik — 3x -> 120 Para
+    Legendary, // Efsanevi — 5x -> 200 Para
+    Mythic     // Mitik — 8x -> 320 Para
 }
 
 /// <summary>3 musteri tipi. Dagilim: %60 / %30 / %10.</summary>
@@ -33,8 +33,8 @@ public enum WeaponType { Pistol, Rifle, Shotgun }
 /// <summary>Silah kademesi. Ust kademe alininca alt kademe otomatik degisir.</summary>
 public enum WeaponTier { Mk1 = 1, Mk2 = 2, Mk3 = 3 }
 
-/// <summary>4 canavar tipi.</summary>
-public enum EnemyType { FastWeak, SlowStrong, Ranged, Tank }
+/// <summary>Canavar tipleri. Yeni tipler HER ZAMAN en sona eklenmeli (Inspector kaymasin).</summary>
+public enum EnemyType { FastWeak, SlowStrong, Ranged, Tank, BossYardimci }
 
 /// <summary>Karakter yukseltme dallari.</summary>
 public enum StatType { Health, Damage, Speed }
@@ -48,11 +48,11 @@ public enum DealerOffer { BloodTrade, DoubleOrNothing, MysteryBag }
 /// <summary>Basarim kategorileri.</summary>
 public enum AchievementCategory
 {
-    Economy,      // Ekonomi
-    Survival,     // Hayatta kalma
-    Social,       // Sosyal
-    Risk,         // Risk
-    Collection    // Koleksiyon
+    Economy,    // Ekonomi
+    Survival,   // Hayatta kalma
+    Social,     // Sosyal
+    Risk,       // Risk
+    Collection  // Koleksiyon
 }
 
 /// <summary>
@@ -105,10 +105,10 @@ public enum GameLanguage { Turkish = 0, English = 1 }
 /// NPCKimligi.yas alanindan otomatik hesaplanir (bkz. NPCKimligi.GetYasGrubu).</summary>
 public enum YasGrubu
 {
-    Cocuk,          // 10-15
-    Genc,           // 16-20
-    GencYetiskin,   // 21-30
-    Yetiskin,       // 30-45 (sinirdaki 30 GencYetiskin'e sayilir, siralamada once o kontrol edilir)
-    OrtaYas,        // 45-60
-    Yasli           // 60+
+    Cocuk,        // 10-15
+    Genc,         // 16-20
+    GencYetiskin, // 21-30
+    Yetiskin,     // 30-45 (sinirdaki 30 GencYetiskin'e sayilir, siralamada once o kontrol edilir)
+    OrtaYas,      // 45-60
+    Yasli         // 60+
 }

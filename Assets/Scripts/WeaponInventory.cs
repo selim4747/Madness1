@@ -1,4 +1,4 @@
-﻿// WeaponInventory.cs — Oyuncunun silah envanteri
+﻿// WeaponInventory.cs — Oyuncunun silah envanteri (Gunduz bos el, gece otomatik kusanma)
 // NJG Games | Delilik | Unity 6 | UTF-8 with BOM
 using UnityEngine;
 using System.Collections.Generic;
@@ -11,13 +11,14 @@ public class WeaponInventory : MonoBehaviour
     [SerializeField] private List<WeaponData> allWeapons = new List<WeaponData>();
 
     [Header("Baslangic")]
-    [SerializeField] private WeaponData starterWeapon;   // Tabanca Mk1 — Gun 1'de ucretsiz
+    [SerializeField] private WeaponData starterWeapon; // Tabanca Mk1 — Gun 1'de ucretsiz
 
     [Header("Gorsel")]
     [SerializeField] private SpriteRenderer weaponRenderer;
 
     [Header("Faz davranisi")]
     [SerializeField] private bool autoUnequipAtDay = true;
+    [SerializeField] private bool autoEquipAtNight = true;
 
     /// <summary>WeaponType basina sahip olunan TEK silah (kademe otomatik yukselir).</summary>
     private readonly Dictionary<WeaponType, WeaponData> owned = new Dictionary<WeaponType, WeaponData>();
@@ -26,10 +27,18 @@ public class WeaponInventory : MonoBehaviour
     public bool HasAnyWeapon { get { return owned.Count > 0; } }
     public List<WeaponData> AllWeapons { get { return allWeapons; } }
 
+    private bool hasPreferredWeapon;
+    private WeaponType preferredWeaponType = WeaponType.Pistol;
+
+    private bool IsNightNow => GameManager.Instance != null && GameManager.Instance.CurrentPhase == GamePhase.Night;
+
     private void Awake()
     {
         if (Instance != null && Instance != this) { Destroy(gameObject); return; }
         Instance = this;
+        ResolveWeaponRendererIfNeeded();
+        if (autoUnequipAtDay && weaponRenderer != null)
+            weaponRenderer.enabled = false;
     }
 
     private void Start()
@@ -42,9 +51,7 @@ public class WeaponInventory : MonoBehaviour
         if (!HasAnyWeapon && starterWeapon != null)
             GrantWeapon(starterWeapon);
 
-        if (autoUnequipAtDay && GameManager.Instance != null &&
-            GameManager.Instance.CurrentPhase == GamePhase.Day)
-            Unequip();
+        ApplyPhaseWeaponState(GameManager.Instance != null ? GameManager.Instance.CurrentPhase : GamePhase.Day);
     }
 
     private void OnDestroy()
@@ -55,8 +62,37 @@ public class WeaponInventory : MonoBehaviour
 
     private void HandlePhaseChanged(GamePhase phase)
     {
-        if (autoUnequipAtDay && phase == GamePhase.Day)
+        ApplyPhaseWeaponState(phase);
+    }
+
+    private void ApplyPhaseWeaponState(GamePhase phase)
+    {
+        if (phase == GamePhase.Night)
+        {
+            if (autoEquipAtNight && HasAnyWeapon)
+                EquipPreferredOrFirst();
+        }
+        else if (autoUnequipAtDay)
+        {
             Unequip();
+        }
+    }
+
+    private void EquipPreferredOrFirst()
+    {
+        if (hasPreferredWeapon && owned.ContainsKey(preferredWeaponType))
+        {
+            EquipInternal(preferredWeaponType);
+            return;
+        }
+
+        foreach (KeyValuePair<WeaponType, WeaponData> pair in owned)
+        {
+            preferredWeaponType = pair.Key;
+            hasPreferredWeapon = true;
+            EquipInternal(pair.Key);
+            return;
+        }
     }
 
     /// <summary>Bu silaha sahip miyiz (ayni tip, ayni veya ust kademe)?</summary>
@@ -100,7 +136,6 @@ public class WeaponInventory : MonoBehaviour
 
         PlayerProgressStats.AddWeaponPurchased();
 
-        // Kac FARKLI tip Mk3'e ulasti — bu kademe SETLENIR (increment degil).
         int mk3Sayisi = 0;
         foreach (WeaponType tip in System.Enum.GetValues(typeof(WeaponType)))
         {
@@ -116,16 +151,33 @@ public class WeaponInventory : MonoBehaviour
     private void GrantWeapon(WeaponData weapon)
     {
         owned[weapon.type] = weapon;
+        preferredWeaponType = weapon.type;
+        hasPreferredWeapon = true;
 
-        if (autoUnequipAtDay && GameManager.Instance != null &&
-            GameManager.Instance.CurrentPhase == GamePhase.Day)
+        if (autoUnequipAtDay && !IsNightNow)
             Unequip();
         else
-            Equip(weapon.type);
+            EquipInternal(weapon.type);
     }
 
     /// <summary>MarketUI'daki "Kusan" butonundan cagrilir.</summary>
     public void Equip(WeaponType type)
+    {
+        if (!owned.ContainsKey(type)) return;
+
+        preferredWeaponType = type;
+        hasPreferredWeapon = true;
+
+        if (autoUnequipAtDay && !IsNightNow)
+        {
+            Unequip();
+            return;
+        }
+
+        EquipInternal(type);
+    }
+
+    private void EquipInternal(WeaponType type)
     {
         WeaponData data;
         if (!owned.TryGetValue(type, out data)) return;
@@ -138,6 +190,7 @@ public class WeaponInventory : MonoBehaviour
     public void Unequip()
     {
         Equipped = null;
+        ResolveWeaponRendererIfNeeded();
         if (weaponRenderer != null)
             weaponRenderer.enabled = false;
     }
@@ -147,11 +200,15 @@ public class WeaponInventory : MonoBehaviour
         ResolveWeaponRendererIfNeeded();
         if (weaponRenderer == null) return;
 
-        // Sprite atanmamissa sahnedeki mevcut gorunumu bozma.
-        // Sprite atanmis bir WeaponData geldiginde gorunumu degistir.
-        if (weapon == null || weapon.weaponSprite == null) return;
+        if (weapon == null)
+        {
+            weaponRenderer.enabled = false;
+            return;
+        }
 
-        weaponRenderer.sprite = weapon.weaponSprite;
+        if (weapon.weaponSprite != null)
+            weaponRenderer.sprite = weapon.weaponSprite;
+
         weaponRenderer.enabled = true;
     }
 
@@ -183,13 +240,16 @@ public class WeaponInventory : MonoBehaviour
             if (found != null) owned[found.type] = found;
         }
 
-        if (data.equippedWeaponType >= 0)
-            Equip((WeaponType)data.equippedWeaponType);
-        else
-            Unequip();
+        if (!HasAnyWeapon && starterWeapon != null)
+            owned[starterWeapon.type] = starterWeapon;
 
-        // Bozuk kayit korumasi
-        if (!HasAnyWeapon && starterWeapon != null) GrantWeapon(starterWeapon);
+        if (data.equippedWeaponType >= 0 && owned.ContainsKey((WeaponType)data.equippedWeaponType))
+        {
+            preferredWeaponType = (WeaponType)data.equippedWeaponType;
+            hasPreferredWeapon = true;
+        }
+
+        ApplyPhaseWeaponState(GameManager.Instance != null ? GameManager.Instance.CurrentPhase : GamePhase.Day);
     }
 
     public void WriteToSave(SaveData data)
@@ -204,7 +264,12 @@ public class WeaponInventory : MonoBehaviour
             data.ownedWeapons.Add(entry);
         }
 
-        data.equippedWeaponType = Equipped != null ? (int)Equipped.type : -1;
+        if (Equipped != null)
+            data.equippedWeaponType = (int)Equipped.type;
+        else if (hasPreferredWeapon)
+            data.equippedWeaponType = (int)preferredWeaponType;
+        else
+            data.equippedWeaponType = -1;
     }
 
     private WeaponData FindWeapon(WeaponType type, WeaponTier tier)

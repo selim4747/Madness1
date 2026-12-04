@@ -1,4 +1,4 @@
-// GameManager.cs — Merkezi oyun akisi kontrolcusu
+﻿// GameManager.cs — Merkezi oyun akisi kontrolcusu
 // NJG Games | Delilik | Unity 6 | UTF-8 with BOM
 using UnityEngine;
 using Madness.Mods;
@@ -9,10 +9,10 @@ public class GameManager : MonoBehaviour
     public static GameManager Instance { get; private set; }
 
     [Header("Zamanlama")]
-    [SerializeField] private float dayDurationSeconds = 180f;  // sabit 3 dakika
+    [SerializeField] private float dayDurationSeconds = 30f; // demo icin 30 saniye (Inspector'dan da kontrol et!)
 
     [Header("Boss")]
-    [SerializeField] private int bossEveryNDays = 10;
+    [SerializeField] private int bossEveryNDays = 5; // 5. gece boss (Inspector'dan da kontrol et!)
 
     [Header("Gun basi konumu")]
     [Tooltip("Her gun basinda (ve gun yeniden baslayinca) oyuncu buraya isinlanir.")]
@@ -97,6 +97,7 @@ public class GameManager : MonoBehaviour
         }
 
         SetPhase(GamePhase.DayToNight);
+        GeceIcinInsanlariTemizle();
 
         // Bugun icin oynatilmamis bir cutscene varsa, geceye gecmeden ONCE oynatilir.
         StoryCutsceneData cutscene = StoryManager.Instance != null ? StoryManager.Instance.FindCutsceneForDay(CurrentDay) : null;
@@ -121,12 +122,33 @@ public class GameManager : MonoBehaviour
 
     private void BeginNight()
     {
+        GeceIcinInsanlariTemizle();
         SetPhase(GamePhase.Night);
         WaveManager.Instance.StartNight(CurrentDay, IsBossNight(CurrentDay));
     }
 
+    /// <summary>Gece baslarken dukkanda kalan tum musterileri, Afor'u ve hikaye konuklarini temizler.</summary>
+    private void GeceIcinInsanlariTemizle()
+    {
+        if (CustomerSpawner.Instance != null)
+            CustomerSpawner.Instance.ClearAllCustomers();
+
+        CustomerController[] kalanMusteriler = FindObjectsByType<CustomerController>(FindObjectsSortMode.None);
+        for (int i = 0; i < kalanMusteriler.Length; i++)
+            if (kalanMusteriler[i] != null) Destroy(kalanMusteriler[i].gameObject);
+
+        StoryNPCController[] hikayeNpcler = FindObjectsByType<StoryNPCController>(FindObjectsSortMode.None);
+        for (int i = 0; i < hikayeNpcler.Length; i++)
+            if (hikayeNpcler[i] != null) Destroy(hikayeNpcler[i].gameObject);
+
+        GeciciHikayeKonuguController[] konuklar = FindObjectsByType<GeciciHikayeKonuguController>(FindObjectsSortMode.None);
+        for (int i = 0; i < konuklar.Length; i++)
+            if (konuklar[i] != null) Destroy(konuklar[i].gameObject);
+    }
+
     public bool IsBossNight(int day)
     {
+        if (bossEveryNDays <= 0) return false;
         return day % bossEveryNDays == 0;
     }
 
@@ -140,7 +162,7 @@ public class GameManager : MonoBehaviour
     public void StartNewDay()
     {
         CurrentDay++;
-        PlayerProgressStats.SetHighestDay(CurrentDay);   // tek gercek kaynak
+        PlayerProgressStats.SetHighestDay(CurrentDay); // tek gercek kaynak
         PlayerProgressStats.ResetDailyCounters();
         DayContext dayContext = ModEventBus.Publish(new DayContext { Day = CurrentDay, DurationSeconds = dayDurationSeconds });
         if (dayContext.Cancelled) return;
@@ -199,7 +221,7 @@ public class GameManager : MonoBehaviour
             ToastNotification.Instance.Show("Oldun — gunun basina donuldu.", 4f);
 
         SetPhase(GamePhase.Day);
-        OnDayChanged?.Invoke(CurrentDay);   // KRITIK: yoksa musteri spawn dongusu baslamaz
+        OnDayChanged?.Invoke(CurrentDay); // KRITIK: yoksa musteri spawn dongusu baslamaz
     }
 
     /// <summary>Hikaye finali tetiklendiginde StoryManager cagirir.</summary>

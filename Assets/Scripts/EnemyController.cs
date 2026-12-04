@@ -1,10 +1,12 @@
-﻿// EnemyController.cs — Canavar yapay zekasi (NavMesh, havuz uyumlu)
+﻿// EnemyController.cs — Canavar yapay zekasi (NavMesh, havuz uyumlu, dash + on/arka gorunum)
 // NJG Games | Delilik | Unity 6 | UTF-8 with BOM
 using UnityEngine;
 using Madness.Mods;
 
 public class EnemyController : NavMeshMover
 {
+    private enum DashDurumu { Yok, Hazirlik, Atiliyor }
+
     [Header("Veri")]
     [SerializeField] private EnemyData data;
 
@@ -17,6 +19,18 @@ public class EnemyController : NavMeshMover
     [Tooltip("Animator Controller HENUZ yoksa bos birak — kod otomatik atlar, hata vermez.")]
     [SerializeField] private Animator animator;
 
+    [Header("Yonlu Gorunumler (Opsiyonel — bos birakilirsa mevcut sprite korunur)")]
+    [Tooltip("Asagi / oyuncuya dogru hareket ederken (onden gorunum).")]
+    [SerializeField] private Sprite onSprite;
+    [Tooltip("Yukari / sirti donuk hareket ederken (arkadan gorunum).")]
+    [SerializeField] private Sprite arkaSprite;
+    [Tooltip("Asagi / one dogru dash atarken (bos birakilirsa onSprite kullanilir).")]
+    [SerializeField] private Sprite onDashSprite;
+    [Tooltip("Yukari / arkaya dogru dash atarken (bos birakilirsa arkaSprite kullanilir).")]
+    [SerializeField] private Sprite arkaDashSprite;
+    [Tooltip("Dash oncesi kisa hazirlikta karakterin alacagi uyari rengi.")]
+    [SerializeField] private Color dashHazirlikRengi = new Color(0.85f, 0.45f, 1f);
+
     public EnemyType Type { get { return data != null ? data.type : EnemyType.FastWeak; } }
     public bool IsAlive { get; private set; }
     public bool IsElite { get; private set; }
@@ -26,6 +40,14 @@ public class EnemyController : NavMeshMover
     private float currentDamage;
     private float attackTimer;
     private Transform player;
+
+    // Dash durumu
+    private DashDurumu dashDurumu = DashDurumu.Yok;
+    private float dashCooldownTimer;
+    private float dashTimer;
+    private Vector2 dashDirection;
+    private bool dashVurdu;
+    private bool yukariBakiyorMu;
 
     /// <summary>Havuzdan alinip sahneye konunca cagrilir.</summary>
     public void Initialize(int day, float healthMultiplier = 1f, float damageMultiplier = 1f)
@@ -39,7 +61,18 @@ public class EnemyController : NavMeshMover
         IsAlive = true;
         IsElite = false;
 
-        if (bodyRenderer != null) bodyRenderer.color = Color.white;
+        dashDurumu = DashDurumu.Yok;
+        dashCooldownTimer = 0.8f; // Dogar dogmaz ilk karede dash atmasin
+        dashTimer = 0f;
+        dashDirection = Vector2.down;
+        dashVurdu = false;
+        yukariBakiyorMu = false;
+
+        if (bodyRenderer != null)
+        {
+            bodyRenderer.color = Color.white;
+            if (onSprite != null) bodyRenderer.sprite = onSprite;
+        }
 
         if (player == null)
         {
@@ -61,11 +94,102 @@ public class EnemyController : NavMeshMover
         if (GameManager.Instance.CurrentPhase != GamePhase.Night) return;
 
         if (attackTimer > 0f) attackTimer -= Time.deltaTime;
+        if (dashCooldownTimer > 0f) dashCooldownTimer -= Time.deltaTime;
+
+        if (dashDurumu != DashDurumu.Yok)
+        {
+            UpdateDash();
+            return;
+        }
+
+        if (data.canDash && TryStartDash())
+        {
+            return;
+        }
 
         if (data.isRanged) UpdateRanged();
         else UpdateMelee();
 
-        UpdateFacing();
+        UpdateFacing(CurrentVelocity, false);
+    }
+
+    private bool TryStartDash()
+    {
+        if (dashCooldownTimer > 0f) return false;
+
+        float dist = DistanceTo(player.position);
+        if (dist > data.dashTriggerRange || dist < data.dashMinRange) return false;
+
+        Vector2 toPlayer = (Vector2)(player.position - transform.position);
+        if (toPlayer.sqrMagnitude < 0.0001f) return false;
+
+        dashDirection = toPlayer.normalized;
+        dashDurumu = DashDurumu.Hazirlik;
+        dashTimer = Mathf.Max(0.05f, data.dashWindupTime);
+        dashVurdu = false;
+
+        Stop();
+        if (bodyRenderer != null) bodyRenderer.color = dashHazirlikRengi;
+        UpdateFacing(dashDirection, false);
+        return true;
+    }
+
+    private void UpdateDash()
+    {
+        dashTimer -= Time.deltaTime;
+
+        if (dashDurumu == DashDurumu.Hazirlik)
+        {
+            // Hazirlik suresince oyuncuya donuk bekle
+            Vector2 toPlayer = (Vector2)(player.position - transform.position);
+            if (toPlayer.sqrMagnitude > 0.0001f)
+                dashDirection = toPlayer.normalized;
+
+            UpdateFacing(dashDirection, false);
+
+            if (dashTimer <= 0f)
+            {
+                dashDurumu = DashDurumu.Atiliyor;
+                dashTimer = Mathf.Max(0.05f, data.dashDuration);
+                if (bodyRenderer != null) bodyRenderer.color = VarsayilanRenk();
+
+                if (AudioManager.Instance != null)
+                    AudioManager.Instance.PlaySfx(data.dashSound != null ? data.dashSound : data.attackSound);
+
+                UpdateFacing(dashDirection, true);
+            }
+            return;
+        }
+
+        // DashDurumu.Atiliyor — NavMesh duvarlarindan cikmadan hizla atil
+        Vector3 step = (Vector3)(dashDirection * data.dashSpeed * Time.deltaTime);
+        if (agent != null && agent.isOnNavMesh)
+            agent.Move(step);
+        else
+            transform.position += step;
+
+        UpdateFacing(dashDirection, true);
+
+        // Oyuncuya carpma kontrolu (tek dash'te en fazla 1 kez vurur)
+        if (!dashVurdu && Vector2.Distance(transform.position, player.position) <= data.dashHitRadius)
+        {
+            dashVurdu = true;
+            float dmg = currentDamage * Mathf.Max(0.1f, data.dashDamageMultiplier);
+            if (PlayerStats.Instance != null) PlayerStats.Instance.TakeDamage(dmg);
+        }
+
+        if (dashTimer <= 0f)
+        {
+            dashDurumu = DashDurumu.Yok;
+            dashCooldownTimer = Mathf.Max(0.2f, data.dashCooldown);
+            if (bodyRenderer != null) bodyRenderer.color = VarsayilanRenk();
+            UpdateFacing(dashDirection, false);
+        }
+    }
+
+    private Color VarsayilanRenk()
+    {
+        return IsElite ? new Color(1f, 0.55f, 0.55f) : Color.white;
     }
 
     private void UpdateMelee()
@@ -117,16 +241,36 @@ public class EnemyController : NavMeshMover
         if (AudioManager.Instance != null) AudioManager.Instance.PlaySfx(data.attackSound);
     }
 
-    private void UpdateFacing()
+    private void UpdateFacing(Vector2 yon, bool dashAtiyorMu)
     {
         if (bodyRenderer != null)
         {
-            Vector2 v = CurrentVelocity;
-            if (Mathf.Abs(v.x) > 0.05f) bodyRenderer.flipX = v.x < 0f;
+            if (Mathf.Abs(yon.x) > 0.05f) bodyRenderer.flipX = yon.x < 0f;
+
+            // Yukari gidiyorsa arkadan gorunum, asagi gidiyorsa onden gorunum
+            if (yon.y > 0.05f) yukariBakiyorMu = true;
+            else if (yon.y < -0.05f) yukariBakiyorMu = false;
+
+            Sprite hedefSprite = null;
+            if (dashAtiyorMu)
+            {
+                hedefSprite = yukariBakiyorMu
+                    ? (arkaDashSprite != null ? arkaDashSprite : arkaSprite)
+                    : (onDashSprite != null ? onDashSprite : onSprite);
+            }
+            else
+            {
+                hedefSprite = yukariBakiyorMu ? arkaSprite : onSprite;
+            }
+
+            if (hedefSprite != null) bodyRenderer.sprite = hedefSprite;
         }
 
         if (animator != null && animator.runtimeAnimatorController != null)
-            animator.SetFloat("Speed", CurrentVelocity.sqrMagnitude);
+        {
+            float speedSq = dashAtiyorMu ? (data.dashSpeed * data.dashSpeed) : CurrentVelocity.sqrMagnitude;
+            animator.SetFloat("Speed", speedSq);
+        }
     }
 
     public void TakeDamage(float amount)
@@ -150,12 +294,14 @@ public class EnemyController : NavMeshMover
 
         bodyRenderer.color = new Color(1f, 0.5f, 0.5f);
         yield return new WaitForSeconds(0.08f);
-        if (IsAlive && bodyRenderer != null) bodyRenderer.color = Color.white;
+        if (IsAlive && bodyRenderer != null)
+            bodyRenderer.color = dashDurumu == DashDurumu.Hazirlik ? dashHazirlikRengi : VarsayilanRenk();
     }
 
     private void Die()
     {
         IsAlive = false;
+        dashDurumu = DashDurumu.Yok;
         Stop();
         if (AudioManager.Instance != null && data != null) AudioManager.Instance.PlaySfx(data.deathSound);
         DeathPuffEffect.Spawn(transform.position, new Color(0.6f, 0.15f, 0.15f));
@@ -172,6 +318,7 @@ public class EnemyController : NavMeshMover
     public void ForceDespawn()
     {
         IsAlive = false;
+        dashDurumu = DashDurumu.Yok;
         Stop();
     }
 }

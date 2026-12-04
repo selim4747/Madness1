@@ -21,6 +21,9 @@ MonoBehaviour:
   - showAtSeconds: 0
     speakerName: ...
     text: "Birden canavarlar ortaya \xE7\u0131kt\u0131"
+  - showAtSeconds: 0
+    speakerName: ...
+    text: "Ama, benim de silah\u0131m vard\u0131"
   canSkip: 1
   fadeInSeconds: 0.5
   fadeOutSeconds: 0.5

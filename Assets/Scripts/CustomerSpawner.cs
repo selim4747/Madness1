@@ -62,9 +62,10 @@ public class CustomerSpawner : MonoBehaviour
 
     void Update()
     {
-        // Sadece GUNDUZ musteri uretilir — gece kontrolu eksikti, gece de musteri
-        // spawn olmaya devam ediyordu.
-        if (GameManager.Instance == null || GameManager.Instance.CurrentPhase != GamePhase.Day) return;
+        // Sadece GUNDUZ ve gun suresi dolmamisken musteri uretilir.
+        if (GameManager.Instance == null ||
+            GameManager.Instance.CurrentPhase != GamePhase.Day ||
+            GameManager.Instance.IsDayTimeUp) return;
 
         spawnZamanSayaci += Time.deltaTime;
         if (spawnZamanSayaci >= spawnAriligi)
@@ -155,7 +156,7 @@ public class CustomerSpawner : MonoBehaviour
         }
     }
 
-    /// <summary>Gun yeniden baslarken (olum/manuel restart) cagrilir. Sahnede kalmis TUM
+    /// <summary>Gece baslarken veya gun yeniden baslarken cagrilir. Sahnede kalmis TUM
     /// musterileri yok eder ve listeyi sifirlar — yoksa "hayalet" musteriler listede takili
     /// kalip yeni musteri spawn olmasini sonsuza kadar engelliyordu.</summary>
     public void ClearAllCustomers()

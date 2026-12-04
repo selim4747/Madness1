@@ -51,6 +51,7 @@ public class KasaEtkilesim : MonoBehaviour
 
     public event Action OnSatisYapildi;
     private bool oyuncuYakin = false;
+    public bool OyuncuYakinMi => oyuncuYakin;
 
     void Awake()
     {
@@ -438,7 +439,7 @@ public class KasaEtkilesim : MonoBehaviour
         if (other.CompareTag("Player"))
         {
             oyuncuYakin = false;
-            if (pcButonu != null) pcButonu.SetActive(false);
+            if (pcButonu != null && !DesktopInputController.IsDesktopMode) pcButonu.SetActive(true);
         }
     }
 }

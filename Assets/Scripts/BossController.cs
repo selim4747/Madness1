@@ -1,4 +1,4 @@
-﻿// BossController.cs — 3 fazli boss savasi
+﻿// BossController.cs — 3 fazli boss savasi + mor sividan yardimci dogurma
 // NJG Games | Delilik | Unity 6 | UTF-8 with BOM
 using UnityEngine;
 using System;
@@ -15,8 +15,16 @@ public class BossController : NavMeshMover
 
     [Header("Referanslar")]
     [SerializeField] private GameObject areaDamagePrefab;
-    [SerializeField] private EnemyType minionType = EnemyType.FastWeak;
+    [SerializeField] private EnemyType minionType = EnemyType.BossYardimci;
     [SerializeField] private SpriteRenderer bodyRenderer;
+    [Tooltip("Opsiyonel — doluysa boss her dogdugunda buraya isinlanir. Bos birakilirsa sahnedeki mevcut yerinde cikar.")]
+    [SerializeField] private Transform spawnPoint;
+
+    [Header("Mor Sivi & Yardimci")]
+    [SerializeField] private GameObject morSiviPrefab;
+    [Tooltip("Aciksa boss 1. fazdan itibaren mor sivi doker. Kapaliysa sadece Faz 2 ve 3'te doker.")]
+    [SerializeField] private bool faz1deDeSiviDok = true;
+    [SerializeField] private float siviDokmeMesafesi = 1.5f;
 
     public bool IsBossActive { get; private set; }
     public int CurrentPhase { get; private set; } = 1;
@@ -33,6 +41,7 @@ public class BossController : NavMeshMover
     private float areaTimer;
     private Transform player;
     private readonly List<GameObject> activeMinions = new List<GameObject>();
+    private readonly List<MorSiviHavuzu> aktifSivilar = new List<MorSiviHavuzu>();
     private int currentDay;
 
     protected override void Awake()
@@ -56,19 +65,27 @@ public class BossController : NavMeshMover
         CurrentPhase = 1;
         IsBossActive = true;
         attackTimer = 0f;
-        summonTimer = 0f;
+        summonTimer = 1.5f; // Boss cikar cikmaz hemen kisa sure sonra ilk mor siviyi doksun
         areaTimer = data.areaDamageInterval;
         activeMinions.Clear();
+        TemizleSivilar();
+
+        if (spawnPoint != null)
+            transform.position = spawnPoint.position;
+
+        gameObject.SetActive(true);
+        if (agent != null && spawnPoint != null)
+            agent.Warp(spawnPoint.position);
 
         SetSpeed(data.baseMoveSpeed);
-        gameObject.SetActive(true);
 
         if (bodyRenderer != null) bodyRenderer.color = Color.white;
 
         GameObject playerObj = GameObject.FindGameObjectWithTag("Player");
         if (playerObj != null) player = playerObj.transform;
 
-        AudioManager.Instance.PlaySfx(data.spawnSound);
+        if (AudioManager.Instance != null)
+            AudioManager.Instance.PlaySfx(data.spawnSound);
 
         if (OnBossActiveChanged != null) OnBossActiveChanged(true);
         if (OnHealthRatioChanged != null) OnHealthRatioChanged(1f);
@@ -84,7 +101,7 @@ public class BossController : NavMeshMover
         TickMeleeAttack();
         TickAreaDamage();
 
-        if (CurrentPhase >= 2) TickMinionSummon();
+        if (faz1deDeSiviDok || CurrentPhase >= 2) TickMinionSummon();
     }
 
     private void TickMeleeAttack()
@@ -117,19 +134,47 @@ public class BossController : NavMeshMover
     private void TickMinionSummon()
     {
         CleanupMinions();
+        aktifSivilar.RemoveAll(s => s == null);
 
         summonTimer -= Time.deltaTime;
         if (summonTimer > 0f) return;
         summonTimer = data.minionSummonInterval;
 
-        if (activeMinions.Count >= data.maxSimultaneousMinions) return;
+        if (activeMinions.Count + aktifSivilar.Count >= data.maxSimultaneousMinions) return;
 
-        Vector3 spawnPos = transform.position + (Vector3)(Random.insideUnitCircle.normalized * 1.5f);
+        Vector3 spawnPos = transform.position + (Vector3)(Random.insideUnitCircle.normalized * siviDokmeMesafesi);
+
+        if (morSiviPrefab != null)
+        {
+            GameObject siviObj = Instantiate(morSiviPrefab, spawnPos, Quaternion.identity);
+            MorSiviHavuzu sivi = siviObj.GetComponent<MorSiviHavuzu>();
+            if (sivi != null)
+            {
+                aktifSivilar.Add(sivi);
+                sivi.Baslat(currentDay, minionType, this);
+                return;
+            }
+        }
+
+        // Fallback: mor sivi prefab atanmadiysa eski direkt spawn
+        if (EnemyPool.Instance == null) return;
         GameObject minion = EnemyPool.Instance.Get(minionType, spawnPos);
         if (minion == null) return;
 
-        minion.GetComponent<EnemyController>().Initialize(currentDay);
+        EnemyController ec = minion.GetComponent<EnemyController>();
+        if (ec != null) ec.Initialize(currentDay);
         activeMinions.Add(minion);
+    }
+
+    public void YardimciKaydet(GameObject yardimci)
+    {
+        if (yardimci != null && !activeMinions.Contains(yardimci))
+            activeMinions.Add(yardimci);
+    }
+
+    public void SiviSilindi(MorSiviHavuzu sivi)
+    {
+        aktifSivilar.Remove(sivi);
     }
 
     private void CleanupMinions()
@@ -137,6 +182,13 @@ public class BossController : NavMeshMover
         for (int i = activeMinions.Count - 1; i >= 0; i--)
             if (activeMinions[i] == null || !activeMinions[i].activeSelf)
                 activeMinions.RemoveAt(i);
+    }
+
+    private void TemizleSivilar()
+    {
+        for (int i = aktifSivilar.Count - 1; i >= 0; i--)
+            if (aktifSivilar[i] != null) Destroy(aktifSivilar[i].gameObject);
+        aktifSivilar.Clear();
     }
 
     public void TakeDamage(float amount)
@@ -171,7 +223,8 @@ public class BossController : NavMeshMover
     private void Die()
     {
         IsBossActive = false;
-        AudioManager.Instance.PlaySfx(data.deathSound);
+        if (AudioManager.Instance != null)
+            AudioManager.Instance.PlaySfx(data.deathSound);
 
         EconomyManager.Instance.AddGold(data.goldReward);
         PlayerProgressStats.AddBossKilled();
@@ -205,8 +258,9 @@ public class BossController : NavMeshMover
 
             EnemyController ec = m.GetComponent<EnemyController>();
             if (ec != null) ec.ForceDespawn();
-            EnemyPool.Instance.Return(minionType, m);
+            if (EnemyPool.Instance != null) EnemyPool.Instance.Return(minionType, m);
         }
         activeMinions.Clear();
+        TemizleSivilar();
     }
 }

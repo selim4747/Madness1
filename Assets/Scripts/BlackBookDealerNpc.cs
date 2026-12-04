@@ -1,7 +1,7 @@
 ﻿// BlackBookDealerNPC.cs — Kara Kitap Satıcısı'nın FİZİKSEL varlığı. Sabit bir yerde durur
-// (hareket etmez), SADECE BlackBookDealerManager.BugunGoruldu true olan günlerde görünür ve
-// etkileşime girilebilir olur. Diğer günler görsel kapalı, oyuncu yanına gelse bile ETK
-// butonuna kaydolmaz.
+// (hareket etmez), SADECE BlackBookDealerManager.BugunGoruldu true olan günlerde (ve gündüz)
+// görünür ve etkileşime girilebilir olur. Gece olunca ve diğer günlerde görsel kapalı,
+// oyuncu yanına gelse bile ETK butonuna kaydolmaz.
 //
 // Oyuncu ETK'ya basınca (MusteriSohbetRadari ile AYNI ISohbetHedefi + tetik alanı deseni)
 // BlackBookDealerManager.Konus() çağrılır — TÜM görev değerlendirme + yeni görev verme mantığı
@@ -39,24 +39,47 @@ public class BlackBookDealerNPC : MonoBehaviour, ISohbetHedefi, ISohbetDuraklati
         if (GameManager.Instance != null)
         {
             GameManager.Instance.OnDayChanged += HandleDayChanged;
-            GorunurluguGuncelle(BlackBookDealerManager.Instance != null && BlackBookDealerManager.Instance.BugunGoruldu);
+            GameManager.Instance.OnPhaseChanged += HandlePhaseChanged;
+
+            bool gunduzMu = GameManager.Instance.CurrentPhase == GamePhase.Day;
+            GorunurluguGuncelle(gunduzMu && BlackBookDealerManager.Instance != null && BlackBookDealerManager.Instance.BugunGoruldu);
         }
     }
 
     private void OnDestroy()
     {
-        if (GameManager.Instance != null) GameManager.Instance.OnDayChanged -= HandleDayChanged;
+        if (GameManager.Instance != null)
+        {
+            GameManager.Instance.OnDayChanged -= HandleDayChanged;
+            GameManager.Instance.OnPhaseChanged -= HandlePhaseChanged;
+        }
     }
 
     private void HandleDayChanged(int gun)
     {
         bool gelir = BlackBookDealerManager.Instance != null && BlackBookDealerManager.Instance.BugunGelirMi(gun);
-        GorunurluguGuncelle(gelir);
+        bool gunduzMu = GameManager.Instance == null || GameManager.Instance.CurrentPhase == GamePhase.Day;
+        GorunurluguGuncelle(gelir && gunduzMu);
 
         // Gunu kacirdiysa (o gun aktif etkilesim alanindaysa bile) hemen kayittan dus —
         // gorunmez olan biriyle konusulmaz.
-        if (!gelir && PlayerInteraction.Instance != null)
+        if ((!gelir || !gunduzMu) && PlayerInteraction.Instance != null)
             PlayerInteraction.Instance.UnregisterChatTarget(this);
+    }
+
+    private void HandlePhaseChanged(GamePhase phase)
+    {
+        if (phase == GamePhase.DayToNight || phase == GamePhase.Night)
+        {
+            GorunurluguGuncelle(false);
+            if (PlayerInteraction.Instance != null)
+                PlayerInteraction.Instance.UnregisterChatTarget(this);
+        }
+        else if (phase == GamePhase.Day)
+        {
+            bool gelir = BlackBookDealerManager.Instance != null && BlackBookDealerManager.Instance.BugunGoruldu;
+            GorunurluguGuncelle(gelir);
+        }
     }
 
     private void GorunurluguGuncelle(bool gorunur)
@@ -90,6 +113,7 @@ public class BlackBookDealerNPC : MonoBehaviour, ISohbetHedefi, ISohbetDuraklati
     private void OnTriggerEnter2D(Collider2D other)
     {
         if (!other.CompareTag("Player") || PlayerInteraction.Instance == null) return;
+        if (GameManager.Instance != null && GameManager.Instance.CurrentPhase != GamePhase.Day) return;
         if (BlackBookDealerManager.Instance == null || !BlackBookDealerManager.Instance.BugunGoruldu) return;
 
         PlayerInteraction.Instance.RegisterChatTarget(this);
