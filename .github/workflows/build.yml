@@ -1,65 +1,47 @@
-name: Madness Windows Android Build
+name: Unity Android APK Build
 
 on:
-  push:
-    branches:
-      - main
   workflow_dispatch:
-    inputs:
-      platform:
-        description: 'Hangi platform derlensin?'
-        required: true
-        default: 'Android'
-        type: choice
-        options:
-          - Android
-          - StandaloneWindows64
-          - all
 
 jobs:
-  build:
-    name: Build (${{ matrix.targetPlatform }})
+  build-android:
     runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        targetPlatform:
-          - Android
-          - StandaloneWindows64
-
     steps:
-      - name: Repoyu indir
+      - name: Projeyi cek
         uses: actions/checkout@v4
         with:
           lfs: true
 
-      - name: Unity Library onbellegi (hizlandirma)
-        uses: actions/cache@v4
+      - name: Unity ve Android SDK kurulumu
+        uses: buildalon/unity-setup@v3
+        id: unity-setup
         with:
-          path: Library
-          key: Library-6000.4.6f1-${{ matrix.targetPlatform }}-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
-          restore-keys: |
-            Library-6000.4.6f1-${{ matrix.targetPlatform }}-
-            Library-6000.4.6f1-
+          build-targets: Android
+          allow-security-alert: true
 
-      - name: Unity Build Al (${{ matrix.targetPlatform }})
-        uses: game-ci/unity-builder@v4
-        env:
-          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
-          UNITY_SERIAL: ${{ secrets.UNITY_SERIAL }}
-          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
-          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+      - name: Personal lisansi aktif et
+        uses: buildalon/activate-unity-license@v3
         with:
-          unityVersion: 6000.4.6f1
-          targetPlatform: ${{ matrix.targetPlatform }}
-          buildName: Madness
-          buildsPath: build
-          androidExportType: androidPackage
+          license: 'personal'
+          username: ${{ secrets.UNITY_USERNAME }}
+          password: ${{ secrets.UNITY_PASSWORD }}
 
-      - name: Build ciktisini yukle
+      - name: Buildalon build paketini ekle
+        working-directory: ${{ env.UNITY_PROJECT_PATH }}
+        run: |
+          npm install -g openupm-cli
+          openupm add com.virtualmaker.buildalon
+
+      - name: Android APK derle
+        uses: buildalon/unity-action@v4
+        with:
+          log-name: 'Android-Build'
+          build-target: Android
+          args: '-quit -batchmode -executeMethod Buildalon.Editor.BuildPipeline.UnityPlayerBuildTools.StartCommandLineBuild'
+
+      - name: APK ciktisini yukle
         uses: actions/upload-artifact@v4
         with:
-          name: Madness-${{ matrix.targetPlatform }}
-          path: build
-          if-no-files-found: error
-          retention-days: 14
+          name: Android-APK
+          path: ${{ env.UNITY_PROJECT_PATH }}/Builds
+          
