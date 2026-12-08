@@ -17,10 +17,10 @@ MonoBehaviour:
   displayName: Tabanca Mk2
   description: Mk1 ile Mk3 arasinda dengeli tabanca.
   damageMultiplier: 1.25
-  fireInterval: 0.631
+  fireInterval: 0.65
   range: 7.5
   projectileSpeed: 8
-  price: 125
+  price: 180
   pelletCount: 1
   spreadAngle: 0
   weaponSprite: {fileID: 4776574426818646478, guid: d0e3f5b1d84fd4a42a0c22d248cd1fc8, type: 3}
