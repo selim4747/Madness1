@@ -130,7 +130,7 @@ MonoBehaviour:
   stoppingDistance: 0.3
   defaultSpeed: 2
   data: {fileID: 11400000, guid: c88b80c7fc1bdfa44bc3c6b1a084c008, type: 2}
-  areaDamagePrefab: {fileID: 0}
+  areaDamagePrefab: {fileID: 1000000000000000000, guid: 7f2a4c9e8b1d4f6a9c3e2d1b0a5f7e8c, type: 3}
   minionType: 4
   bodyRenderer: {fileID: 4272439776747205071}
   spawnPoint: {fileID: 0}
