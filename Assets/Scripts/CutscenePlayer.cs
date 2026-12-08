@@ -35,6 +35,9 @@ public class CutscenePlayer : MonoBehaviour
     private bool skipRequested;
     private bool isPlaying;
     private bool videoHatasiOldu;
+    private bool pcDurumuKaydedildi;
+    private bool oncekiPcButonuAktif;
+    private bool oncekiPcEkraniAktif;
 
     private string HariciCutsceneKlasoru => Path.Combine(Application.persistentDataPath, "Cutscenes");
 
@@ -129,6 +132,10 @@ public class CutscenePlayer : MonoBehaviour
         skipRequested = false;
         videoHatasiOldu = false;
 
+        // Cutscene sirasinda Atla disinda oyun ici PC arayuzu gorunmemeli.
+        // Onceki durum kaydedilir; cutscene bitince oyuncunun arayuz durumu bozulmadan geri yuklenir.
+        PcArayuzunuCutsceneIcinGizle();
+
         // ── Oyunu dondur: "hersey duracak" ──
         float previousTimeScale = Time.timeScale;
         Time.timeScale = 0f;
@@ -220,8 +227,38 @@ public class CutscenePlayer : MonoBehaviour
         // ── Oyunu geri baslat ──
         Time.timeScale = previousTimeScale;
         isPlaying = false;
+        PcArayuzunuGeriYukle();
 
         if (onComplete != null) onComplete();
+    }
+
+    private void PcArayuzunuCutsceneIcinGizle()
+    {
+        if (KasaEtkilesim.Instance == null) return;
+
+        GameObject pcButonu = KasaEtkilesim.Instance.pcButonu;
+        GameObject pcEkrani = KasaEtkilesim.Instance.pcAnaEkran;
+
+        oncekiPcButonuAktif = pcButonu != null && pcButonu.activeSelf;
+        oncekiPcEkraniAktif = pcEkrani != null && pcEkrani.activeSelf;
+        pcDurumuKaydedildi = pcButonu != null || pcEkrani != null;
+
+        if (pcButonu != null) pcButonu.SetActive(false);
+        if (oncekiPcEkraniAktif) KasaEtkilesim.Instance.KapatButonu();
+    }
+
+    private void PcArayuzunuGeriYukle()
+    {
+        if (!pcDurumuKaydedildi || KasaEtkilesim.Instance == null) return;
+
+        if (KasaEtkilesim.Instance.pcAnaEkran != null)
+            KasaEtkilesim.Instance.pcAnaEkran.SetActive(oncekiPcEkraniAktif);
+        if (KasaEtkilesim.Instance.pcButonu != null)
+            KasaEtkilesim.Instance.pcButonu.SetActive(oncekiPcButonuAktif);
+        if (oncekiPcEkraniAktif && PlayerController.Instance != null)
+            PlayerController.Instance.SetMovementLocked(true);
+
+        pcDurumuKaydedildi = false;
     }
 
     private void RequestSkip()

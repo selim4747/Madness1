@@ -72,6 +72,12 @@ public class StoryManager : MonoBehaviour
             triggeredEventIds.Add(special.eventId);
             SpawnStoryNPC(special);
         }
+        else if (day >= 1 && day <= 20)
+        {
+            // Demo akisi: ilk 20 gun Afor her gun gorunsun. Ozel story asset'i
+            // olmayan gunlerde mevcut gunluk Afor sohbeti kullanilir.
+            SpawnDailyNPC("Afor");
+        }
         else
         {
             SpawnDailyNPC();
@@ -105,7 +111,7 @@ public class StoryManager : MonoBehaviour
         npc.InitializeStory(data, doorPoint, counterPoint, willBuy, gatewayPoint);
     }
 
-    private void SpawnDailyNPC()
+    private void SpawnDailyNPC(string nameOverride = null)
     {
         if (doorPoint == null) return;
 
@@ -117,7 +123,8 @@ public class StoryManager : MonoBehaviour
         string[] lines = GetDailyTalkForCurrentDay();
 
         bool willBuy = UnityEngine.Random.value < 0.5f;
-        npc.InitializeDaily(dailyNPCName, lines, doorPoint, counterPoint, willBuy, gatewayPoint);
+        string npcName = string.IsNullOrWhiteSpace(nameOverride) ? dailyNPCName : nameOverride;
+        npc.InitializeDaily(npcName, lines, doorPoint, counterPoint, willBuy, gatewayPoint);
     }
 
     /// <summary>100 gunu 10'ar gunluk bloklara boler (gun 1-10 -> blok 0, 11-20 -> blok 1, ...)
