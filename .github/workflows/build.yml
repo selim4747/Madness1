@@ -1,4 +1,4 @@
-name: Madness Multi-Platform Build
+name: Madness Windows Android Build
 
 on:
   workflow_dispatch:
@@ -6,22 +6,24 @@ on:
       platform:
         description: 'Hangi platform derlensin?'
         required: true
-        default: 'all'
+        default: 'Android'
         type: choice
         options:
-          - all
           - Android
           - StandaloneWindows64
-          - StandaloneOSX
+          - all
 
 jobs:
   build:
     name: Build (${{ matrix.targetPlatform }})
+    if: ${{ inputs.platform == 'all' || inputs.platform == matrix.targetPlatform }}
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        targetPlatform: ${{ fromJson((inputs.platform == 'all' || inputs.platform == '') && '["Android","StandaloneWindows64","StandaloneOSX"]' || format('["{0}"]', inputs.platform)) }}
+        targetPlatform:
+          - Android
+          - StandaloneWindows64
 
     steps:
       - name: Repoyu indir
@@ -33,10 +35,10 @@ jobs:
         uses: actions/cache@v4
         with:
           path: Library
-          key: Library-${{ matrix.targetPlatform }}-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
+          key: Library-6000.4.6f1-${{ matrix.targetPlatform }}-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
           restore-keys: |
-            Library-${{ matrix.targetPlatform }}-
-            Library-
+            Library-6000.4.6f1-${{ matrix.targetPlatform }}-
+            Library-6000.4.6f1-
 
       - name: Unity Build Al (${{ matrix.targetPlatform }})
         uses: game-ci/unity-builder@v4
@@ -55,5 +57,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: Madness-${{ matrix.targetPlatform }}
-          path: build/${{ matrix.targetPlatform }}
+          path: build
+          if-no-files-found: error
           retention-days: 14
