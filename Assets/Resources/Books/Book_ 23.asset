@@ -13,10 +13,10 @@ MonoBehaviour:
   m_Name: Book_ 23
   m_EditorClassIdentifier: Assembly-CSharp::BookData
   bookId: shop1_book15
-  kitapAdi: "\u0130simsiz Kitap"
-  kitapTuru: 0
+  kitapAdi: "Yakılan Arşivlerin Gölgesinde"
+  kitapTuru: 1
   nadirlik: 1
   fiyat: 30
   shopNumber: 1
   bookCover: {fileID: 8623426918726067336, guid: 76de2aa07454d76479b7bfda3c3b426a, type: 3}
-  loreBilgisi: "Bu kitab\u0131n hikayesi hen\xFCz yaz\u0131lmad\u0131..."
+  loreBilgisi: "Dört buçuk yıllık büyük Kyldo isyanının bilinen kronolojisi. Gırılar yenilirken tüm arşivlerini yaktığı için, takvimimizin başlangıcından önceki dönem hâlâ eksik satırlardan ibarettir."

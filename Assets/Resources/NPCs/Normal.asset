@@ -44,6 +44,10 @@ MonoBehaviour:
     - "Arkada\u015F\u0131m olmadan \xF6zg\u011Fr hayat\u0131n anlam\u0131 ne ki?.."
     - "\xD6z\xFCr dilerim yastay\u0131m."
     - "O \xE7ok iyi biriydi"
+    - "OyunBozan'ı yazarken her bölümü önce ona okuturdum. 'Şurası biraz abartı olmuş' derdi, yine de gülerdi."
+    - "Bazen bir polisiye açıyorum ama katilin kim olduğu umurumda olmuyor artık. Sadece sayfaları çeviriyorum."
+    - "Tamıs amcayı gördüm geçen gün Geçiş Deresi'nde. İkimiz de konuşmadan suya baktık."
+    - "Kusura bakma Necale, sana soğuk davrandım başta. Kütüphaneyi ayakta tuttuğun için... teşekkür ederim."
     tisortSprite: {fileID: 0}
     sosyal: 1
     bahceDiyaloglari:
@@ -68,7 +72,7 @@ MonoBehaviour:
     digerKisilikDiyaloglari: []
   - musteriIsmi: Ate
     cinsiyet: 1
-    yas: 30
+    yas: 19
     loreHikayesi: "Aforun K\u0131z Kardesi"
     sevilenTurler: 05000000020000000100000009000000
     sevmedigiTurler: 
@@ -83,6 +87,20 @@ MonoBehaviour:
     - "Afor bursundan bana para ay\u0131rsa evde kendi k\xFCt\xFCphanemi kurard\u0131m"
     - "K\xFC\xE7\xFCk karde\u015Fiyim ama kitap vermiyor bana"
     - "Her g\xFCn burada ama nedense hi\xE7 g\xF6rm\xFCyorum"
+    - "İkinci düzey okulun ödevleri bitmiyor! Edebiyat hocası yine üç kitap özeti istedi."
+    - "Afor evde sürekli koyu mor defterlere bir şeyler karalıyor, sorduğumda 'gizli proje' deyip kapıyı kapatıyor."
+    - "Ablam buraya benden çok geliyor ama ne zaman gelsem ya yeni çıkmış oluyor ya da saklanıyor, anlamadım."
+    - "Necale, öğrenci indirimi diye bir şey var mı? Mesela yüzde elli? Tamam tamam, yüzde on da olur!"
+    - "Afor'un bursunu bir gün ele geçireceğim, o zaman bu kütüphanenin polisiye rafını komple eve taşıyacağım."
+    - "Sence kitap kiralamak mı daha mantıklı, yoksa Afor'un odasından gizlice yürütmek mi?"
+    - "Blero'da bisiklet sürmek güzel de, sırtımda beş kilo ders kitabıyla yokuş çıkmak işkence."
+    - "Sınav haftası yaklaşıyor, bütün sınıf buraya doluşmadan en iyi kaynakları ben kapayım dedim."
+    - "Egir'in yazdığı OyunBozan fan hikâyesi sınıfta elden ele geziyor, herkes bayıldı!"
+    - "Günde yirmi beş saat var ama bana hâlâ yetmiyor. Uyku saatinden çalıp roman okuyorum."
+    - "Burada gece tek başına kalmak korkunç değil mi? Afor 'hiç korkmam' diyor ama bence blöf yapıyor."
+    - "Şu Votu krateri kitabını gördüm, coğrafya ödevim için işime yarar mı acaba?"
+    - "Bazen ablamla çok atışıyoruz ama edebiyat konusunda hakkını yemeyeyim, benden çok biliyor."
+    - "Bugünlük param buna yetti, haftaya harçlığımı alınca o kalın romanı kesin alacağım!"
     tisortSprite: {fileID: 0}
     sosyal: 1
     bahceDiyaloglari:
@@ -116,6 +134,25 @@ MonoBehaviour:
     meslek: 
     ozelDiyaloglar:
     - "Tanr\u0131 g\xF6r\xFCyor. Tar\u0131 da \xF6yle"
+    - "İnsanlar gökyüzüne bakmayı unuttu, oysa her şey yukarıdan sessizce izleniyor."
+    - "Geceleri bu kütüphanenin duvarları ne fısıldıyor sana, hiç dinledin mi?"
+    - "Tarı gitti ama izi hâlâ bu rafların arasında. Bazı insanlar ölünce bile nöbeti bırakmaz."
+    - "Her kitabın içinde küçük bir hakikat saklıdır, ama okuyanın gözü kapalıysa sadece mürekkep görür."
+    - "Blero sakin bir şehir sanılır. Oysa en derin fırtınalar hep sessiz yerlerde kopar."
+    - "Bana kaderden bahseden bir kitap ver. Tesadüf diye bir şeye inanmam."
+    - "Buz okyanusu donmuş duruyor ama altında kocaman bir hayat akıyor. İnsan ruhu da öyledir."
+    - "Geçen gece rüyamda bu binanın on katının da ışıklarının yandığını gördüm. Hayra yormak lazım."
+    - "Gırılar arşivleri yakmış olabilir ama hiçbir ateş hakikati tamamen küle çeviremez."
+    - "Necale, senin gözlerinde yorgunluk var. Uykunu bölen şeyler sadece rüya değil, değil mi?"
+    - "Bazen bir kitap seni seçer. Bugün hangi kitap beni çağırıyor, bakalım."
+    - "İnsanlar ölümden korkar ama asıl korkulması gereken şey, yaşarken uykuda kalmaktır."
+    - "Zaman yirmi beş saatlik bir çember gibi dönüyor, biz de içinde aynı hataları tekrarlıyoruz."
+    - "Buraya her geldiğimde kapının eşiğinde soğuk bir rüzgâr hissediyorum. Sanki biri içeri girip çıkıyor."
+    - "Şu 'Kırmızı Ruh Virüsü' kitabını okuyanlar uyuyamıyormuş. Bence gerçeklere fazla yaklaştığı için."
+    - "Kelimeler ağır yük taşır. Yanlış bir cümle bir insanı ömür boyu hapseder."
+    - "Seni bu tezgâha getiren şey sadece iş ilanı değil Necale. Zamanı gelince anlarsın."
+    - "Bugün sessiz bir felsefe kitabı alayım. Gürültülü hikâyeler ruhumu yoruyor."
+    - "Hoşça kal. Ve geceleri ışıklar titreştiğinde arkana bakmayı unutma."
     tisortSprite: {fileID: 0}
     sosyal: 1
     bahceDiyaloglari: []
@@ -150,6 +187,20 @@ MonoBehaviour:
     - "Yeni bir tarif kitab\u0131 var m\u0131? Kafam\u0131 da\u011F\u0131tmam laz\u0131m."
     - "Onun Gemici olaca\u011F\u0131n\u0131 san\u0131p babas\u0131n\u0131n gemisinde
       i\u015Fe girmi\u015Ftim.\nAma \xF6ld\xFC\u011F\xFCn\xFC duyunca ayr\u0131ld\u0131m"
+    - "Kendi küçük restoranımı açtım sonunda. Amcam Galın 'daha büyük yer tut' dedi ama ben böyle mutluyum."
+    - "Tarı için yazdığım kitaptan gelen her Egca'yı öğrenci bursuna gönderiyorum. O olsaydı buna çok sevinirdi."
+    - "Bazen mutfakta yeni bir çorba denerken 'bunu ona tattırsaydım ne derdi?' diye düşünüyorum."
+    - "Faralt bana haberi verdiğinde elimdeki kepçe yere düşmüştü. O sesi hâlâ rüyamda duyuyorum."
+    - "Cenazeye yetişemedim... Buz gemisi limana vardığında her şey bitmişti."
+    - "Bazen Egir'le karşılaşıyoruz burada. İkimiz de aynı kişiyi özlüyoruz ama konuşacak kelime bulamıyoruz."
+    - "Babam hâlâ kendi küçük dükkânında. Onun gibi sade bir hayat sürmek istiyorum artık."
+    - "Bu kütüphaneye girmek ilk başlarda nefesimi kesiyordu. Şimdi yavaş yavaş alışıyorum."
+    - "Necale, yemek yapmayı sever misin? Bir gün iş çıkışı restorana uğra, sana sıcak bir şeyler ikram edeyim."
+    - "Amcam Galın buraya gelip yine yemek rafına laf etti mi? Kusura bakma, biraz inatçıdır."
+    - "İnsan birini kaybettikten sonra, onun sevdiği yerlere gidip hatırasını canlı tutmaya çalışıyor."
+    - "Buz okyanusunda çalışmak bana sabrı öğretti. Ama özlem, sabırla geçmiyormuş."
+    - "Bugün sakin bir roman alayım. Gece restoranı kapattıktan sonra sessizliği dolduracak bir şey lazım."
+    - "Kendine iyi bak Necale. Bu kütüphanenin sıcak bir yüze ihtiyacı vardı."
     tisortSprite: {fileID: 0}
     sosyal: 0
     bahceDiyaloglari: []
@@ -165,7 +216,7 @@ MonoBehaviour:
     digerKisilikDiyaloglari: []
   - musteriIsmi: Kaelan
     cinsiyet: 1
-    yas: 30
+    yas: 25
     loreHikayesi: Luyot ailesinden, Feilin kuzeni
     sevilenTurler: 050000000200000004000000
     sevmedigiTurler: 
@@ -183,6 +234,18 @@ MonoBehaviour:
     - "Onu tan\u0131mazd\u0131m pek ama duydum, \xFCz\xFCld\xFCm."
     - Ruhlar bence 4.boyut.
     - "Sa\u011Fol g\xFCzel kitaplar"
+    - "Eski fizik ve metafizik metinlerini karşılaştırıyorum. İkisinin kesiştiği yerde kimsenin bakmadığı bir boşluk var."
+    - "İki yüz seksen yıllık o teori kanıtlanamamış ama çürütülememiş de. Bilimde en tehlikeli şey, yarı yolda bırakılmış sorulardır."
+    - "Kuzenim Feil'den uzun zamandır haber alamadım. Umarım başını tuhaf bir işe sokmamıştır."
+    - "Luyot ailesinde herkes ayakları yere basan işler yapar. Bir tek ben dördüncü boyut diye tutturdum."
+    - "Necale, sence bir insan bilincini bedeninden ayırabilse, geri dönmek ister mi?"
+    - "Geceleri bazen gökyüzüne bakıp 'ya bizim bildiğimiz evren sadece tek bir odaya benziyorsa?' diye düşünüyorum."
+    - "Votu krateri hakkında yeni bir kitap gelmiş! Göktaşının kimyasal yapısı hâlâ tam çözülmemiş, çok ilginç."
+    - "Bazen laboratuvar notlarımı burada temize çekiyorum, kütüphanenin sessizliği kafamı açıyor."
+    - "Huj hanım geçen gün bana garip garip baktı. Sanırım fazla dalgın görünüyorum son zamanlarda."
+    - "Kırmızı Ruh Virüsü sadece kurgu ama yazarın klonlama fikri biyolojik açıdan düşündürücü."
+    - "Günde yirmi beş saat araştırmaya yetmiyor, bazen uyumayı tamamen gereksiz buluyorum."
+    - "Yeni bir bilim kitabı gelirse bana ayırır mısın Necale? Ücreti neyse veririm."
     tisortSprite: {fileID: 0}
     sosyal: 1
     bahceDiyaloglari:
@@ -216,7 +279,26 @@ MonoBehaviour:
     incelemeSuresiCarpani: 1
     meslek: 
     ozelDiyaloglar:
-    - 
+    - "Merhaba! Bugün kütüphane ne kadar sakin, tam kitap seçmelik hava."
+    - "Biyografi ve bilim kitaplarına bayılırım. Gerçek insanların neler başardığını okumak beni motive ediyor."
+    - "Blero'ya taşınalı iki yıl oldu ama bu kütüphaneye ilk kez bu kadar sık gelmeye başladım."
+    - "Necale, yeni gelen kitapları hangi rafa diziyorsun? Gözümden kaçsın istemem."
+    - "İnsanların hayat hikâyelerini okumak, bir ömre on ömür sığdırmak gibi geliyor bana."
+    - "Geçen gün 'Büyük Tömye Tarihi'ni bitirdim. Gırılardan bugüne ne çok şey değişmiş."
+    - "Bazen sadece kapak tasarımlarına bakmak için bile rafların arasında geziyorum."
+    - "Kütüphane bir ay kapalı kalınca bayağı eksikliğini hissettim. İyi ki yeniden açtın!"
+    - "Yağmurlu günlerde buraya gelip bir köşede kitap karıştırmak en sevdiğim aktivite."
+    - "Afor'la geçen gün aynı kitaba uzandık, güldük. Edebiyat konusunda bayağı bilgili birine benziyor."
+    - "Bilim kitapları bazen ağır geliyor ama iyi yazılmış bir belgesel tadındaysa elimden bırakamıyorum."
+    - "Blero'da herkes bisiklet kullanıyor, ben hâlâ yürümeyi tercih ediyorum. Yürürken okuduğum kitabı düşünüyorum."
+    - "Senin okuma listen nasıl Necale? Bütün gün kitapların arasında olmak harika olmalı."
+    - "Kitap kiralamak bütçeme iyi geliyor ama çok beğenirsem mutlaka satın alıp kitaplığıma koyuyorum."
+    - "Şu 'Yakılan Arşivlerin Gölgesinde' kitabını merak ettim, tarih kitapları genelde kuru olur ama bu ilgimi çekti."
+    - "Günde yirmi beş saat var, en az bir saatini okumaya ayırmazsam günüm eksik geçiyor."
+    - "Bazen bir kitabın son elli sayfasını yavaş okuyorum ki hemen bitmesin."
+    - "Kütüphanenin bahçesi de çok güzelmiş, havalar ısınınca orada kitap okunur."
+    - "Bugün bana şöyle ufuk açıcı, gerçek bir hikâye önerir misin?"
+    - "Teşekkürler Necale, her zamanki gibi harikasın! Haftaya yine uğrarım."
     tisortSprite: {fileID: 0}
     sosyal: 1
     bahceDiyaloglari: []
@@ -446,5 +528,230 @@ MonoBehaviour:
     digerKisilikIhtimali: 0.25
     digerKisilikIsmi: 
     digerKisilikDiyaloglari: []
+  - musteriIsmi: "Nıraz"
+    cinsiyet: 1
+    yas: 26
+    loreHikayesi: "Tömye'de arada görünen sıradan bir ziyaretçi. Farklı yerlerin kurallarını ve hikâyelerini kurcalamayı sever."
+    sevilenTurler: 040000000200000001000000
+    sevmedigiTurler:
+    sabirCarpani: 1.35
+    odemeCarpani: 1.15
+    incelemeSuresiCarpani: 1.1
+    meslek: Gezgin
+    ozelDiyaloglar:
+    - "Buranın havası garip şekilde tanıdık. Bir evreni tanımak istiyorsan önce kütüphanesine gireceksin derler, doğruymuş."
+    - "Kurallar iyidir de, bazen bir kuralı esnetmek bütün hikâyeyi kurtarır. En fazla işinden olursun, o kadar."
+    - "Günde yirmi beş saat var ama yine de herkesin acelesi var. Bence mesele saat sayısında değil."
+    - "Şu 'Zamansız Kovulma' diye bir kitap gördüm rafta... Yazarı kim bilmiyorum ama bayağı iyi sallamış, sevdim."
+    - "Necale, sen burayı bayağı benimsemişsin. Lanetli dedikleri yerde bu kadar rahat çay demleyenini az gördüm."
+    - "Bazen düşünüyorum: ya bambaşka bir yerde fizik kuralları bile tamamen farklıysa? Okyanuslar donmasaydı mesela, ne sıkıcı olurdu."
+    - "Gökyüzüne bakıp ay aramadığım nadir yerlerden biri burası. İnsan alışmadığı şeye bile çabuk ısınıyor."
+    - "Üst katlar boşmuş diye duydum. Koskoca on katlı bina yapıp sadece giriş katını kullanmak tam bir mimari mizah."
+    - "Blero'da herkes yürüyor ya da bisiklete biniyor. Bir yere yetişmekten çok yolda düşünmek için güzel şehir."
+    - "Kütüphanenin ilk sahibi kimmiş diye çok merak eden var. Bence zeki biriymiş, ama biraz da fazla vakti varmış."
+    - "Sence bir hikâyenin en güzel yeri neresi? Bence karakterin 'dur ya, şuraya da bir bakayım' dediği an."
+    - "Arada uğrarım böyle, beni çok ciddiye alma. Ben sadece etrafa bakınıp not alan sıradan biriyim."
+    - "Burada kitap satın almak kiralamaktan daha yaygınmış. İnsanlar hikâyelere sahip olmayı seviyor, ödünç almayı değil."
+    - "Geceleri kütüphane açık kalıyormuş. Bence gece vardiyası tutanların ya çok cesareti vardır ya da yapacak daha iyi işi yoktur."
+    - "Votu krateri hakkında yeni bir şey yazılmış mı? Herkes korkuyor ama kimse gidip bakmamış, klasik."
+    - "Bazen bir kapıdan girersin ve içerideki düzen sana birinin oraya özellikle dokunduğunu hissettirir. Burası öyle."
+    - "Ilat günü bu yıl yine kaymış. Takvim bile kendi kafasına göre takılıyorsa benim düzensizliğime kimse laf edemez."
+    - "İyi bir kitap insanı koltuğundan kaldırmadan başka bir yere götürür. Gerçi bizzat gitmek daha eğlenceli."
+    - "Eski görevli hakkında çok konuşuyorlar ama herkes başka bir şey anlatıyor. Gerçek hep satır aralarında kalır."
+    - "Bugünlük bir kitap alıp kaçayım. Fazla oyalanırsam beni de burada nöbete yazarsın, gözün o kadar kararlı bakıyor."
+    tisortSprite: {fileID: 0}
+    sosyal: 1
+    bahceDiyaloglari: []
+    gunlukKonusmaLimiti: 3
+    ozelGunKarakteri: 0
+    gorunecegiGunler:
+    herKacGundeBir: 0
+    enErkenGun: 0
+    enGecGun: 0
+    cokluKisilikliMi: 0
+    digerKisilikIhtimali: 0.25
+    digerKisilikIsmi:
+    digerKisilikDiyaloglari: []
+
+  - musteriIsmi: "Gize"
+    cinsiyet: 1
+    yas: 42
+    loreHikayesi: "Büyük Tömye Kütüphanesi'nin altıncı görevlisi. Sekiz yıl üç ay dokuz gün burada çalıştı, ayrılmadan önce Tarı'ya üç gün eğitim verdi. Şimdi Blero'da esnaflık yapıyor."
+    sevilenTurler: 010000000500000000000000
+    sevmedigiTurler:
+    sabirCarpani: 1.4
+    odemeCarpani: 1.05
+    incelemeSuresiCarpani: 0.95
+    meslek: Esnaf
+    ozelDiyaloglar:
+    - "Tezgâhın arkasına geçmişsin, hayırlı olsun Necale. O sandalyenin gıcırtısına bir haftada alışırsın."
+    - "Sekiz yıl, üç ay, dokuz gün baktım bu binaya. Günü gününe hatırlarım, insanın ömründen gidince unutmuyor."
+    - "Ayrılmadan önce Tarı'ya üç gün eğitim vermiştim. Rafların düzenini ilk günden kapmıştı, sessiz ama dikkatli çocuktu..."
+    - "Tarı o zamanlar 'sonunda ait olduğum yeri buldum' demişti. Keşke geceleri bu kadar tek başına kalmasaydı."
+    - "Üst katlara çıkma zahmetine girme, üçten ona kadar bomboş. Sadece ikinci kattaki yönetici odasının tozunu arada al."
+    - "Kütüphane bir ay kapalı kalınca içi küf tutar sanmıştım ama iyi havalandırmışsın, eline sağlık."
+    - "Eskiden buraya günde on kat fazla insan girer çıkardı. Söylentiler çabuk yayılır, ama iyi bir görevli zamanla güveni geri toplar."
+    - "Tömye Kütüphane Birliği'nin onay belgesi hâlâ masanın köşesinde duruyor mu? Onu kaybetme, yayıncılar bazen sorar."
+    - "Kitabını geciktirenlerden faiz almayı unutma. Ben ilk yılımda kıyamazdım, sonra bütçe tutmayınca öğrendim."
+    - "Yayıncılarla anlaşırken sıkı pazarlık yap. Blero esnafı olarak söylüyorum, ilk söyledikleri Egca'yı sakın kabul etme."
+    - "Şu arka taraftaki duvara hiç tıkladın mı? Ben görevdeyken o duvarın sesi diğerlerinden hep biraz farklı çıkardı."
+    - "Afor yine buralarda mı? Tarı zamanında da ders çalışmaya gelirdi, edebiyat rafının neredeyse tamamını bitirmiştir."
+    - "Benim dükkân buradan iki sokak ötede. Bisikletle beş dakika, bir şeye ihtiyacın olursa uğra."
+    - "İnsanlar bana hep 'neden bıraktın kütüphaneyi?' diye soruyor. Sekiz yıldan sonra güneş görmek istedim, hepsi bu."
+    - "Geceleri bina biraz garip sesler çıkarır, bin yıllık yapı sonuçta. Rüzgârla ahşabın oyunu deyip geçerdim ben."
+    - "Masanın kilitli çekmecesini zorlama hiç, benden önceki dönemde de kilitliydi. Anahtarı kimde, ben bile görmedim."
+    - "Egir geldiğinde ona biraz sabırlı davran. Tarı'dan sonra en çok o sarsıldı, polisiye rafına bakıp bakıp dalıyor."
+    - "Kütüphane sahibi garip ama çok akıllı biriymiş derler. Mülkü sana devrettiyse sende bir şey görmüştür."
+    - "Zafkı'nın yeni açtığı restorana uğradın mı? Tarı için yazdığı kitabın gelirini öğrencilere bağışlamış, helal olsun kıza."
+    - "Burada çalışmak sadece kitap dizmek değil Necale. İnsanların yalnızlığını taşırsın biraz da; kendine dikkat et."
+    tisortSprite: {fileID: 0}
+    sosyal: 1
+    bahceDiyaloglari: []
+    gunlukKonusmaLimiti: 3
+    ozelGunKarakteri: 0
+    gorunecegiGunler:
+    herKacGundeBir: 0
+    enErkenGun: 0
+    enGecGun: 0
+    cokluKisilikliMi: 0
+    digerKisilikIhtimali: 0.25
+    digerKisilikIsmi:
+    digerKisilikDiyaloglari: []
+
+  - musteriIsmi: "Faralt"
+    cinsiyet: 1
+    yas: 48
+    loreHikayesi: "Tamıs'ın unutkan denizci meslektaşı. Buz denizinin tehlikeli alt kısmında on dakika dayanabilmiştir. Tarı'nın ölüm haberini Zafkı'ya o vermiştir."
+    sevilenTurler: 050000000400000000000000
+    sevmedigiTurler:
+    sabirCarpani: 1.25
+    odemeCarpani: 0.95
+    incelemeSuresiCarpani: 1.2
+    meslek: Deniz İşçisi
+    ozelDiyaloglar:
+    - "Selam evlat! Ben geçen hafta bir kitap almıştım senden... Yok, geçen ay mıydı? Dur, belki de daha almamışımdır."
+    - "Adın neydi senin? Necale! Tamam, bu sefer kesin aklımda tutacağım... Neyale miydi? Yok, Necale, tamam."
+    - "Buz okyanusunun üst katmanı kolaydır, buz keser balığını çıkarırsın. Ama alt kısma inen bir daha eskisi gibi dönmez."
+    - "Ben bir keresinde alt kısımda on dakika kaldım. On dakika! Bana yüz yıl gibi geldi, bir daha tövbe ettim."
+    - "Millet buzun altında balıklar nasıl nefes alıyor diye soruyor. Havadaki o tuhaf madde soğuyup kabarcık yapıyor, işte bütün mesele bu."
+    - "Geçiş Dereleri'nde bu mevsim balık boldur. Buzun kıtaya karıştığı yerde suyun sesi insanın kafasını boşaltır."
+    - "Tamıs'la yıllardır aynı teknede çalışırız. Akşam yemeğine gittiğimde hep deniz hikâyeleri anlatırım, İzdag da çay tazeler."
+    - "Zafkı'ya Tarı'nın haberini ben vermek zorunda kaldım... Hayatım boyunca buzun altında bile o anki kadar üşümemiştim."
+    - "Kızcağız cenazeye yetişemedi. Tarı'yı denizde bulurum sanıp gemiye çıkmış, meğer çocuk hep burada kitapların arasındaymış."
+    - "Kütüphanede gecikme faizi kaç Egca'ydı? Sormamın sebebi... ceketimin cebinde geçen Gerdec ayından bir kitap buldum da."
+    - "Bisikletimi kapının önüne mi bıraktım, yoksa yürüyerek mi geldim? Neyse, çıkınca anlarım."
+    - "Haftanın hangi günündeyiz? Rit mi, Rof mu? Şu Ilat günü her yıl kaydıkça benim vardiya çizelgesi de kayıyor."
+    - "Yaz başı geliyor, buz okyanusunun kıyısı hafiften çözülür şimdi. Sonra yine eski sınırına donar, şaşmaz."
+    - "Buz üstü gemiler şehir dışından gelenleri çok korkutuyor. Geçen Ax-24'ten bir adam güvertede dizleri titreyerek yürüdü."
+    - "Geçiş Dereleri hakkında bir kitap varmış sende, o raf nerede? Bir bakayım, doğru yazmışlar mı bizim işleri."
+    - "Tarı'nın babası Tamıs son zamanlarda çok suskun. Buraya uğrarsa ona güzel bir kitap ver, kafası dağılsın biraz."
+    - "Gırılar zamanında şu takvimi yapmışlar ama benim gibi unutkanları hiç düşünmemişler. On bir ay ne demek canım?"
+    - "Bazen kitap okurken aynı sayfayı üç kere okuyorum. İyi yanı ne biliyor musun? Tek kitap bir hafta yetiyor!"
+    - "Buranın kokusu güzel, tuz ve buz kokusundan sonra eski kâğıt kokusu ilaç gibi geliyor."
+    - "Ben ne alacaktım ya... Ha, denizcilikle ilgisi olmayan bir şey ver. Gün boyu buz görüyorum zaten, biraz da hikâye okuyayım."
+    tisortSprite: {fileID: 0}
+    sosyal: 1
+    bahceDiyaloglari: []
+    gunlukKonusmaLimiti: 3
+    ozelGunKarakteri: 0
+    gorunecegiGunler:
+    herKacGundeBir: 0
+    enErkenGun: 0
+    enGecGun: 0
+    cokluKisilikliMi: 0
+    digerKisilikIhtimali: 0.25
+    digerKisilikIsmi:
+    digerKisilikDiyaloglari: []
+
+  - musteriIsmi: "Tamıs"
+    cinsiyet: 1
+    yas: 50
+    loreHikayesi: "Tarı'nın babası ve İzdag'ın eşi. Yıllardır buz denizinde çalışan sessiz, vakur bir deniz işçisi. Oğlunun son çalıştığı yer olan kütüphaneye ara sıra uğrar."
+    sevilenTurler: 060000000100000003000000
+    sevmedigiTurler:
+    sabirCarpani: 1.45
+    odemeCarpani: 1.0
+    incelemeSuresiCarpani: 1.3
+    meslek: Deniz İşçisi
+    ozelDiyaloglar:
+    - "İyi günler. Sadece şöyle bir dolaşacağım, rahatsız etme kendini."
+    - "Oğlum çocukluğundan beri ne olmak istediğini bilemezdi. Ama burada işe başladığında ilk kez gözleri parlamıştı."
+    - "Geceleri burada tek başına kalmasından hiç hoşlanmazdım. 'Borçlar bitsin rahatlayacağım baba' derdi hep..."
+    - "Sen de geceleri burada kalıyormuşsun Necale. Dikkat et, sessizlik uzun sürünce insanın üstüne çöker."
+    - "Polisiye rafı şurası mıydı? Tarı en çok o bölümü severdi, eve gelince okuduğu hikâyeleri anlatırdı."
+    - "Annesi İzdag hâlâ buraya gelmeye cesaret edemiyor. Ben de onun yerine gelip bir bakıyorum, sanki hâlâ tezgâhın arkasındaymış gibi."
+    - "Zafkı'nın bizi takip edip denizci olduğunu sonradan öğrendim. Oğlumun peşinden buz denizine çıkmış... Keşke ikisi de konuşabilseydi."
+    - "Zafkı'nın yazdığı o kitabı aldım. 'Kütüphanedeki Hayalet'... İlk akşam yarısına kadar okuyabildim, sonra kapattım."
+    - "Tarı en çok Geçiş Deresi'nde huzur bulurdu. Yorulduğu günler suya bakıp otururdu, şimdi ben de iş çıkışı oraya gidiyorum."
+    - "Ben deniz işçisiyim, kaba saba adamım, kitaptan pek anlamam. Ama oğlumun sevdiği şeyleri anlamak için okuyorum artık."
+    - "Faralt buraya geldi mi? O adam kendi kafasını gemide unutsa şaşırmam, ama zor günümde yanımda hep o vardı."
+    - "Egir iyi çocuktur. Tarı'nın hayatta iki gerçek arkadaşı vardı, biri oydu. Burada görürsen selamımı söyle."
+    - "Kütüphane bir ay kapalı kalınca içim bir tuhaf olmuştu. Kapının yeniden açılması... garip ama biraz iyi geldi."
+    - "Buz okyanusunda çalışmak zordur, elin soğuktan çatlar. Ama insanın içindeki soğuğu hiçbir ateş ısıtmıyor."
+    - "Oseg'den gelmişsin diye duydum. Blero dışarıdan sakin görünür ama herkesin sırtında sessiz bir yük vardır."
+    - "İzdag akşam için bir roman istedi, fazla ağır olmasın. Zaten evin havası yeterince ağır."
+    - "İnsanlar Tarı hakkında fısıldaşmayı bıraksa iyi olur. Kimse bir insanın kafasının içinde ne yaşadığını bilemez."
+    - "Senin işin de kolay değil. Gündüz milleti memnun et, gece koskoca on katlı binayı bekle..."
+    - "Şu masanın köşesinde küçük bir çizik var, görüyor musun? Tarı bir gün elinden kalem kutusunu düşürmüştü, hâlâ duruyor."
+    - "Sağ ol evlat. Burayı temiz ve canlı tuttuğun için... gerçekten sağ ol."
+    tisortSprite: {fileID: 0}
+    sosyal: 0
+    bahceDiyaloglari: []
+    gunlukKonusmaLimiti: 3
+    ozelGunKarakteri: 0
+    gorunecegiGunler:
+    herKacGundeBir: 0
+    enErkenGun: 0
+    enGecGun: 0
+    cokluKisilikliMi: 0
+    digerKisilikIhtimali: 0.25
+    digerKisilikIsmi:
+    digerKisilikDiyaloglari: []
+
+  - musteriIsmi: "Huj"
+    cinsiyet: 0
+    yas: 39
+    loreHikayesi: "Bir fabrikanın ürün kontrol departmanında çalışan keskin gözlü, düzenli bir kadın. Bilimi sever ama takıntıya dönüşen her şeyden uzak durmayı öğrenmiştir."
+    sevilenTurler: 020000000500000008000000
+    sevmedigiTurler:
+    sabirCarpani: 0.95
+    odemeCarpani: 1.2
+    incelemeSuresiCarpani: 1.25
+    meslek: Ürün Kontrol Uzmanı
+    ozelDiyaloglar:
+    - "Merhaba. Önce şunu sorayım: yeni gelen baskıların cilt dikişlerini kontrol ediyor musun?"
+    - "Fabrikada ürün kontrol departmanında çalışıyorum. Kusur aramak meslek hastalığı oldu, kitapların bile sayfa kesimine bakıyorum."
+    - "Bu kitabın on dördüncü sayfasında mürekkep hafif kaymış. Sorun değil, alacağım ama yayıncıya not düş istersen."
+    - "Bilim kitaplarını çok severim. İnsanın aklını açar, dünyayı düzenli gösterir... tabii dozunu kaçırmazsan."
+    - "Bilim güzel şey Necale, ama tutkudan takıntıya döndüğü an insanı içeriden yiyip bitirir. Bunu yakından gördüm."
+    - "Bazen en zeki insanlar, gözlerinin önündeki en basit şeyi hesaplamayı unuturlar."
+    - "Rafları türlerine göre dizmen hoşuma gitti. Kaos içinde çalışmaya tahammülüm yok."
+    - "Yirmi beş saatlik günün yarısı fabrikada geçiyor. Akşam eve gitmeden yarım saat burada nefes almak iyi geliyor."
+    - "Bana yeni çıkmış, sağlam bir bilim ya da doğa kitabı öner. Fazla uçuk teoriler olmasın, ayağı yere bassın."
+    - "Kaelan diye bir genç bazen burada bilim raflarına bakıyor. Gözlerinde fazla tanıdık bir dalgınlık var, umarım kendine dikkat ediyordur."
+    - "Şu 'Hamur Canlılar' kitabını inceledim. Erken yaşta eğitim meselesi ilginç ama insanı makine gibi kusursuz yapmaya çalışmak tehlikeli."
+    - "Bazı insanlar hayatı bir denklem sanıyor. Oysa ne kadar değişken hesaplarsan hesapla, hayat yine kendi bildiğini okur."
+    - "Burada kiralama mı daha mantıklı satın alma mı? Ben beğendiğim kitabı satın alırım, kenarına küçük düzeltme notları alıyorum."
+    - "İkinci düzey öğrenciler sınav haftasında burayı dolduruyor. Gençlerin meraklı hâlini görmek bana umut veriyor."
+    - "Votu krateri üzerine yazılan kitabı gördüm. Yedi bin yıllık korkuyu hâlâ ölçmeden tekrar eden insanlar beni şaşırtıyor."
+    - "Geçen gün fabrikada bir parti ürün hatalı çıktı, hepsini geri çevirdim. Küçük bir çatlak bile zamanla bütün yapıyı bozar."
+    - "İnsan bazen kendini korumak için sevdiği bir şeyden uzaklaşmak zorunda kalır. Bu ihanet değildir, hayatta kalmaktır."
+    - "Kütüphanenin giriş katı tertemiz ama üst katlar kapalıymış. Kullanılmayan alanın bakım maliyeti yüksektir, mantıklı karar."
+    - "Blero'da bisikletle işe gidip gelmek kafamı topluyor. Soğuk hava insanı uyanık tutuyor."
+    - "Seçimlerin isabetli Necale, işini özenle yapan insanları severim. Haftaya yeni baskılar gelince tekrar uğrarım."
+    tisortSprite: {fileID: 0}
+    sosyal: 1
+    bahceDiyaloglari: []
+    gunlukKonusmaLimiti: 3
+    ozelGunKarakteri: 0
+    gorunecegiGunler:
+    herKacGundeBir: 0
+    enErkenGun: 0
+    enGecGun: 0
+    cokluKisilikliMi: 0
+    digerKisilikIhtimali: 0.25
+    digerKisilikIsmi:
+    digerKisilikDiyaloglari: []
+
   preferredRarity: 0
   budget: 250
