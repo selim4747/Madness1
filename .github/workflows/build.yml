@@ -19,7 +19,6 @@ on:
 jobs:
   build:
     name: Build (${{ matrix.targetPlatform }})
-    if: ${{ github.event_name == 'push' || inputs.platform == 'all' || inputs.platform == matrix.targetPlatform }}
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
