@@ -1,6 +1,9 @@
 name: Madness Windows Android Build
 
 on:
+  push:
+    branches:
+      - main
   workflow_dispatch:
     inputs:
       platform:
@@ -16,7 +19,7 @@ on:
 jobs:
   build:
     name: Build (${{ matrix.targetPlatform }})
-    if: ${{ inputs.platform == 'all' || inputs.platform == matrix.targetPlatform }}
+    if: ${{ github.event_name == 'push' || inputs.platform == 'all' || inputs.platform == matrix.targetPlatform }}
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
