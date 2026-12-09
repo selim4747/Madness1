@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 276db542529e76b4c9dc1527ff11b31c, type: 3}
+  m_Name: Book_ 15
+  m_EditorClassIdentifier: Assembly-CSharp::BookData
+  bookId: shop1_book16
+  kitapAdi: "OyunBozan\u0131n Yeni Dostu"
+  kitapTuru: 0
+  nadirlik: 1
+  fiyat: 27
+  shopNumber: 1
+  bookCover: {fileID: 8623426918726067336, guid: 76de2aa07454d76479b7bfda3c3b426a, type: 3}
+  loreBilgisi: "OyunBozan\u0131n bir katille tan\u0131\u015F\u0131p arkada\u015F
+    olmas\u0131n\u0131 anlatan bir hikaye. OyunBozan\u0131n ciddi tavr\u0131na kar\u015F\u0131l\u0131k
+    arkada\u015F\u0131n\u0131n \u015Fakac\u0131 tavr\u0131ndan dolay\u0131 \xE7ok
+    sevilir."
