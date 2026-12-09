@@ -299,7 +299,7 @@ Transform:
   m_GameObject: {fileID: 594106}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 19.79708, y: 38.25824, z: 0}
+  m_LocalPosition: {x: -0.68, y: 38.25824, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -3301,11 +3301,11 @@ MonoBehaviour:
   stoppingDistance: 0.3
   defaultSpeed: 2
   data: {fileID: 11400000, guid: c88b80c7fc1bdfa44bc3c6b1a084c008, type: 2}
-  areaDamagePrefab: {fileID: 0}
+  areaDamagePrefab: {fileID: 5508033285407966002, guid: 7f2a4c9e8b1d4f6a9c3e2d1b0a5f7e8c, type: 3}
   minionType: 0
   bodyRenderer: {fileID: 0}
-  spawnPoint: {fileID: 0}
-  morSiviPrefab: {fileID: 0}
+  spawnPoint: {fileID: 594108}
+  morSiviPrefab: {fileID: 8689535213913857449, guid: 319b9b40fcc2e452f8053638dff2f9e4, type: 3}
   faz1deDeSiviDok: 1
   siviDokmeMesafesi: 1.5
 --- !u!4 &212767858

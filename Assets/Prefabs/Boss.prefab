@@ -82,7 +82,7 @@ SpriteRenderer:
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: 1
+  m_SortingOrder: 2
   m_MaskInteraction: 0
   m_Sprite: {fileID: -6248741079362886434, guid: 26f29dd4033ed41fda8157220832f8e1, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -131,7 +131,7 @@ MonoBehaviour:
   stoppingDistance: 0.3
   defaultSpeed: 2
   data: {fileID: 11400000, guid: c88b80c7fc1bdfa44bc3c6b1a084c008, type: 2}
-  areaDamagePrefab: {fileID: 7840162380064027538}
+  areaDamagePrefab: {fileID: 5508033285407966002, guid: 7f2a4c9e8b1d4f6a9c3e2d1b0a5f7e8c, type: 3}
   minionType: 4
   bodyRenderer: {fileID: 4272439776747205071}
   spawnPoint: {fileID: 0}

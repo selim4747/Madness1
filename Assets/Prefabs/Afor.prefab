@@ -83,8 +83,8 @@ SpriteRenderer:
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
   m_GlobalIlluminationMeshLod: 0
-  m_SortingLayerID: 0
-  m_SortingLayer: 0
+  m_SortingLayerID: -1364870975
+  m_SortingLayer: 1
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_Sprite: {fileID: -6520526123352331254, guid: 30c9cef049ac740eeb686c204ac5b0eb, type: 3}
@@ -139,8 +139,8 @@ MonoBehaviour:
   aforFesliSprite: {fileID: -6520526123352331254, guid: 30c9cef049ac740eeb686c204ac5b0eb, type: 3}
   aforFessizSprite: {fileID: -6520526123352331254, guid: 30c9cef049ac740eeb686c204ac5b0eb, type: 3}
   animator: {fileID: 0}
-  varsayilanCinsiyet: 1
-  varsayilanYasGrubu: 3
+  varsayilanCinsiyet: 0
+  varsayilanYasGrubu: 2
 --- !u!58 &1137791690344521489
 CircleCollider2D:
   m_ObjectHideFlags: 0
