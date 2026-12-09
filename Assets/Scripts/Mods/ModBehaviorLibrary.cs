@@ -46,6 +46,7 @@ namespace Madness.Mods
             foreach (string owner in activeOwners)
                 ModEventBus.UnsubscribeOwner(owner);
             activeOwners.Clear();
+            ModCrazyBehaviors.UnloadAll();
         }
 
         public static void ApplyAll(ModRuntime runtime)
@@ -112,7 +113,7 @@ namespace Madness.Mods
                 case "lucky_tip":          BindLuckyTip(owner, b); return true;
                 case "daily_gold":         BindDailyGold(owner, b); return true;
                 case "boss_rush":          BindBossRush(owner, b); return true;
-                default: return false;
+                default: return ModCrazyBehaviors.TryRegister(owner, key, b);
             }
         }
 
