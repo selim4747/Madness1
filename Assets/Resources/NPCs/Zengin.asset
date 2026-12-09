@@ -28,21 +28,6 @@ MonoBehaviour:
     - "\u015Eu kitap fena sard\u0131"
     - "Cans\u0131n Bra"
     - Sevdim seni
-    - "Kanka bu kitaptan üç kopya alıyorum, biri bana, biri salona süs, biri de kaybolursa yedek!"
-    - "OyunBozan serisinin yeni kitabı çıktı mı bra? Çıktıysa hepsini sar!"
-    - "Necale sen bu işi biliyorsun ya, geçen verdiğin kitap sabaha kadar uyutmadı beni."
-    - "Para var huzur var knk, en pahalı raftan şöyle aksiyonlu bir şeyler uzat."
-    - "Blero biraz fazla sakin değil mi? Biraz heyecan lazım, o yüzden polisiye okuyorum."
-    - "Egir'in yazdığı fan kitabını okudum, adam döktürmüş valla, görürsen selamımı söyle."
-    - "Bazen kitapları okumadan kapağı havalı diye alıyorum, yargılama bra!"
-    - "Kiralama işi bana göre değil knk, beğendiysem direkt satın alırım, geri getirmeye üşenirim."
-    - "Günde yirmi beş saat var, ben yirmisini keyif yaparak geçiriyorum, kalan beşte kitap okuyorum."
-    - "Burada gece nöbet tutmak fena adrenalinli olmalı, korkmuyor musun hiç?"
-    - "Şu 'İşte İlk Gün' kitabı efsaneymiş, amatör katil serisini de koleksiyona ekleyelim."
-    - "Kanka şu raflara biraz daha çizgi roman ya da aksiyon getirsen harika olur."
-    - "İnsanlar benim üç kopya kitap almama şaşırıyormuş, zevk meselesi bra, karışmasınlar!"
-    - "Bugün keyfim yerinde, üstü kalsın knk, kendine kahve alırsın."
-    - "Görüşürüz Necale, yeni efsane kitaplar gelince haber et!"
     tisortSprite: {fileID: 0}
     sosyal: 1
     bahceDiyaloglari: []
@@ -73,19 +58,7 @@ MonoBehaviour:
       bir s\u0131rr\u0131 varm\u0131\u015F derler. G\xFCl\xFCp ge\xE7erim genelde."
     - "Bug\xFCn \xE7ok yorgunum ama bir kitap almadan gitmem, kendime s\xF6z verdim."
     - "Param konusunda c\xF6mertim, iyi bir kitaba her zaman de\u011Fer."
-    - "Hastanede yirmi beş saatlik nöbetlerden sonra tek sığınağım bu sessiz koridorlar."
-    - "Tıp kitapları bütün gün elimde, burada biraz olsun insan ruhunu anlatan romanlar arıyorum."
-    - "Kırmızı Ruh Virüsü kitabını tıbbi açıdan inceledim, kurgu ama virüs mekaniği ilginç kurgulanmış."
-    - "Ailemde tuhaf bir merak damarı var; anne tarafından kuzenlerim bile hep gizemli şeylerin peşinde."
-    - "Necale, gözlerinin altı morarmış. Doktor tavsiyesi: gece uykunu ihmal etme."
-    - "Buz okyanusunda çalışan denizciler sık sık soğuk yanığıyla hastaneye geliyor, zor meslek."
-    - "Blero'nun havası temiz ama kışın soğuğu eklemlere işliyor. Sıcak bir çay ve iyi bir kitap şart."
-    - "Geçen gün aldığım romanı nöbet aralarında bitirdim, bütün stresimi aldı."
-    - "Bazen hastalarıma da kitap okumalarını tavsiye ediyorum, zihin dinlenmeden beden iyileşmiyor."
-    - "Votu krateriyle ilgili o araştırma kitabını alabilir miyim? Radyasyon veya toksin kaydı var mı merak ettim."
-    - "Zafkı'nın restoranında yemek yedim geçen akşam, çok temiz ve özenliydi."
-    - "İyi bir kitap seçmek, doğru ilacı yazmak gibidir; yanlış zamanda yanlış kitap ağır gelir."
-    - "Teşekkürler Necale, nöbetim başlıyor, haftaya tekrar uğrarım."
+    - "Param konusunda c\xF6mertim, iyi bir kitaba her zaman de\u011Fer."
     tisortSprite: {fileID: 0}
     sosyal: 0
     bahceDiyaloglari: []
@@ -104,27 +77,7 @@ MonoBehaviour:
     odemeCarpani: 1
     incelemeSuresiCarpani: 1
     meslek: 
-    ozelDiyaloglar:
-    - "İyi günler. Bilim, gezi ve araştırma raflarınız nerede acaba?"
-    - "Yeni yerler görmeyi severim ama iş yoğunluğundan çıkamayınca gezi kitaplarıyla yetiniyorum."
-    - "Bu kütüphanenin koleksiyonu beklediğimden daha zenginmiş, tebrik ederim."
-    - "Buz okyanusunun ötesindeki kıtalar hakkında güncel haritalar veya kitaplar var mı?"
-    - "Votu kıtasına hiç gitmedim ama krater hakkında anlatılanlar hep ilgimi çekmiştir."
-    - "Bilim ve keşif olmadan bir toplum yerinde sayar. Okumak bu yüzden şart."
-    - "Fiyatlar gayet makul, beğendiğim üç kitabı birden alacağım."
-    - "Necale, sen hiç Blero dışına çıktın mı? Oseg'den geldiğini duydum, oralar nasıldır?"
-    - "Bazen bir gezi kitabının kenarına kendi notlarımı düşüyorum, bir gün gidersem diye."
-    - "Geçiş Dereleri hakkında yazılan kitabı beğendim, coğrafi detaylar gayet tutarlı."
-    - "Kütüphanenin giriş katı ferah ama üst katların kapalı olması biraz yazık olmuş."
-    - "Blero'da ticaret sakin ama düzenli. İnsanlar sözünün eri."
-    - "Evrengezerlerin hikâyeleri kulağa masal gibi geliyor ama insan yine de merak ediyor."
-    - "Günde yirmi beş saat çalışacak kadar işim var ama okumaya mutlaka vakit ayırırım."
-    - "Kaliteli baskı bulmak zorlaştı, buradaki kitapların kondisyonu gayet iyi."
-    - "Bir dahaki gelişimde felsefe ve tarih raflarına da göz atmak istiyorum."
-    - "Bana şöyle ufuk açıcı, az bilinen bir araştırma kitabı önerebilir misin?"
-    - "Sessiz bir ortamda kitap seçmek büyük lüks, buranın atmosferi çok dengeli."
-    - "Hesabı alayım, paketlemene gerek yok, çantama koyacağım."
-    - "İyi çalışmalar Necale, yeni araştırma kitapları gelince tekrar görüşürüz."
+    ozelDiyaloglar: []
     tisortSprite: {fileID: 0}
     sosyal: 1
     bahceDiyaloglari: []
@@ -157,19 +110,6 @@ MonoBehaviour:
       nas\u0131l bir yer oldu\u011Funu."
     - "Necale, param fazla gelir mi sence buraya, yoksa ben mi bir \u015Fey yanl\u0131\u015F
       anl\u0131yorum fiyatlar\u0131"
-    - "Ax-24'te her şey daha hızlı, daha gürültülü. Blero'nun bu sessizliğine hâlâ alışmaya çalışıyorum."
-    - "Burada herkesin bisikletle gezmesi çok hoşuma gitti, bizim orada adım atacak yer yok."
-    - "Tömye'nin yirmi beş saatlik günü biyolojik saatimi altüst etti ama fazladan bir saat fena değilmiş!"
-    - "Buz okyanusunu ilk gördüğümde fotoğraf çekmeye doyamadım, bizim gezegende böyle bir manzara yok."
-    - "Egca kurunu kafamda çevirirken bazen fazla veriyorum, sen dürüst birine benziyorsun Necale, sana güveniyorum."
-    - "Büyük Tömye Tarihi'ni aldım, bu gezegenin geçmişini öğrenmeden iş yapmak istemem."
-    - "Gırılar hakkında anlatılanlar çok ilginç, bizde böyle bir tarih yok."
-    - "Buradaki yemekler de çok farklı; dün Galın Bey'in lokantasında buz balığı yedim, harikaydı."
-    - "Necale, Tömye'de en çok hangi kıtayı görmeliyim sence? Neot'u çok övdüler."
-    - "Gece gökyüzünde ay olmaması ilk başta çok garip geldi, insan alıştığı manzarayı arıyor."
-    - "Dönüşte aileme buradan birkaç roman ve şiir kitabı götürmek istiyorum."
-    - "Buz üstü gemiye bir kez daha bineceğim ama bu sefer güvertede değil içeride oturacağım!"
-    - "Harika bir kütüphane Necale, Ax-24'e döndüğümde burayı herkese anlatacağım."
     tisortSprite: {fileID: 0}
     sosyal: 0
     bahceDiyaloglari: []
@@ -188,27 +128,7 @@ MonoBehaviour:
     odemeCarpani: 1
     incelemeSuresiCarpani: 1
     meslek: 
-    ozelDiyaloglar:
-    - "Selamlar! Bugün şöyle kafa dağıtacak güzel bir kitap arıyorum."
-    - "Polisiye ve gezi kitaplarına bayılırım, ikisi bir arada olursa tadından yenmez."
-    - "Blero'da hava bugün tam kahve içip kitap okumalık, değil mi?"
-    - "Necale, bu kütüphaneyi tek başına çekip çevirmek zor olmuyor mu?"
-    - "Geçen sefer baktığım biyografi kitabı hâlâ duruyor mu? Bugün almaya karar verdim."
-    - "İnsanların gerçek hayat hikâyeleri bazen en çılgın romanlardan bile garip oluyor."
-    - "OyunBozan kitapları şehirde bayağı popüler olmuş, ben de bir göz atayım dedim."
-    - "Kütüphane kapalıyken başka kitapçı aradım ama buranın tadını hiçbir yer vermiyor."
-    - "Bazen sadece bir kitap alıp çıkmak için geliyorum, kendimi üç kitapla kasada buluyorum."
-    - "Fiyatı sorun değil, yeter ki elimden bırakamadığım sürükleyici bir şey olsun."
-    - "Votu krateri hakkında yeni bir kitap gelmiş diye duydum, gizemli yerleri severim."
-    - "Şu köşedeki koltuk çok rahat görünüyor, bir gün oturup saatlerce okuyacağım."
-    - "Blero'nun en güzel yanı bu; akşam işten çıkıp beş dakikada kütüphaneye yürüyebiliyorsun."
-    - "Kitapları kiralayıp geri getirmekle uğraşamam, direkt alayım kütüphanemde dursun."
-    - "Afor diye bir kız hep burada, galiba kütüphanenin demirbaşı olmuş!"
-    - "Geceleri burada çalışmak cesaret ister, ben olsam en ufak tıkırtıda kaçardım."
-    - "Tarih kitapları da fena değil ama bana biraz daha aksiyon ve keşif lazım."
-    - "Senin önerdiğin kitaplar hep güzel çıkıyor Necale, bugün de sana bırakıyorum."
-    - "Bütçem bol, yeni ve nadir bir şey varsa onu da ekleyebilirsin."
-    - "Eline sağlık, iyi günler! Haftaya yeni maceralar için yine buradayım."
+    ozelDiyaloglar: []
     tisortSprite: {fileID: 0}
     sosyal: 1
     bahceDiyaloglari: []
@@ -253,7 +173,7 @@ MonoBehaviour:
     herKacGundeBir: 0
     enErkenGun: 0
     enGecGun: 0
-  - musteriIsmi: "Onod Bura"
+  - musteriIsmi: "Tam\u0131s Bura"
     cinsiyet: 1
     loreHikayesi: "Evrende s\u0131radan bir vatanda\u015F."
     sevilenTurler: 050000000800000007000000

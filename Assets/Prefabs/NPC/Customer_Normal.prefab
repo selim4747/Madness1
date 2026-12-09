@@ -193,7 +193,7 @@ RectTransform:
   m_GameObject: {fileID: 3255383405960430123}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 0.47, y: 0.47, z: 1}
+  m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1954018906752181862}
@@ -409,12 +409,12 @@ SpriteRenderer:
   m_SortingLayer: 1
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 9095853184155359625, guid: 94898d3cf80616a4dba08d8c15f1e871, type: 3}
+  m_Sprite: {fileID: 3066909529373902829, guid: 1f50d434d2cbd8a48be091bc6f3f81f7, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
-  m_Size: {x: 5.12, y: 5.12}
+  m_Size: {x: 0.74, y: 1.78}
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
@@ -468,7 +468,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CustomerController
   profile: {fileID: 11400000, guid: cb6b89c7406f6fb47b88d81a674d36c2, type: 2}
-  bodyRenderer: {fileID: 3010861840158245406}
+  bodyRenderer: {fileID: 0}
   erkekGorunumu: {fileID: 0}
   kadinGorunumu: {fileID: 0}
   tisortRenderer: {fileID: 0}

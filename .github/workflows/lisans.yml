@@ -1,0 +1,21 @@
+name: Unity Lisans Al
+
+on:
+  workflow_dispatch:
+
+jobs:
+  lisans:
+    runs-on: ubuntu-latest
+    container:
+      image: unityci/editor:ubuntu-6000.4.6f1-base-3
+    steps:
+      - name: ALF dosyasi uret
+        run: |
+          unity-editor -batchmode -nographics -quit -createManualActivationFile -logfile - || true
+          ls -la *.alf
+
+      - name: ALF dosyasini yukle
+        uses: actions/upload-artifact@v4
+        with:
+          name: Unity-ALF
+          path: "*.alf"

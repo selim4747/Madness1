@@ -29,8 +29,6 @@ public class BossController : NavMeshMover
     public bool IsBossActive { get; private set; }
     public int CurrentPhase { get; private set; } = 1;
     public float HealthRatio { get { return maxHealth > 0f ? currentHealth / maxHealth : 0f; } }
-    public float CurrentHealth { get { return currentHealth; } }
-    public float MaxHealth { get { return maxHealth; } }
 
     public event Action<float> OnHealthRatioChanged;
     public event Action<bool> OnBossActiveChanged;

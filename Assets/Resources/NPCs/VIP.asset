@@ -38,17 +38,6 @@ MonoBehaviour:
     - "Necale, i\u015Fin zor g\xF6r\xFCn\xFCyor ama en az\u0131ndan kimse senden
       yemek be\u011Fenmeni istemiyor her g\xFCn."
     - "Param bol ama vaktim yok, h\u0131zl\u0131 se\xE7 bana bir \u015Feyler."
-    - "Zafkı kendi küçük restoranını açtı. Dedim ki 'gel benim zincire ortak ol', inat etti, babasına çekmiş!"
-    - "Blero'nun en iyi buz keser balığı benim lokantamda pişer. Bir akşam gel de gerçek yemek gör Necale."
-    - "Kitap fiyatları benim için çerez parası ama kalitesiz baskıya tek Egca vermem."
-    - "Mutfakta disiplin her şeydir. Senin şu raflardaki düzeni beğendim, disiplinli adamsın."
-    - "Zafkı'nın yazdığı kitaptan on kopya aldım, hepsini lokantaların bekleme salonuna koydurdum."
-    - "Bilim kitaplarına da arada bakıyorum, gıda saklama teknikleri gelişiyor sonuçta."
-    - "Vaktim nakittir Necale, akşam servisi başlamadan iki kitap seçip çıkmam lazım."
-    - "Ax-24'ten gelen müşteriler lokantamda buz balığına bayılıyor. Sen de onlara gezi kitabı satıyorsundur."
-    - "Kardeşimle yıllardır anlaşamayız ama yeğenim Zafkı'nın arkasındayım, ne lazımsa yaparım."
-    - "Bana şöyle ağır, ciltli, misafir odasında şık duracak iki eser daha sar."
-    - "Hadi kolay gelsin, mutfak beni bekler. İyi yemek de iyi kitap gibi ustalık ister!"
     tisortSprite: {fileID: 0}
     sosyal: 0
     bahceDiyaloglari: []
@@ -78,20 +67,6 @@ MonoBehaviour:
       yeri' derler. Ben kat\u0131lm\u0131yorum."
     - "Param \xE7oktur ama zaman\u0131m azd\u0131r \u2014 kitab\u0131 se\xE7, ben
       g\xFCvenirim sana."
-    - "Bura ailesinin adı Tömye'nin dört bir yanında bilinir ama ben şatafattan çok sükûneti severim."
-    - "Yakılan Arşivlerin Gölgesinde... Bu kitabı mutlaka almalıyım. Gırılar dönemine dair her kırıntı değerlidir."
-    - "Eski aile kayıtları genelde dedikodudan ibaret olur, gerçek tarih kütüphanelerin tozlu köşelerinde saklıdır."
-    - "Bu binanın mimarisi en az bin yıllık olmalı. Bura malikânesinden bile eski, saygı duyuyorum."
-    - "Ailemdeki gençler sadece ticaretle ilgileniyor, oysa tarihini bilmeyen geleceğini yönetemez."
-    - "Necale, nadir baskılar eline geçtiğinde ilk bana haber verirsen memnun olurum. Ücret sorun değil."
-    - "Sıradan insanların arasında yürümek bana iyi geliyor. Herkesin kendi küçük derdi var, bu çok gerçek."
-    - "Tömye Kütüphane Birliği'nin burayı hâlâ desteklemesi sevindirici. Kültür korunmazsa şehir ruhunu kaybeder."
-    - "Geceleri burada kalmak zor olmuyor mu? Eski binaların hatıraları ağırdır."
-    - "Votu krateri hakkında yazılanları okudum. Yasak bölgeler her zaman ilgimi çekmiştir."
-    - "Kitap seçerken acele etmeyi sevmem ama bugün toplantım var, senin zevkine bırakıyorum."
-    - "Geçen sefer önerdiğin tarih kitabı mükemmeldi, bütün akşam elimden bırakamadım."
-    - "İnsanlar parayla her şeyi alabileceğini sanır, oysa iyi bir okurun sabrını satın alamazsın."
-    - "Teşekkür ederim Necale. Hesabı kapat, bir sonraki nadir baskıda görüşürüz."
     tisortSprite: {fileID: 0}
     sosyal: 1
     bahceDiyaloglari: []

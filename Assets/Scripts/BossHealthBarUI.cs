@@ -10,7 +10,6 @@ public class BossHealthBarUI : MonoBehaviour
     [SerializeField] private GameObject root;
     [SerializeField] private Image fillImage;
     [SerializeField] private TextMeshProUGUI phaseLabel;
-    [SerializeField] private TextMeshProUGUI healthText;
 
     [Header("Faz renkleri")]
     [SerializeField] private Color phase1Color = new Color(0.85f, 0.25f, 0.25f);
@@ -25,11 +24,6 @@ public class BossHealthBarUI : MonoBehaviour
         {
             BossController.Instance.OnBossActiveChanged += HandleActiveChanged;
             BossController.Instance.OnHealthRatioChanged += HandleHealthChanged;
-            if (BossController.Instance.IsBossActive)
-            {
-                HandleActiveChanged(true);
-                HandleHealthChanged(BossController.Instance.HealthRatio);
-            }
         }
     }
 
@@ -60,11 +54,5 @@ public class BossHealthBarUI : MonoBehaviour
         }
 
         if (phaseLabel != null) phaseLabel.text = "Faz " + phase;
-        if (healthText != null)
-        {
-            int current = Mathf.Max(0, Mathf.CeilToInt(BossController.Instance.CurrentHealth));
-            int maximum = Mathf.Max(0, Mathf.CeilToInt(BossController.Instance.MaxHealth));
-            healthText.text = current + "/" + maximum;
-        }
     }
 }

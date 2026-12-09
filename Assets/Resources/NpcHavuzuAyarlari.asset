@@ -13,37 +13,35 @@ MonoBehaviour:
   m_Name: NpcHavuzuAyarlari
   m_EditorClassIdentifier: Assembly-CSharp::NpcHavuzuAyarlari
   kadinIsimleri:
+  - Afor
+  - "Zafk\u0131"
+  - Izdag
+  - Yejen
   - "Afr\u0131"
   - "P\u0131da"
   - Huj
   - Pileg
   - "\xDClt\xF6"
-  - Yirtis
-  - Talye
-  - "Magıl"
-  - Zate
-  - Valeg
   erkekIsimleri:
+  - "Tam\u0131s"
+  - Kyldo
+  - Saek
+  - Kaelan
+  - Danpar
+  - Egir
+  - Feil
+  - Gri
   - Geceg
   - Yulkom
   - Igme
   - Zal
   - Gize
-  - Onod
-  - Porod
-  - Eytim
-  - Cimel
-  - Nald
   soyadlar:
   - Bura
   - "Sar\u0131"
   - Sanu
   - "E\u015Fci"
   - Eldig
-  - Posor
-  - Tonem
-  - "Tanıl"
-  - Zepil
   meslekler:
   - "\xD6\u011Fretmen"
   - "M\xFChendis"
