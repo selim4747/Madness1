@@ -24,6 +24,12 @@ public class BossHealthBarUI : MonoBehaviour
         {
             BossController.Instance.OnBossActiveChanged += HandleActiveChanged;
             BossController.Instance.OnHealthRatioChanged += HandleHealthChanged;
+
+            if (BossController.Instance.IsBossActive)
+            {
+                HandleActiveChanged(true);
+                HandleHealthChanged(BossController.Instance.HealthRatio);
+            }
         }
     }
 
@@ -44,13 +50,13 @@ public class BossHealthBarUI : MonoBehaviour
     {
         if (fillImage != null) fillImage.fillAmount = Mathf.Clamp01(ratio);
 
-        int phase = BossController.Instance.CurrentPhase;
+        int phase = BossController.Instance != null ? BossController.Instance.CurrentPhase : 1;
 
         if (fillImage != null)
         {
-            if (phase >= 3)      fillImage.color = phase3Color;
+            if (phase >= 3) fillImage.color = phase3Color;
             else if (phase >= 2) fillImage.color = phase2Color;
-            else                 fillImage.color = phase1Color;
+            else fillImage.color = phase1Color;
         }
 
         if (phaseLabel != null) phaseLabel.text = "Faz " + phase;

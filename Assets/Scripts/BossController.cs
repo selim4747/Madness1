@@ -1,6 +1,7 @@
 ﻿// BossController.cs — 3 fazli boss savasi + mor sividan yardimci dogurma
 // NJG Games | Delilik | Unity 6 | UTF-8 with BOM
 using UnityEngine;
+using UnityEngine.AI;
 using System;
 using System.Collections.Generic;
 using Random = UnityEngine.Random;
@@ -55,9 +56,16 @@ public class BossController : NavMeshMover
 
     public void SpawnBoss(int day)
     {
+        if (data == null)
+        {
+            Debug.LogError("[BossController] BossData atanmamis!");
+            return;
+        }
+
         currentDay = day;
         BossSpawnContext spawnContext = ModEventBus.Publish(new BossSpawnContext { Day = day });
         if (spawnContext.Cancelled) return;
+
         maxHealth = data.GetHealthForDay(day) * Mathf.Max(0f, spawnContext.HealthMultiplier);
         currentHealth = maxHealth;
         currentDamage = data.GetDamageForDay(day) * Mathf.Max(0f, spawnContext.DamageMultiplier);
@@ -84,7 +92,7 @@ public class BossController : NavMeshMover
         GameObject playerObj = GameObject.FindGameObjectWithTag("Player");
         if (playerObj != null) player = playerObj.transform;
 
-        if (AudioManager.Instance != null)
+        if (AudioManager.Instance != null && data.spawnSound != null)
             AudioManager.Instance.PlaySfx(data.spawnSound);
 
         if (OnBossActiveChanged != null) OnBossActiveChanged(true);
@@ -93,8 +101,8 @@ public class BossController : NavMeshMover
 
     private void Update()
     {
-        if (!IsBossActive || player == null) return;
-        if (GameManager.Instance.CurrentPhase != GamePhase.Night) return;
+        if (!IsBossActive || player == null || data == null) return;
+        if (GameManager.Instance == null || GameManager.Instance.CurrentPhase != GamePhase.Night) return;
 
         MoveTo(player.position);
 
@@ -110,10 +118,11 @@ public class BossController : NavMeshMover
         if (DistanceTo(player.position) > data.attackRange) return;
 
         float cooldown = data.attackCooldown;
-        if (CurrentPhase >= 3) cooldown /= data.enrageAttackSpeedMultiplier;
+        if (CurrentPhase >= 3) cooldown /= Mathf.Max(0.1f, data.enrageAttackSpeedMultiplier);
 
         attackTimer = cooldown;
-        PlayerStats.Instance.TakeDamage(currentDamage);
+        if (PlayerStats.Instance != null)
+            PlayerStats.Instance.TakeDamage(currentDamage);
     }
 
     private void TickAreaDamage()
@@ -125,10 +134,14 @@ public class BossController : NavMeshMover
         if (areaDamagePrefab == null) return;
 
         GameObject go = Instantiate(areaDamagePrefab, player.position, Quaternion.identity);
-        go.GetComponent<BossAreaDamage>().Trigger(
-            data.areaDamageRadius,
-            data.areaDamageAmount,
-            data.areaDamageWarningTime);
+        BossAreaDamage area = go.GetComponent<BossAreaDamage>();
+        if (area != null)
+        {
+            area.Trigger(
+                data.areaDamageRadius,
+                data.areaDamageAmount,
+                data.areaDamageWarningTime);
+        }
     }
 
     private void TickMinionSummon()
@@ -142,7 +155,17 @@ public class BossController : NavMeshMover
 
         if (activeMinions.Count + aktifSivilar.Count >= data.maxSimultaneousMinions) return;
 
-        Vector3 spawnPos = transform.position + (Vector3)(Random.insideUnitCircle.normalized * siviDokmeMesafesi);
+        Vector2 rastgeleYon = Random.insideUnitCircle;
+        if (rastgeleYon.sqrMagnitude < 0.001f) rastgeleYon = Vector2.down;
+        Vector3 adayPos = transform.position + (Vector3)(rastgeleYon.normalized * siviDokmeMesafesi);
+
+        // Raf veya duvar icine dokulmemesi icin en yakin gecerli NavMesh noktasini bul
+        Vector3 spawnPos = transform.position;
+        if (NavMesh.SamplePosition(adayPos, out NavMeshHit hit, 2f, NavMesh.AllAreas))
+        {
+            spawnPos = hit.position;
+            spawnPos.z = transform.position.z;
+        }
 
         if (morSiviPrefab != null)
         {
@@ -199,20 +222,27 @@ public class BossController : NavMeshMover
         amount = Mathf.Max(0f, damageContext.Amount);
 
         currentHealth -= amount;
-        if (OnHealthRatioChanged != null) OnHealthRatioChanged(HealthRatio);
 
-        if (currentHealth <= 0f) { Die(); return; }
+        if (currentHealth <= 0f)
+        {
+            currentHealth = 0f;
+            if (OnHealthRatioChanged != null) OnHealthRatioChanged(0f);
+            Die();
+            return;
+        }
 
-        // Faz gecisleri
+        // Faz gecisleri ONCE guncellenir ki UI ayni vurusta yeni faz rengini gorsun
         if (HealthRatio <= 0.33f && CurrentPhase < 3) EnterPhase(3);
         else if (HealthRatio <= 0.66f && CurrentPhase < 2) EnterPhase(2);
+
+        if (OnHealthRatioChanged != null) OnHealthRatioChanged(HealthRatio);
     }
 
     private void EnterPhase(int phase)
     {
         CurrentPhase = phase;
 
-        if (phase == 3)
+        if (phase == 3 && data != null)
         {
             // Cilgin mod: hiz artar, saldiri hizlanir (TickMeleeAttack icinde)
             SetSpeed(data.baseMoveSpeed * data.enrageSpeedMultiplier);
@@ -223,17 +253,19 @@ public class BossController : NavMeshMover
     private void Die()
     {
         IsBossActive = false;
-        if (AudioManager.Instance != null)
+        if (AudioManager.Instance != null && data != null && data.deathSound != null)
             AudioManager.Instance.PlaySfx(data.deathSound);
 
-        EconomyManager.Instance.AddGold(data.goldReward);
+        if (EconomyManager.Instance != null && data != null)
+            EconomyManager.Instance.AddGold(data.goldReward);
+
         PlayerProgressStats.AddBossKilled();
 
         DespawnMinions();
         gameObject.SetActive(false);
 
         if (OnBossActiveChanged != null) OnBossActiveChanged(false);
-        WaveManager.Instance.OnBossKilled();
+        if (WaveManager.Instance != null) WaveManager.Instance.OnBossKilled();
     }
 
     /// <summary>Oyuncu olunce cagrilir.</summary>

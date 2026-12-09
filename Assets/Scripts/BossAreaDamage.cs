@@ -26,6 +26,8 @@ public class BossAreaDamage : MonoBehaviour
         float t = 0f;
         while (t < warningTime)
         {
+            if (IptalEdilmeliMi()) { Destroy(gameObject); yield break; }
+
             t += Time.deltaTime;
 
             if (warningCircle != null)
@@ -37,13 +39,16 @@ public class BossAreaDamage : MonoBehaviour
             yield return null;
         }
 
+        if (IptalEdilmeliMi()) { Destroy(gameObject); yield break; }
+
         // Patlama
         if (warningCircle != null) warningCircle.enabled = false;
         if (explosionCircle != null) explosionCircle.enabled = true;
 
-        AudioManager.Instance.PlaySfx(explosionSound);
+        if (AudioManager.Instance != null && explosionSound != null)
+            AudioManager.Instance.PlaySfx(explosionSound);
 
-        if (PlayerController.Instance != null)
+        if (PlayerController.Instance != null && PlayerStats.Instance != null)
         {
             float d = Vector2.Distance(transform.position, PlayerController.Instance.transform.position);
             if (d <= radius) PlayerStats.Instance.TakeDamage(damage);
@@ -51,5 +56,14 @@ public class BossAreaDamage : MonoBehaviour
 
         yield return new WaitForSeconds(0.35f);
         Destroy(gameObject);
+    }
+
+    private bool IptalEdilmeliMi()
+    {
+        if (GameManager.Instance != null && GameManager.Instance.CurrentPhase != GamePhase.Night)
+            return true;
+        if (BossController.Instance == null || !BossController.Instance.IsBossActive)
+            return true;
+        return false;
     }
 }
