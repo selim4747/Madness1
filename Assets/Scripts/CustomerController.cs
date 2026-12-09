@@ -12,8 +12,6 @@ public class CustomerController : MonoBehaviour
     [Header("Gorunum (opsiyonel — bos birakilirsa hicbir sey bozulmaz)")]
     [Tooltip("NPC'nin ana govde SpriteRenderer'i — yon donusu (flipX) icin.")]
     [SerializeField] private SpriteRenderer bodyRenderer;
-    [Tooltip("Bu prefabın tam gövde sprite'ı. Eski kıyafet verilerinin görünümü ezmesini engeller.")]
-    [SerializeField] private Sprite fullBodySprite;
 
     [Header("Cinsiyete Gore Govde (opsiyonel — ikisi de bos birakilirsa eski tek-govde davranisi aynen calisir)")]
     [Tooltip("Erkek karakterler secildiginde AKTIF edilecek govde objesi.")]
@@ -119,12 +117,6 @@ public class CustomerController : MonoBehaviour
         // elle baglamak zorunda kalmayasin diye. Elle atadiysan ona dokunulmaz.
         if (bodyRenderer == null) bodyRenderer = GetComponent<SpriteRenderer>();
         if (bodyRenderer == null) bodyRenderer = GetComponentInChildren<SpriteRenderer>();
-        if (bodyRenderer != null && fullBodySprite != null)
-        {
-            bodyRenderer.sprite = fullBodySprite;
-            bodyRenderer.enabled = true;
-            bodyRenderer.color = Color.white;
-        }
 
         // DOĞDUĞU İLK MİLİSANİYE KİMLİĞİNİ SEÇER (NullReferenceException Zırhı)
         if (profile != null && profile.karakterHavuzu != null && profile.karakterHavuzu.Count > 0)

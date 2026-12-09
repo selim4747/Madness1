@@ -596,7 +596,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CustomerController
   profile: {fileID: 11400000, guid: f510951d098f74048b8d7cc6b9baf034, type: 2}
   bodyRenderer: {fileID: 4641497484850880166}
-  fullBodySprite: {fileID: -8575395282504751743, guid: f25846c6cc565314694f37b32642f703, type: 3}
   erkekGorunumu: {fileID: 0}
   kadinGorunumu: {fileID: 0}
   tisortRenderer: {fileID: 0}
