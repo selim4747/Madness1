@@ -1,0 +1,72 @@
+name: AI Okunabilir TXT Export
+
+on:
+  push:
+    branches: [ main ]
+    paths-ignore:
+      - 'AI_Okunabilir_TXT/**'
+  workflow_dispatch: # İstersen Actions sekmesinden elle de tetikleyebilirsin
+
+permissions:
+  contents: write
+
+jobs:
+  export-txt:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Repoyu çek
+        uses: actions/checkout@v4
+
+      - name: Unity YAML dosyalarını .txt olarak kopyala
+        run: |
+          python3 - << 'EOF'
+          import os, shutil
+
+          OUT_DIR = "AI_Okunabilir_TXT"
+          TARGET_DIRS = ["Assets", "ProjectSettings"]
+          SKIP_PARTS = {"Examples & Extras", "Examples", ".git", "Library", "Temp", "Builds"}
+          EXTS = {
+              ".prefab", ".asset", ".unity", ".meta", ".mat",
+              ".anim", ".controller", ".overrideController",
+              ".shader", ".asmdef", ".inputactions"
+          }
+          MAX_SIZE = 2 * 1024 * 1024  # 2 MB
+
+          if os.path.exists(OUT_DIR):
+              shutil.rmtree(OUT_DIR)
+
+          copied = 0
+          for root_dir in TARGET_DIRS:
+              if not os.path.exists(root_dir):
+                  continue
+              for dirpath, dirnames, filenames in os.walk(root_dir):
+                  dirnames[:] = [d for d in dirnames if d not in SKIP_PARTS]
+                  for fname in filenames:
+                      _, ext = os.path.splitext(fname)
+                      if ext.lower() not in EXTS:
+                          continue
+                      src = os.path.join(dirpath, fname)
+                      if os.path.getsize(src) > MAX_SIZE:
+                          continue
+                      with open(src, "rb") as f:
+                          if b"\x00" in f.read(4096):  # Binary dosya ise atla
+                              continue
+                      dst = os.path.join(OUT_DIR, src + ".txt")
+                      os.makedirs(os.path.dirname(dst), exist_ok=True)
+                      shutil.copy2(src, dst)
+                      copied += 1
+
+          print(f"Toplam {copied} dosya .txt olarak dışa aktarıldı.")
+          EOF
+
+      - name: Değişiklik varsa commit ve push et
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add AI_Okunabilir_TXT
+          if git diff --cached --quiet; then
+            echo "Değişiklik yok, commit atlandı."
+          else
+            git commit -m "chore: AI_Okunabilir_TXT otomatik güncellendi [skip ci]"
+            git push
+          fi
