@@ -14,7 +14,7 @@ namespace Madness.Mods
 #elif UNITY_EDITOR
                 return true;
 #else
-                return false;
+                return true;
 #endif
             }
         }
@@ -44,7 +44,14 @@ namespace Madness.Mods
             Debug.Log("[ModFilePicker] Editör dosya penceresi kapandı. Seçilen: " + (string.IsNullOrEmpty(path) ? "(boş / iptal)" : path));
             if (completed != null) completed(string.IsNullOrEmpty(path) ? null : path, null);
 #else
-            if (completed != null) completed(null, "Bu platformda dosya seçici kullanılamıyor.");
+            string modsDir = ModRuntime.EnsureExists().ModsDirectory;
+            if (!string.IsNullOrEmpty(modsDir))
+            {
+                System.IO.Directory.CreateDirectory(modsDir);
+                Application.OpenURL("file://" + modsDir);
+            }
+            if (completed != null)
+                completed(null, "Mod klasörü açıldı. .madnessmod/.zip dosyasını buraya atıp Yenile'ye bas.");
 #endif
         }
 

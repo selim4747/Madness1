@@ -16,8 +16,6 @@ namespace Madness.Mods
         public static AssetBundle LoadBundle(string modId, string bundleFileName = null)
         {
             if (string.IsNullOrWhiteSpace(modId)) return null;
-            if (bundles.TryGetValue(modId, out AssetBundle existing) && existing != null)
-                return existing;
 
             var runtime = ModRuntime.EnsureExists();
             string modDir = Path.Combine(runtime.ModsDirectory, modId);
@@ -48,6 +46,10 @@ namespace Madness.Mods
                 return null;
             }
 
+            string cacheKey = modId + "::" + Path.GetFileName(path);
+            if (bundles.TryGetValue(cacheKey, out AssetBundle existing) && existing != null)
+                return existing;
+
             try
             {
                 AssetBundle bundle = AssetBundle.LoadFromFile(path);
@@ -56,8 +58,8 @@ namespace Madness.Mods
                     Debug.LogError("[ModAssetLoader] Bundle yüklenemedi: " + path);
                     return null;
                 }
-                bundles[modId] = bundle;
-                Debug.Log("[ModAssetLoader] Yüklendi: " + modId + " (" + path + ")");
+                bundles[cacheKey] = bundle;
+                Debug.Log("[ModAssetLoader] Yüklendi: " + cacheKey + " (" + path + ")");
                 return bundle;
             }
             catch (Exception ex)
@@ -82,10 +84,22 @@ namespace Madness.Mods
 
         public static void Unload(string modId, bool unloadAllLoadedObjects = false)
         {
-            if (bundles.TryGetValue(modId, out AssetBundle b) && b != null)
+            if (string.IsNullOrWhiteSpace(modId)) return;
+
+            string prefix = modId + "::";
+            List<string> toRemove = new List<string>();
+            foreach (var kv in bundles)
             {
-                b.Unload(unloadAllLoadedObjects);
-                bundles.Remove(modId);
+                if (kv.Key.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
+                    toRemove.Add(kv.Key);
+            }
+
+            for (int i = 0; i < toRemove.Count; i++)
+            {
+                string key = toRemove[i];
+                if (bundles.TryGetValue(key, out AssetBundle b) && b != null)
+                    b.Unload(unloadAllLoadedObjects);
+                bundles.Remove(key);
             }
         }
 

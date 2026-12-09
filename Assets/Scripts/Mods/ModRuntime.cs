@@ -151,6 +151,7 @@ namespace Madness.Mods
             // Harici modları önce kaldır; aynı ID'li built-in modun callback'leri yanlışlıkla silinmesin.
             ModScriptLoader.UnloadAll(this);
             ModContentPackageLoader.UnloadAll();
+            ModBehaviorLibrary.UnloadAll();
             for (int i = builtInModules.Count - 1; i >= 0; i--)
             {
                 try { UnregisterModule(builtInModules[i]); }
@@ -171,6 +172,8 @@ namespace Madness.Mods
             }
 
             try { ModConfigApplier.ApplyAll(this); }
+            catch (Exception ex) { Debug.LogError("[ModRuntime] config.json uygulanamadı: " + ex); }
+            try { ModBehaviorLibrary.ApplyAll(this); }
             catch (Exception ex) { Debug.LogError("[ModRuntime] config.json uygulanamadı: " + ex); }
 
             try { ModContentPackageLoader.LoadAll(this); }
@@ -424,18 +427,24 @@ namespace Madness.Mods
 
         public List<string> GetMissingRequiredMods(SaveData data)
         {
-            List<string> missing = new List<string>();
-            if (data == null || data.requiredMods == null) return missing;
-            for (int i = 0; i < data.requiredMods.Count; i++)
-            {
-                RequiredModSaveEntry required = data.requiredMods[i];
-                if (required == null) continue;
-                bool found = loadedManifests.Any(m => string.Equals(m.id, required.modId, StringComparison.OrdinalIgnoreCase)) ||
-                             BuiltInModCatalog.Contains(required.modId);
-                if (!found) missing.Add(string.IsNullOrEmpty(required.modIdentity) ? required.modId : required.modIdentity);
-            }
-            return missing;
+    List<string> missing = new List<string>();
+    if (data == null || data.requiredMods == null) return missing;
+    for (int i = 0; i < data.requiredMods.Count; i++)
+    {
+        RequiredModSaveEntry required = data.requiredMods[i];
+        if (required == null) continue;
+
+        bool activeExternal = loadedManifests.Any(m =>
+            m != null && m.enabled &&
+            string.Equals(m.id, required.modId, StringComparison.OrdinalIgnoreCase));
+        bool activeBuiltIn = BuiltInModCatalog.IsEnabled(required.modId);
+
+        if (!activeExternal && !activeBuiltIn)
+            missing.Add(string.IsNullOrEmpty(required.modIdentity) ? required.modId : required.modIdentity);
+    }
+    return missing;
         }
+
 
         public void RegisterBuiltInModules(IEnumerable<IModModule> builtIns)
         {
@@ -450,6 +459,7 @@ namespace Madness.Mods
             {
                 try { modules[i].Unregister(this); } catch (Exception ex) { Debug.LogException(ex); }
             }
+            ModBehaviorLibrary.UnloadAll();
             ModEventBus.ClearAll();
             Instance = null;
         }
