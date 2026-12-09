@@ -502,7 +502,7 @@ SpriteRenderer:
   m_SortingLayer: 1
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 8489123792654511610, guid: ea29660530cc8ee428008e8deed1d7fc, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 2eb64fe3be2e80a43aca88f1c53ac370, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -597,7 +597,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CustomerController
   profile: {fileID: 11400000, guid: 07c59e5189015604bb3479c650076f30, type: 2}
-  bodyRenderer: {fileID: 0}
+  bodyRenderer: {fileID: 4641497484850880166}
   erkekGorunumu: {fileID: 0}
   kadinGorunumu: {fileID: 0}
   tisortRenderer: {fileID: 0}

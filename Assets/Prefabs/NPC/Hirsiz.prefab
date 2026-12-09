@@ -85,12 +85,12 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Sprite: {fileID: -7747990439715236303, guid: 28b95e8cd469e9f4f9b61fc2675050ec, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 28b95e8cd469e9f4f9b61fc2675050ec, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
-  m_Size: {x: 0.74, y: 1.78}
+  m_Size: {x: 2.56, y: 2.56}
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
@@ -135,6 +135,7 @@ MonoBehaviour:
   bodyRenderer: {fileID: 8935567602223428057}
   stolenBookIcon: {fileID: 6372483817400073406}
   catchReward: 100
+  kacisHizCarpani: 1.6
 --- !u!1 &7473526011079690923
 GameObject:
   m_ObjectHideFlags: 0

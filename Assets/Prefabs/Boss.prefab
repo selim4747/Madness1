@@ -12,9 +12,10 @@ GameObject:
   - component: {fileID: 4272439776747205071}
   - component: {fileID: 711046144827313226}
   - component: {fileID: 9005764728888257367}
-  m_Layer: 0
+  - component: {fileID: 6448366217579745895}
+  m_Layer: 8
   m_Name: Boss
-  m_TagString: Untagged
+  m_TagString: Enemy
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -130,10 +131,56 @@ MonoBehaviour:
   stoppingDistance: 0.3
   defaultSpeed: 2
   data: {fileID: 11400000, guid: c88b80c7fc1bdfa44bc3c6b1a084c008, type: 2}
-  areaDamagePrefab: {fileID: 0}
+  areaDamagePrefab: {fileID: 7840162380064027538}
   minionType: 4
   bodyRenderer: {fileID: 4272439776747205071}
   spawnPoint: {fileID: 0}
   morSiviPrefab: {fileID: 8689535213913857449, guid: 319b9b40fcc2e452f8053638dff2f9e4, type: 3}
   faz1deDeSiviDok: 1
   siviDokmeMesafesi: 1.5
+--- !u!61 &6448366217579745895
+BoxCollider2D:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7840162380064027538}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Density: 1
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_ForceSendLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ForceReceiveLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ContactCaptureLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_CallbackLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_IsTrigger: 1
+  m_UsedByEffector: 0
+  m_CompositeOperation: 0
+  m_CompositeOrder: 0
+  m_Offset: {x: 0, y: 0}
+  m_SpriteTilingProperty:
+    border: {x: 0, y: 0, z: 0, w: 0}
+    pivot: {x: 0.5, y: 0.5}
+    oldSize: {x: 0.42, y: 1.11}
+    newSize: {x: 1, y: 1}
+    adaptiveTilingThreshold: 0.5
+    drawMode: 0
+    adaptiveTiling: 0
+  m_AutoTiling: 0
+  m_Size: {x: 0.42, y: 1.11}
+  m_EdgeRadius: 0
