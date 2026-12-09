@@ -1,7 +1,0 @@
-fileFormatVersion: 2
-guid: 461e5493aaba61e49bfe954c55e58fa1
-TextScriptImporter:
-  externalObjects: {}
-  userData: 
-  assetBundleName: 
-  assetBundleVariant: 

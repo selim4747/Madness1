@@ -1,2 +1,0 @@
-fileFormatVersion: 2
-guid: 1346842a6ba712f4ab91f100b0b9b6ef
