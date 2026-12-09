@@ -1,0 +1,63 @@
+name: Assets AI TXT Artifact
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'Assets/**'
+  workflow_dispatch: # Actions sekmesinden istediğin zaman elle de çalıştırabilirsin
+
+jobs:
+  export-assets-txt:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Repoyu çek
+        uses: actions/checkout@v4
+
+      - name: Sadece Assets içindeki YAML/metin dosyalarını .txt yap
+        run: |
+          python3 - << 'EOF'
+          import os, shutil
+
+          OUT_DIR = "AI_Okunabilir_TXT"
+          TARGET_DIR = "Assets"
+          SKIP_DIRS = {"Examples & Extras", "Examples", "_Recovery"}
+          EXTS = {
+              ".prefab", ".asset", ".unity", ".meta", ".mat",
+              ".anim", ".controller", ".overrideController",
+              ".shader", ".asmdef", ".inputactions"
+          }
+          MAX_SIZE = 2 * 1024 * 1024  # 2 MB
+
+          os.makedirs(OUT_DIR, exist_ok=True)
+          copied = 0
+          skipped = 0
+
+          for dirpath, dirnames, filenames in os.walk(TARGET_DIR):
+              dirnames[:] = [d for d in dirnames if d not in SKIP_DIRS]
+              for fname in filenames:
+                  _, ext = os.path.splitext(fname)
+                  if ext.lower() not in EXTS:
+                      continue
+                  src = os.path.join(dirpath, fname)
+                  if os.path.getsize(src) > MAX_SIZE:
+                      skipped += 1
+                      continue
+                  with open(src, "rb") as f:
+                      if b"\x00" in f.read(4096):  # Binary dosya ise atla
+                          skipped += 1
+                          continue
+                  dst = os.path.join(OUT_DIR, src + ".txt")
+                  os.makedirs(os.path.dirname(dst), exist_ok=True)
+                  shutil.copy2(src, dst)
+                  copied += 1
+
+          print(f"Tamamlandı: {copied} dosya .txt yapıldı, {skipped} binary/büyük dosya atlandı.")
+          EOF
+
+      - name: Artifact olarak yükle
+        uses: actions/upload-artifact@v4
+        with:
+          name: AI_Okunabilir_Assets_TXT
+          path: AI_Okunabilir_TXT
+          retention-days: 7
