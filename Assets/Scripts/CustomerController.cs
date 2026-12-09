@@ -198,10 +198,15 @@ public class CustomerController : MonoBehaviour
                 }
             }
 
-            // Tam govde karakter sprite sistemi kullaniliyor.
-            // Eski kimlik verilerindeki tisortSprite alanlari bilerek uygulanmaz;
-            // aksi halde yalnizca ust parcayi iceren eski sprite, tam govde sprite'ini
-            // ezerek NPC'nin yarim, kucuk veya gorunmez gorunmesine neden olur.
+            // Kimlige ozel gorunum: iki yol da desteklenir —
+            //  (a) tisortRenderer atanmissa: ayri tisort KATMANI olarak uygulanir
+            //  (b) atanmamissa: ANA govde sprite'i dogrudan degistirilir (tam karakter
+            //      sprite'lari kullaniyorsan bu daha pratik — ayri katman kurmana gerek yok)
+            if (SecilenKimlik.tisortSprite != null)
+            {
+                if (tisortRenderer != null) tisortRenderer.sprite = SecilenKimlik.tisortSprite;
+                else if (bodyRenderer != null) bodyRenderer.sprite = SecilenKimlik.tisortSprite;
+            }
 
             // Katalogdaki "tanistigimiz musteriler" listesine ekler (isim/lore artik gorunur olur).
             CustomerCatalogUI.MarkMet(SecilenKimlik.musteriIsmi);
@@ -879,8 +884,11 @@ public class CustomerController : MonoBehaviour
                     SecilenKimlik = profilVerisi.karakterHavuzu[i];
                     DigerKisiligiBelirle(); // Coklu Kisilik — kayittan donuste de tekrar yeniden belirlenir
 
-                    // Tam govde sprite'lari kullanildigi icin eski tisortSprite alanlari
-                    // kayit yukleme sirasinda da uygulanmaz.
+                    if (SecilenKimlik.tisortSprite != null)
+                    {
+                        if (tisortRenderer != null) tisortRenderer.sprite = SecilenKimlik.tisortSprite;
+                        else if (bodyRenderer != null) bodyRenderer.sprite = SecilenKimlik.tisortSprite;
+                    }
                     break;
                 }
             }
