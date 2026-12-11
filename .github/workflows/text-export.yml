@@ -1,4 +1,4 @@
-name: Assets AI TXT Export (Tek Seferlik - Tum Dosyalar)
+name: Assets AI TXT Export (Tek Seferlik - Sadece Okunamayan Unity Dosyalari)
 
 on:
   workflow_dispatch:
@@ -6,44 +6,54 @@ on:
       max_mb:
         description: 'Dosya basina maksimum boyut (MB)'
         required: false
-        default: '5'
-      include_meta:
-        description: '.meta dosyalari da dahil edilsin mi? (true/false)'
-        required: false
-        default: 'false'
+        default: '2'
 
 jobs:
-  export-all-txt:
+  export-unity-text-only:
     runs-on: ubuntu-latest
     steps:
       - name: Depoyu cek
         uses: actions/checkout@v4
 
-      - name: Tum okunabilir dosyalari TXT olarak disari aktar
+      - name: Sadece okunamayan metin tabanli Unity dosyalarini TXT yap
         shell: python
         env:
-          MAX_MB: ${{ github.event.inputs.max_mb || '5' }}
-          INCLUDE_META: ${{ github.event.inputs.include_meta || 'false' }}
+          MAX_MB: ${{ github.event.inputs.max_mb || '2' }}
         run: |
           import os
           import shutil
 
-          OUT_DIR = "AI_Okunabilir_TXT"
+          OUT_DIR = "AI_Okunabilir_Unity_TXT"
           TARGET_ROOTS = ["Assets", "ProjectSettings"]
-          SKIP_DIRS = {"_Recovery", ".git", "Library", "Temp", "Obj", "Logs", "Build", "Builds"}
-
-          ALLOWED_EXTS = {
-              ".cs", ".json", ".txt", ".md", ".xml", ".yaml", ".yml",
-              ".unity", ".prefab", ".asset", ".mat", ".anim", ".controller",
-              ".overridecontroller", ".shader", ".hlsl", ".cginc",
-              ".asmdef", ".asmref", ".uxml", ".uss", ".csv", ".ini", ".cfg",
-              ".inputactions", ".preset"
+          SKIP_DIRS = {
+              "_Recovery", ".git", "Library", "Temp", "Obj", "Logs",
+              "Build", "Builds", "TextMesh Pro"
           }
 
-          max_bytes = int(float(os.environ.get("MAX_MB", "5")) * 1024 * 1024)
-          include_meta = os.environ.get("INCLUDE_META", "false").strip().lower() == "true"
-          if include_meta:
-              ALLOWED_EXTS.add(".meta")
+          # Sadece Drive/AI tarafinda dogrudan okunamayan metin tabanli Unity uzantilari.
+          # .cs, .json, .yml, .yaml, .xml, .md, .txt, .csv zaten okunabildigi icin HARIC tutuldu.
+          UNITY_TEXT_EXTS = {
+              ".unity",
+              ".prefab",
+              ".asset",
+              ".controller",
+              ".overridecontroller",
+              ".anim",
+              ".mat",
+              ".inputactions",
+              ".asmdef",
+              ".asmref",
+              ".uxml",
+              ".uss",
+              ".preset",
+              ".shader",
+              ".hlsl",
+              ".cginc",
+              ".physicsmaterial2d",
+              ".physicmaterial",
+          }
+
+          max_bytes = int(float(os.environ.get("MAX_MB", "2")) * 1024 * 1024)
 
           if os.path.exists(OUT_DIR):
               shutil.rmtree(OUT_DIR)
@@ -54,7 +64,7 @@ jobs:
 
           def process_file(filepath):
               ext = os.path.splitext(filepath)[1].lower()
-              if ext not in ALLOWED_EXTS:
+              if ext not in UNITY_TEXT_EXTS:
                   return
 
               try:
@@ -74,13 +84,13 @@ jobs:
                   skipped.append(f"{filepath} (acilamadi: {e})")
                   return
 
-              # Binary (metin olmayan) Unity asset'lerini atla
+              # Binary (metin olmayan) Unity asset'lerini atla (NavMesh, baked lighting vb.)
               if b"\x00" in raw[:8192]:
                   skipped.append(f"{filepath} (binary icerik)")
                   return
 
               text = raw.decode("utf-8", errors="replace")
-              out_rel = filepath if filepath.lower().endswith(".txt") else filepath + ".txt"
+              out_rel = filepath + ".txt"
               out_path = os.path.join(OUT_DIR, out_rel)
               os.makedirs(os.path.dirname(out_path), exist_ok=True)
 
@@ -97,12 +107,6 @@ jobs:
                   for fname in sorted(files):
                       process_file(os.path.join(current_root, fname))
 
-          # Packages/manifest.json varsa onu da ekle
-          pkg_manifest = os.path.join("Packages", "manifest.json")
-          if os.path.isfile(pkg_manifest):
-              process_file(pkg_manifest)
-
-          # Ozet dosya listesi
           summary_path = os.path.join(OUT_DIR, "_OZET_LISTE.txt")
           with open(summary_path, "w", encoding="utf-8", newline="\n") as s:
               s.write(f"Aktarilan dosya sayisi: {len(exported)}\n")
@@ -115,10 +119,10 @@ jobs:
 
           print(f"Tamamlandi: {len(exported)} dosya aktarildi, {len(skipped)} dosya atlandi.")
 
-      - name: TXT paketini Artifact olarak yukle
+      - name: Unity TXT paketini Artifact olarak yukle
         uses: actions/upload-artifact@v4
         with:
-          name: Assets-AI-TXT-Tum-Dosyalar
-          path: AI_Okunabilir_TXT
+          name: Unity-Okunamayanlar-TXT
+          path: AI_Okunabilir_Unity_TXT
           retention-days: 7
           if-no-files-found: error
