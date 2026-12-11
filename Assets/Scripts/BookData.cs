@@ -8,6 +8,9 @@ public class BookData : ScriptableObject
     public string kitapAdi = "İsimsiz Kitap";
     public KitapTuru kitapTuru;
 
+    [Tooltip("Modla eklenen ozel kitap turu kimligi. Bos birakilirsa yukaridaki yerlesik kitapTuru kullanilir.")]
+    public string ozelTurId = "";
+
     [Header("Ekonomi & Sınıflandırma")]
     public Rarity nadirlik; // Oyunun kendi orijinal Rarity sistemine tam entegre
     public int fiyat = 50;
@@ -19,21 +22,26 @@ public class BookData : ScriptableObject
     [TextArea(3, 5)]
     public string loreBilgisi = "Bu kitabın hikayesi henüz yazılmadı...";
 
-    // NOT: Joker / Kisiye-ozel kitap ayrimi ARTIK BURADA DEGIL — KaraKitapJokerData ve
-    // KaraKitapOzelData adli iki AYRI alt sinifta (sadece Kara Kitap Saticisi odulleri
-    // icin). Ayarlari (hedef kisi, gorunmeme suresi vb.) çok farkli oldugu icin tek bir
-    // bool + liste yerine iki ayri tur kullaniliyor — bkz. KaraKitapJokerData.cs /
-    // KaraKitapOzelData.cs.
-
     // ==========================================
     // MODERN ADAPTÖR (Tüm Sistemlere Kusursuz Veri Sağlar)
     // ==========================================
 
     public string displayName => kitapAdi;
-    public string genre => kitapTuru.ToString();
+    public string genre => AktifTurId();
     public Rarity rarity => nadirlik;
     public string loreSentence => loreBilgisi;
     public float temelFiyat => fiyat;
+
+    /// <summary>Mod turu tanimliysa onu, yoksa yerlesik KitapTuru adini doner.</summary>
+    public string AktifTurId()
+    {
+        return string.IsNullOrWhiteSpace(ozelTurId) ? kitapTuru.ToString() : ozelTurId.Trim();
+    }
+
+    public string TurGorunenAdi()
+    {
+        return KitapTuruKayitDefteri.GorunenAdAl(AktifTurId());
+    }
 
     public int GetFinalPrice()
     {

@@ -1,4 +1,4 @@
-﻿// GunlukOlayYoneticisi.cs — Gunduz 2.0: 6 farkli kuralli rastgele gunluk olay sistemi
+﻿// GunlukOlayYoneticisi.cs — Gunduz 2.0: 6 farkli kuralli rastgele gunluk olay sistemi (Mod Turleri + SaveSlot)
 // NJG Games | Delilik | Unity 6 | UTF-8 with BOM
 using UnityEngine;
 using System;
@@ -14,6 +14,17 @@ public enum GunlukOlayTipi
     HirsizCetesiGunu = 4,
     YayinciIndirimi = 5,
     UstKatlardanSesler = 6
+}
+
+[Serializable]
+public class GunlukOlayKaydi
+{
+    public int aktifOlay = 0;
+    public int trendKitapTuruIndex = -1;
+    public string trendTurId = "";
+    public int yarinZorunluOlay = 0;
+    public int yarinZorunluTrendTuru = -1;
+    public int sonIslenenGun = -1;
 }
 
 public class GunlukOlayYoneticisi : MonoBehaviour
@@ -42,10 +53,9 @@ public class GunlukOlayYoneticisi : MonoBehaviour
     public string BugunOlayAdi { get; private set; } = "";
     public string BugunOlayAciklamasi { get; private set; } = "";
 
-    // Sehirde Trend olayi icin secilen kitap turu indeksi (KitapTuru enum'ina karsilik gelir)
     public int TrendKitapTuruIndex { get; private set; } = -1;
+    public string TrendTurId { get; private set; } = "";
 
-    // Dedikodu 2.0 tarafindan bir sonraki gun icin zorla tetiklenen olay varsa burada tutulur
     private GunlukOlayTipi yarinZorunluOlay = GunlukOlayTipi.Yok;
     private int yarinZorunluTrendTuru = -1;
     private int sonIslenenGun = -1;
@@ -70,7 +80,6 @@ public class GunlukOlayYoneticisi : MonoBehaviour
             GameManager.Instance.OnDayChanged -= YeniGun;
     }
 
-    /// <summary>Dedikodu veya mahalle olayi ertesi gun belirli bir olayi garanti etmek isterse cagirir.</summary>
     public void YarinIcinOlayPlanla(GunlukOlayTipi olay, int trendTurIndex = -1)
     {
         yarinZorunluOlay = olay;
@@ -79,7 +88,6 @@ public class GunlukOlayYoneticisi : MonoBehaviour
 
     public void YeniGun(int gun)
     {
-        // Ayni gun icin hem event hem manuel cagri gelirse cift zar atmasin
         if (gun == sonIslenenGun) return;
         sonIslenenGun = gun;
 
@@ -87,6 +95,7 @@ public class GunlukOlayYoneticisi : MonoBehaviour
         BugunOlayAdi = "";
         BugunOlayAciklamasi = "";
         TrendKitapTuruIndex = -1;
+        TrendTurId = "";
 
         if (yarinZorunluOlay != GunlukOlayTipi.Yok)
         {
@@ -97,20 +106,25 @@ public class GunlukOlayYoneticisi : MonoBehaviour
         }
         else if (Random.value < olaySansi)
         {
-            // 1..6 arasindan rastgele olay sec
             AktifOlay = (GunlukOlayTipi)Random.Range(1, 7);
         }
 
-        int turSayisi = Enum.GetValues(typeof(KitapTuru)).Length;
-        if (AktifOlay == GunlukOlayTipi.SehirdeTrend && (TrendKitapTuruIndex < 0 || TrendKitapTuruIndex >= turSayisi))
+        if (AktifOlay == GunlukOlayTipi.SehirdeTrend)
         {
-            // KitapTuru enum'undaki TUM turler dahil
-            TrendKitapTuruIndex = Random.Range(0, turSayisi);
+            if (TrendKitapTuruIndex >= 0 && Enum.IsDefined(typeof(KitapTuru), TrendKitapTuruIndex))
+            {
+                TrendTurId = ((KitapTuru)TrendKitapTuruIndex).ToString();
+            }
+            else
+            {
+                TrendTurId = KitapTuruKayitDefteri.RastgeleTurIdAl();
+                if (Enum.TryParse(TrendTurId, true, out KitapTuru parsed))
+                    TrendKitapTuruIndex = (int)parsed;
+            }
         }
 
         OlayMetinleriniHazirla();
 
-        // Mod sistemi hook'u (ModContextsExtra -> EventContext)
         if (BugunOlayVar)
         {
             EventContext ctx = ModEventBus.Publish(new EventContext
@@ -151,7 +165,9 @@ public class GunlukOlayYoneticisi : MonoBehaviour
                 break;
             case GunlukOlayTipi.SehirdeTrend:
                 BugunOlayAdi = "Şehirde Trend";
-                string turAdi = TrendKitapTuruAdiAl();
+                string turAdi = !string.IsNullOrWhiteSpace(TrendTurId)
+                    ? KitapTuruKayitDefteri.GorunenAdAl(TrendTurId)
+                    : "Seçilen türdeki";
                 BugunOlayAciklamasi = turAdi + " kitapları bugün 2 kat fiyata satılır!";
                 break;
             case GunlukOlayTipi.HirsizCetesiGunu:
@@ -169,28 +185,7 @@ public class GunlukOlayYoneticisi : MonoBehaviour
         }
     }
 
-    private string TrendKitapTuruAdiAl()
-    {
-        if (TrendKitapTuruIndex < 0 || !Enum.IsDefined(typeof(KitapTuru), TrendKitapTuruIndex))
-            return "Seçilen türdeki";
-
-        switch ((KitapTuru)TrendKitapTuruIndex)
-        {
-            case KitapTuru.Roman: return "Roman";
-            case KitapTuru.Tarih: return "Tarih";
-            case KitapTuru.Felsefe: return "Felsefe";
-            case KitapTuru.Polisiye: return "Polisiye";
-            case KitapTuru.Fantastik: return "Fantastik";
-            case KitapTuru.Bilim: return "Bilim";
-            case KitapTuru.Korku: return "Korku";
-            case KitapTuru.Siir: return "Şiir";
-            case KitapTuru.Biyografi: return "Biyografi";
-            case KitapTuru.CizgiRoman: return "Çizgi Roman";
-            default: return ((KitapTuru)TrendKitapTuruIndex).ToString();
-        }
-    }
-
-    // ── Diger sistemlerin sorgulayacagi carpanlar (geriye uyumlu) ──
+    // ── Diger sistemlerin sorgulayacagi carpanlar ──
 
     public float MusteriCarpaniAl()
     {
@@ -224,28 +219,69 @@ public class GunlukOlayYoneticisi : MonoBehaviour
         return 1f;
     }
 
-    public float HirsizSpawnCarpaniAl()
+    public float FiyatCarpaniAl(string turId)
     {
-        return AktifOlay == GunlukOlayTipi.HirsizCetesiGunu ? 2.0f : 1f;
+        if (string.IsNullOrWhiteSpace(turId)) return 1f;
+        string temiz = turId.Trim();
+
+        if (AktifOlay == GunlukOlayTipi.SehirdeTrend &&
+            !string.IsNullOrWhiteSpace(TrendTurId) &&
+            string.Equals(TrendTurId, temiz, StringComparison.OrdinalIgnoreCase))
+            return trendFiyatCarpani;
+
+        if (AktifOlay == GunlukOlayTipi.SinavHaftasi &&
+            (string.Equals(temiz, KitapTuru.Felsefe.ToString(), StringComparison.OrdinalIgnoreCase) ||
+             string.Equals(temiz, KitapTuru.Bilim.ToString(), StringComparison.OrdinalIgnoreCase)))
+            return 1.35f;
+
+        return 1f;
     }
 
-    public float HirsizOdulCarpaniAl()
+    public float HirsizSpawnCarpaniAl() => AktifOlay == GunlukOlayTipi.HirsizCetesiGunu ? 2.0f : 1f;
+    public float HirsizOdulCarpaniAl() => AktifOlay == GunlukOlayTipi.HirsizCetesiGunu ? hirsizOdulCarpani : 1f;
+    public float StokMaliyetCarpaniAl() => AktifOlay == GunlukOlayTipi.YayinciIndirimi ? yayinciStokIndirimCarpani : 1f;
+    public float GeceZorlukCarpaniAl() => AktifOlay == GunlukOlayTipi.UstKatlardanSesler ? ustKatGeceZorlukCarpani : 1f;
+    public float GeceOdulCarpaniAl() => AktifOlay == GunlukOlayTipi.UstKatlardanSesler ? ustKatGeceOdulCarpani : 1f;
+
+    // ── Slot bazli SaveSystem koprusu ──
+
+    public void Sifirla()
     {
-        return AktifOlay == GunlukOlayTipi.HirsizCetesiGunu ? hirsizOdulCarpani : 1f;
+        AktifOlay = GunlukOlayTipi.Yok;
+        BugunOlayAdi = "";
+        BugunOlayAciklamasi = "";
+        TrendKitapTuruIndex = -1;
+        TrendTurId = "";
+        yarinZorunluOlay = GunlukOlayTipi.Yok;
+        yarinZorunluTrendTuru = -1;
+        sonIslenenGun = -1;
     }
 
-    public float StokMaliyetCarpaniAl()
+    public void ApplySave(SaveData data)
     {
-        return AktifOlay == GunlukOlayTipi.YayinciIndirimi ? yayinciStokIndirimCarpani : 1f;
+        if (data == null || data.gunlukOlayKaydi == null) { Sifirla(); return; }
+        GunlukOlayKaydi k = data.gunlukOlayKaydi;
+        AktifOlay = (GunlukOlayTipi)k.aktifOlay;
+        TrendKitapTuruIndex = k.trendKitapTuruIndex;
+        TrendTurId = k.trendTurId ?? "";
+        yarinZorunluOlay = (GunlukOlayTipi)k.yarinZorunluOlay;
+        yarinZorunluTrendTuru = k.yarinZorunluTrendTuru;
+        sonIslenenGun = k.sonIslenenGun;
+        OlayMetinleriniHazirla();
+        if (OnOlayDegisti != null) OnOlayDegisti(AktifOlay, BugunOlayAdi);
     }
 
-    public float GeceZorlukCarpaniAl()
+    public void WriteToSave(SaveData data)
     {
-        return AktifOlay == GunlukOlayTipi.UstKatlardanSesler ? ustKatGeceZorlukCarpani : 1f;
-    }
-
-    public float GeceOdulCarpaniAl()
-    {
-        return AktifOlay == GunlukOlayTipi.UstKatlardanSesler ? ustKatGeceOdulCarpani : 1f;
+        if (data == null) return;
+        data.gunlukOlayKaydi = new GunlukOlayKaydi
+        {
+            aktifOlay = (int)AktifOlay,
+            trendKitapTuruIndex = TrendKitapTuruIndex,
+            trendTurId = TrendTurId,
+            yarinZorunluOlay = (int)yarinZorunluOlay,
+            yarinZorunluTrendTuru = yarinZorunluTrendTuru,
+            sonIslenenGun = sonIslenenGun
+        };
     }
 }

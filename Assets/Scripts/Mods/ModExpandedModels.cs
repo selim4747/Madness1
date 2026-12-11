@@ -1,4 +1,4 @@
-﻿// ModExpandedModels.cs — MadModder 2.0 paketlerini (visuals, expanded_content, patches) okuyan IL2CPP uyumlu modeller
+﻿// ModExpandedModels.cs — MadModder 2.0/3.0 paketlerini (visuals, expanded_content, patches) okuyan IL2CPP uyumlu modeller
 // NJG Games | Delilik | Unity 6 | UTF-8 with BOM
 using System;
 using System.Collections.Generic;
@@ -58,11 +58,47 @@ namespace Madness.Mods
     [Serializable]
     public sealed class ModExpandedContentFile
     {
-        public int schemaVersion = 2;
+        public int schemaVersion = 3;
+        public List<ModExpandedGenreDto> genres = new List<ModExpandedGenreDto>();
         public List<ModExpandedNpcDto> npcs = new List<ModExpandedNpcDto>();
         public List<ModExpandedGossipDto> gossips = new List<ModExpandedGossipDto>();
         public List<ModExpandedBookDto> books = new List<ModExpandedBookDto>();
         public List<ModExpandedLocationDto> locations = new List<ModExpandedLocationDto>();
+        public List<ModExpandedItemDto> items = new List<ModExpandedItemDto>();
+        public List<ModExpandedStatueDto> statues = new List<ModExpandedStatueDto>();
+    }
+
+    [Serializable]
+    public sealed class ModExpandedGenreDto
+    {
+        public string turId = "";
+        public string gorunenAd = "";
+    }
+
+    [Serializable]
+    public sealed class ModExpandedItemDto
+    {
+        public string esyaId = "";
+        public string esyaAdi = "";
+        public string aciklama = "";
+        public string kategori = "Genel";
+        public int maksStack = 25;
+        public int satisFiyati = 50;
+        public string bagliHeykelId = "";
+        public string iconPath = "";
+    }
+
+    [Serializable]
+    public sealed class ModExpandedStatueDto
+    {
+        public string heykelId = "";
+        public string heykelAdi = "";
+        public string aciklama = "";
+        public int fiyat = 600;
+        public string bonusTipi = "SatisFiyatiYuzde";
+        public float bonusDegeri = 0.10f;
+        public string envanterEsyaId = "";
+        public string spritePath = "";
     }
 
     [Serializable]
@@ -113,6 +149,7 @@ namespace Madness.Mods
         public string kitapAdi = "";
         public bool ozelKitapMi = true;
         public string hedefNpcIsmi = "";
+        public string turId = "";
         public int fiyat = 250;
         public int gunlukStok = 1;
         public string coverPath = "";

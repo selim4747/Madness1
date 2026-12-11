@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 3,
+  "genres": [
+    {
+      "turId": "Kozmoloji",
+      "gorunenAd": "Kozmoloji"
+    },
+    {
+      "turId": "TentiforTarihi",
+      "gorunenAd": "Tentifor Tarihi"
+    }
+  ],
+  "items": [
+    {
+      "esyaId": "heykel_baykus",
+      "esyaAdi": "Gümüş Baykuş Heykeli",
+      "aciklama": "Kaideye yerleştirildiğinde tüm kitap satışlarına +%10 bonus verir.",
+      "kategori": "Heykel",
+      "maksStack": 5,
+      "satisFiyati": 300,
+      "bagliHeykelId": "heykel_baykus",
+      "iconPath": "sprites/heykel_baykus.png"
+    }
+  ],
+  "statues": [
+    {
+      "heykelId": "heykel_baykus",
+      "heykelAdi": "Gümüş Baykuş Heykeli",
+      "aciklama": "Satış fiyatlarını %10 artırır.",
+      "fiyat": 650,
+      "bonusTipi": "SatisFiyatiYuzde",
+      "bonusDegeri": 0.1,
+      "envanterEsyaId": "heykel_baykus",
+      "spritePath": "sprites/heykel_baykus.png"
+    }
+  ],
+  "npcs": [],
+  "books": [],
+  "gossips": [],
+  "locations": []
+}

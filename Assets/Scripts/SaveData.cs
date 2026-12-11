@@ -63,12 +63,12 @@ public class RequiredModSaveEntry
 [Serializable]
 public class SaveData
 {
-    public int saveSchemaVersion = 2;
+    public int saveSchemaVersion = 3;
     public string slotName = "";
     public List<RequiredModSaveEntry> requiredMods = new List<RequiredModSaveEntry>();
-    // Modlar ana kayıt şemasını değiştirmeden kendi durumlarını isim alanında saklar.
     public List<Madness.Mods.ModSaveEntry> modStates = new List<Madness.Mods.ModSaveEntry>();
-    // --- OTURUM DURUMU (Ana Menu'ye donunce ayni saniyeden devam icin) ---
+
+    // --- OTURUM DURUMU ---
     public bool oturumDurumuVar = false;
     public float playerX = 0f;
     public float playerY = 0f;
@@ -82,7 +82,7 @@ public class SaveData
     public int gold = 0;
     public bool tutorialCompleted = false;
 
-    // --- Slot bilgisi (ana menude gosterilir) ---
+    // --- Slot bilgisi ---
     public string saveTimestamp = "";
     public float totalPlayTimeSeconds = 0f;
 
@@ -98,7 +98,7 @@ public class SaveData
     public int personnelCapacityLevel = 0;
     public int spotlightWidthLevel = 0;
 
-    // --- Ekonomi Enflasyonu (EKONOMİ SIKILAŞTIRMA — çılgın olmayan ama gerekli özellik) ---
+    // --- Ekonomi Enflasyonu ---
     public float ekonomiEnflasyonCarpani = 1f;
 
     // --- Silahlar ---
@@ -117,7 +117,7 @@ public class SaveData
     // --- Katalog & Basarimlar ---
     public List<string> discoveredBookIds = new List<string>();
     public List<string> metCustomerNames = new List<string>();
-    public List<string> revealedCustomerPreferences = new List<string>(); // "musteriIsmi|KitapTuru" formatinda
+    public List<string> revealedCustomerPreferences = new List<string>();
     public List<string> unlockedAchievementIds = new List<string>();
     public bool metaBasarimTamamlandi = false;
     public bool ozelRafAcikMi = false;
@@ -141,7 +141,6 @@ public class SaveData
     public int totalDealerOffersAccepted = 0;
     public int highestDayReached = 1;
 
-    // ── Genisleme: yeni sistemlere bagli sayaclar ──
     public int totalEnemiesKilled = 0;
     public int totalGoldEarnedLifetime = 0;
     public int totalUpgradesPurchased = 0;
@@ -160,11 +159,18 @@ public class SaveData
     public bool fesOlayiOldu = false;
     public bool fesAforda = false;
 
-    // --- Gunduz 2.0 (Slot bazli kayit — PlayerPrefs sizintisini onler) ---
+    // --- Gunduz 2.0 (Slot bazli) ---
     public List<NPCKayitDurumu> npcKayitDurumlari = new List<NPCKayitDurumu>();
     public bool aforIseAlindi = false;
     public int aforKademe = 0;
     public int ozelSaticiJokerStogu = 0;
+
+    // --- Yeni Sistemler (Slot bazli: Envanter 6x4, Heykel Kaideleri, Kitap Takibi, Kara Kitap Bildirimi, Gunluk Olay) ---
+    public List<EnvanterSlotKaydi> envanterSlotlari = new List<EnvanterSlotKaydi>();
+    public List<HeykelKaideKaydi> heykelKaideleri = new List<HeykelKaideKaydi>();
+    public List<MusteriKitapGecmisiKaydi> musteriKitapGecmisleri = new List<MusteriKitapGecmisiKaydi>();
+    public List<KaraKitapBildirimKaydi> karaKitapBildirimleri = new List<KaraKitapBildirimKaydi>();
+    public GunlukOlayKaydi gunlukOlayKaydi = new GunlukOlayKaydi();
 
     // --- Ayarlar ---
     public float musicVolume = 0.7f;

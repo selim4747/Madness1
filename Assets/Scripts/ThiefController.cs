@@ -1,4 +1,4 @@
-﻿// ThiefController.cs — Hirsiz yapay zekasi
+﻿// ThiefController.cs — Hirsiz yapay zekasi (Afor Kademe 3 + Heykel yavaslatma + GunlukOlay odul)
 // NJG Games | Delilik | Unity 6 | UTF-8 with BOM
 using UnityEngine;
 
@@ -15,7 +15,7 @@ public class ThiefController : NavMeshMover
     [SerializeField] private int catchReward = 100;
 
     [Header("Hiz")]
-    [Tooltip("Kacarken normal (defaultSpeed) hizin kac kati hizla kosacagi. 1 = fark yok. Rafa giderken normal hizda yurur, kitabi calip kacmaya basladigi an bu carpanla hizlanir.")]
+    [Tooltip("Kacarken normal (defaultSpeed) hizin kac kati hizla kosacagi. 1 = fark yok.")]
     [SerializeField] private float kacisHizCarpani = 1.6f;
 
     private State state;
@@ -24,6 +24,16 @@ public class ThiefController : NavMeshMover
     private Transform gecitNoktasi;
     private bool cikistaGecitGecildi;
     private bool hasStolen;
+
+    private float HizYavaslatmaCarpaniAl()
+    {
+        float carpan = 1f;
+        if (AforIseAlmaYoneticisi.Instance != null)
+            carpan *= AforIseAlmaYoneticisi.Instance.HirsizHizCarpaniAl();
+        if (HeykelYoneticisi.Instance != null)
+            carpan *= HeykelYoneticisi.Instance.HirsizHizCarpaniAl();
+        return Mathf.Clamp(carpan, 0.25f, 1.5f);
+    }
 
     public void Initialize(Transform door, ShelfController shelf, Transform gate = null)
     {
@@ -38,21 +48,19 @@ public class ThiefController : NavMeshMover
 
         if (AudioManager.Instance != null) AudioManager.Instance.PlayAlarm();
 
-        // GÜVENLİK AĞI: spawn noktasi (doorPoint) bake edilmis NavMesh'in tam ustunde
-        // olmayabilir — CustomerController.MoveTo() ayni riske karsi bu kontrolu yapiyor.
-        // Bu kontrol olmadan agent.isOnNavMesh false ise NavMeshMover.MoveTo() sessizce
-        // hicbir sey yapmaz ve hirsiz oldugu yerde donup kalirdi.
+        // Afor Kademe 3 (Hirsiz Gozcusu) uyarisi ve hiz yavaslatmasi
+        if (AforIseAlmaYoneticisi.Instance != null)
+            AforIseAlmaYoneticisi.Instance.HirsizUyarisiVer();
+
+        SetSpeed(defaultSpeed * HizYavaslatmaCarpaniAl());
+
         if (agent != null && !agent.isOnNavMesh)
         {
             UnityEngine.AI.NavMeshHit hit;
             if (UnityEngine.AI.NavMesh.SamplePosition(transform.position, out hit, 5f, UnityEngine.AI.NavMesh.AllAreas))
-            {
                 agent.Warp(hit.position);
-            }
             else
-            {
-                DevLog.Warning($"⚠️ [NAVMESH] {gameObject.name} NavMesh uzerinde degil, 5 birim icinde gecerli nokta da bulunamadi — hareket edemiyor. doorPoint'in NavMesh ile kapli oldugundan emin ol.");
-            }
+                DevLog.Warning($"[NAVMESH] {gameObject.name} NavMesh uzerinde degil — doorPoint'i kontrol et.");
         }
 
         if (gecitNoktasi != null) MoveThroughGate(gecitNoktasi.position);
@@ -61,12 +69,10 @@ public class ThiefController : NavMeshMover
 
     private void Update()
     {
-        // NavMesh hedef yolu hesaplanirken varis kontrolunu bekleme sayaci korur.
         IsinlanmaSayaciniAzalt();
 
         if (state == State.Caught) return;
 
-        // Gece basladiysa hirsiz kacar
         if (GameManager.Instance.CurrentPhase != GamePhase.Day && state != State.Fleeing)
         {
             StartFleeing();
@@ -122,29 +128,30 @@ public class ThiefController : NavMeshMover
         if (state == State.Fleeing) return;
         state = State.Fleeing;
         cikistaGecitGecildi = false;
-        SetSpeed(defaultSpeed * kacisHizCarpani);
+        SetSpeed(defaultSpeed * kacisHizCarpani * HizYavaslatmaCarpaniAl());
         if (gecitNoktasi != null) MoveThroughGate(gecitNoktasi.position);
         else if (doorPoint != null) MoveTo(doorPoint.position);
     }
+
     private void MoveThroughGate(Vector3 target)
     {
         if (agent != null) { agent.autoBraking = false; agent.stoppingDistance = 0f; }
         MoveTo(target);
     }
+
     private void RestoreNormalBraking()
     {
         if (agent != null) { agent.autoBraking = true; agent.stoppingDistance = stoppingDistance; }
     }
-    /// <summary>Bahçe tarafındaki çıkış noktasına ulaştı — kitap gitti.</summary>
+
     private void Escape()
     {
-        if (hasStolen)
-            if (ToastNotification.Instance != null) ToastNotification.Instance.Show("Hirsiz bir kitap calip kacti!", 3f);
+        if (hasStolen && ToastNotification.Instance != null)
+            ToastNotification.Instance.Show("Hırsız bir kitap çalıp kaçtı!", 3f);
 
         Destroy(gameObject);
     }
 
-    /// <summary>PlayerInteraction tarafindan cagrilir (menzil kontrolu orada yapilir).</summary>
     public void GetCaught()
     {
         if (state == State.Caught) return;
@@ -152,18 +159,22 @@ public class ThiefController : NavMeshMover
 
         Stop();
 
-        // Caldigi kitabi geri koy
         if (hasStolen && targetShelf != null)
         {
             targetShelf.ReturnOne();
             hasStolen = false;
         }
 
-        if (EconomyManager.Instance != null) EconomyManager.Instance.AddGold(catchReward);
-        if (SatisfactionTracker.Instance != null) SatisfactionTracker.Instance.RecordPositiveEvent();   // "itibar" = memnuniyet
+        int finalOdul = catchReward;
+        if (GunlukOlayYoneticisi.Instance != null)
+            finalOdul = Mathf.RoundToInt(finalOdul * GunlukOlayYoneticisi.Instance.HirsizOdulCarpaniAl());
+
+        if (EconomyManager.Instance != null) EconomyManager.Instance.AddGold(finalOdul);
+        if (SatisfactionTracker.Instance != null) SatisfactionTracker.Instance.RecordPositiveEvent();
+        if (GunlukHedefYoneticisi.Instance != null) GunlukHedefYoneticisi.Instance.HirsizYakalandi();
         PlayerProgressStats.AddThiefCaught();
 
-        if (ToastNotification.Instance != null) ToastNotification.Instance.Show("Hirsizi yakaladin! +" + catchReward + " Para", 3f);
+        if (ToastNotification.Instance != null) ToastNotification.Instance.Show("Hırsızı yakaladın! +" + finalOdul + " Para", 3f);
         Destroy(gameObject);
     }
 }

@@ -1,4 +1,4 @@
-﻿// ThiefSpawner.cs — Gunde 1-2 hirsiz uretir
+﻿// ThiefSpawner.cs — Gunde 1-2 hirsiz uretir (Hirsiz Cetesi Gunu olayiyla senkron)
 // NJG Games | Delilik | Unity 6 | UTF-8 with BOM
 using UnityEngine;
 using System.Collections;
@@ -60,12 +60,16 @@ public class ThiefSpawner : MonoBehaviour
 
     private IEnumerator DailyThiefLoop()
     {
-        int count = Random.Range(minPerDay, maxPerDay + 1);
+        float carpan = GunlukOlayYoneticisi.Instance != null
+            ? GunlukOlayYoneticisi.Instance.HirsizSpawnCarpaniAl()
+            : 1f;
+
+        int count = Mathf.Max(1, Mathf.RoundToInt(Random.Range(minPerDay, maxPerDay + 1) * carpan));
+        float minBekleme = Mathf.Max(15f, minGapSeconds / Mathf.Max(1f, carpan));
 
         for (int i = 0; i < count; i++)
         {
-            // En az 60 saniye ara — GDD kurali
-            yield return new WaitForSeconds(Random.Range(minGapSeconds, minGapSeconds * 1.8f));
+            yield return new WaitForSeconds(Random.Range(minBekleme, minBekleme * 1.8f));
 
             if (GameManager.Instance.CurrentPhase != GamePhase.Day) yield break;
             if (GameManager.Instance.IsDayTimeUp) yield break;
@@ -78,7 +82,7 @@ public class ThiefSpawner : MonoBehaviour
     private void SpawnThief()
     {
         ShelfController shelf = ShopManager.Instance.FindRandomStockedShelf();
-        if (shelf == null) return;   // calacak kitap yok
+        if (shelf == null) return;
 
         GameObject go = Instantiate(thiefPrefab, doorPoint.position, Quaternion.identity);
         go.GetComponent<ThiefController>().Initialize(doorPoint, shelf, gecitNoktasi);

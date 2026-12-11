@@ -1,4 +1,4 @@
-﻿// ModExpandedLoader.cs — Madness Content Patcher & Expanded (SWE) Motoru (PC & Android IL2CPP %100 uyumlu)
+﻿// ModExpandedLoader.cs — Madness Content Patcher & Expanded Motoru (PC & Android IL2CPP %100 uyumlu)
 // NJG Games | Delilik | Unity 6 | UTF-8 with BOM
 using System;
 using System.Collections.Generic;
@@ -25,6 +25,8 @@ namespace Madness.Mods
         private static readonly List<ModExpandedGossipDto> loadedGossips = new List<ModExpandedGossipDto>();
         private static readonly List<ModExpandedBookDto> loadedBooks = new List<ModExpandedBookDto>();
         private static readonly List<ModExpandedLocationDto> loadedLocations = new List<ModExpandedLocationDto>();
+        private static readonly List<ModExpandedItemDto> loadedItems = new List<ModExpandedItemDto>();
+        private static readonly List<ModExpandedStatueDto> loadedStatues = new List<ModExpandedStatueDto>();
         private static readonly List<GameObject> spawnedLocationObjects = new List<GameObject>();
         private static readonly HashSet<string> activeOwners = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
@@ -32,6 +34,8 @@ namespace Madness.Mods
         public static IReadOnlyList<ModExpandedGossipDto> LoadedGossips { get { return loadedGossips; } }
         public static IReadOnlyList<ModExpandedBookDto> LoadedBooks { get { return loadedBooks; } }
         public static IReadOnlyList<ModExpandedLocationDto> LoadedLocations { get { return loadedLocations; } }
+        public static IReadOnlyList<ModExpandedItemDto> LoadedItems { get { return loadedItems; } }
+        public static IReadOnlyList<ModExpandedStatueDto> LoadedStatues { get { return loadedStatues; } }
 
         public static void UnloadAll()
         {
@@ -39,6 +43,7 @@ namespace Madness.Mods
             {
                 ModEventBus.UnsubscribeOwner(owner);
                 ModContentOverride.RemoveOwner(owner);
+                KitapTuruKayitDefteri.ModTurleriniTemizle(owner);
             }
             activeOwners.Clear();
             animations.Clear();
@@ -47,6 +52,8 @@ namespace Madness.Mods
             loadedGossips.Clear();
             loadedBooks.Clear();
             loadedLocations.Clear();
+            loadedItems.Clear();
+            loadedStatues.Clear();
 
             for (int i = 0; i < spawnedLocationObjects.Count; i++)
                 if (spawnedLocationObjects[i] != null) UnityEngine.Object.Destroy(spawnedLocationObjects[i]);
@@ -75,7 +82,6 @@ namespace Madness.Mods
                 LoadPatches(owner, modDir, runtime, manifest.id);
             }
 
-            // Content Patcher kurallarini her gun ve faz degisiminde degerlendir
             if (activePatches.Count > 0)
             {
                 const string patchOwner = "__madness_content_patcher";
@@ -107,7 +113,7 @@ namespace Madness.Mods
                 byte[] bytes = File.ReadAllBytes(fullPath);
                 Texture2D tex = new Texture2D(2, 2, TextureFormat.RGBA32, false);
                 if (!tex.LoadImage(bytes)) return null;
-                tex.filterMode = FilterMode.Point; // Pixel art keskinligi
+                tex.filterMode = FilterMode.Point;
                 tex.wrapMode = TextureWrapMode.Clamp;
                 return Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(0.5f, 0.5f), Mathf.Max(1f, ppu));
             }
@@ -177,6 +183,17 @@ namespace Madness.Mods
                 ModExpandedContentFile file = JsonUtility.FromJson<ModExpandedContentFile>(File.ReadAllText(path));
                 if (file == null) return;
 
+                // Yeni kitap turleri
+                if (file.genres != null)
+                {
+                    for (int i = 0; i < file.genres.Count; i++)
+                    {
+                        ModExpandedGenreDto g = file.genres[i];
+                        if (g != null && !string.IsNullOrWhiteSpace(g.turId))
+                            KitapTuruKayitDefteri.YeniTurKaydet(g.turId, g.gorunenAd, owner);
+                    }
+                }
+
                 if (file.npcs != null)
                 {
                     for (int i = 0; i < file.npcs.Count; i++)
@@ -193,6 +210,7 @@ namespace Madness.Mods
                 }
 
                 if (file.gossips != null) loadedGossips.AddRange(file.gossips);
+
                 if (file.books != null)
                 {
                     for (int i = 0; i < file.books.Count; i++)
@@ -223,9 +241,39 @@ namespace Madness.Mods
                     }
                 }
 
+                if (file.items != null)
+                {
+                    for (int i = 0; i < file.items.Count; i++)
+                    {
+                        ModExpandedItemDto it = file.items[i];
+                        if (it == null || string.IsNullOrWhiteSpace(it.esyaId)) continue;
+                        if (!string.IsNullOrWhiteSpace(it.iconPath))
+                        {
+                            Sprite sp = LoadPngSprite(SafePath(modDir, it.iconPath), 32f);
+                            if (sp != null) ModContentOverride.Register(owner, "item_" + it.esyaId.Trim(), sp);
+                        }
+                        loadedItems.Add(it);
+                    }
+                }
+
+                if (file.statues != null)
+                {
+                    for (int i = 0; i < file.statues.Count; i++)
+                    {
+                        ModExpandedStatueDto st = file.statues[i];
+                        if (st == null || string.IsNullOrWhiteSpace(st.heykelId)) continue;
+                        if (!string.IsNullOrWhiteSpace(st.spritePath))
+                        {
+                            Sprite sp = LoadPngSprite(SafePath(modDir, st.spritePath), 32f);
+                            if (sp != null) ModContentOverride.Register(owner, "statue_" + st.heykelId.Trim(), sp);
+                        }
+                        loadedStatues.Add(st);
+                    }
+                }
+
                 Debug.Log("[ModExpandedLoader] " + modId + " yuklendi: " +
-                          loadedNpcs.Count + " NPC, " + loadedGossips.Count + " dedikodu, " +
-                          loadedBooks.Count + " kitap, " + loadedLocations.Count + " konum.");
+                          loadedNpcs.Count + " NPC, " + loadedBooks.Count + " kitap, " +
+                          loadedItems.Count + " esya, " + loadedStatues.Count + " heykel.");
             }
             catch (Exception ex) { runtime.ReportDiagnostic(modId, "expanded_content.json hatasi: " + ex.Message, true); }
         }
@@ -244,7 +292,6 @@ namespace Madness.Mods
                     {
                         ModPatchEntry p = file.patches[i];
                         if (p == null) continue;
-                        // Goreceli PNG yolunu tam yola cevir (replace_sprite icin)
                         if (p.action == "replace_sprite" && !string.IsNullOrWhiteSpace(p.value))
                             p.value = SafePath(modDir, p.value);
                         activePatches.Add(p);

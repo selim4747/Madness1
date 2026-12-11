@@ -1,4 +1,6 @@
-﻿using System.Collections.Generic;
+﻿// CustomerSpawner.cs — GunlukOlay (Buz Firtinasi/Trend) ve MusteriTekrarHosgeldin baglantili
+// NJG Games | Delilik | Unity 6 | UTF-8 with BOM
+using System.Collections.Generic;
 using UnityEngine;
 using Madness.Mods;
 
@@ -10,7 +12,7 @@ public class CustomerSpawner : MonoBehaviour
     public CustomerData normalCustomerData;
     public CustomerData zenginCustomerData;
     public CustomerData vipCustomerData;
-    public CustomerData ogrenciCustomerData; // 2. Duzey ogrenci — musteri gibi gelir
+    public CustomerData ogrenciCustomerData;
 
     [Header("Prefablar")]
     public GameObject normalPrefab;
@@ -19,13 +21,13 @@ public class CustomerSpawner : MonoBehaviour
     public GameObject ogrenciPrefab;
 
     [Header("2. Duzey Ogrenci Ihtimali")]
-    [Tooltip("Musteri uretilirken yuzde kac ihtimalle 2. Duzey ogrenci gelsin (Normal/Zengin/VIP oranlarindan BAGIMSIZ, ayri bir zar atilir).")]
+    [Tooltip("Musteri uretilirken yuzde kac ihtimalle 2. Duzey ogrenci gelsin.")]
     [Range(0f, 50f)]
     public float ogrenciSpawnSansi = 15f;
 
     [Header("Noktalar")]
     public Transform kapiNoktasi;
-    public Transform gecitNoktasi; // ortak hedef: tum musteriler once buraya yurur
+    public Transform gecitNoktasi;
     public Transform kasaNoktasi;
     public List<Transform> raflar = new List<Transform>();
 
@@ -56,19 +58,22 @@ public class CustomerSpawner : MonoBehaviour
 
     private void HandleNewDay(int day)
     {
-        // Her yeni gunde "kimle kac kere konustuk" sayaci sifirlanir.
         MusteriKonusmaSinirlayici.GunuSifirla();
     }
 
     void Update()
     {
-        // Sadece GUNDUZ ve gun suresi dolmamisken musteri uretilir.
         if (GameManager.Instance == null ||
             GameManager.Instance.CurrentPhase != GamePhase.Day ||
             GameManager.Instance.IsDayTimeUp) return;
 
+        float musteriCarpani = GunlukOlayYoneticisi.Instance != null
+            ? Mathf.Max(0.25f, GunlukOlayYoneticisi.Instance.MusteriCarpaniAl())
+            : 1f;
+        float guncelAralik = Mathf.Max(0.8f, spawnAriligi / musteriCarpani);
+
         spawnZamanSayaci += Time.deltaTime;
-        if (spawnZamanSayaci >= spawnAriligi)
+        if (spawnZamanSayaci >= guncelAralik)
         {
             spawnZamanSayaci = 0f;
 
@@ -83,13 +88,15 @@ public class CustomerSpawner : MonoBehaviour
     {
         if (kapiNoktasi == null || kasaNoktasi == null || raflar.Count == 0) return;
 
-        // 2. Duzey ogrenci ayri, bagimsiz bir zarla belirlenir — cikarsa dogrudan
-        // ogrenci uretilir, cikmazsa normal Normal/Zengin/VIP secimine devam edilir.
         CustomerData secilenData;
         GameObject uretilecekPrefab;
 
+        float ogrenciSans = ogrenciSpawnSansi;
+        if (GunlukOlayYoneticisi.Instance != null)
+            ogrenciSans = Mathf.Min(65f, ogrenciSans * GunlukOlayYoneticisi.Instance.OgrenciMasaHizCarpaniAl());
+
         if (ogrenciCustomerData != null && ogrenciPrefab != null &&
-            UnityEngine.Random.Range(0f, 100f) < ogrenciSpawnSansi)
+            UnityEngine.Random.Range(0f, 100f) < ogrenciSans)
         {
             secilenData = ogrenciCustomerData;
             uretilecekPrefab = ogrenciPrefab;
@@ -107,18 +114,15 @@ public class CustomerSpawner : MonoBehaviour
         if (uretilecekPrefab == null) return;
 
         string overrideId = secilenData == zenginCustomerData ? "customer_rich" :
-            secilenData == vipCustomerData ? "customer_vip" :
-            secilenData == ogrenciCustomerData ? "customer_student" : "customer_normal";
+                            secilenData == vipCustomerData ? "customer_vip" :
+                            secilenData == ogrenciCustomerData ? "customer_student" : "customer_normal";
         uretilecekPrefab = ModContentOverride.GetPrefab(overrideId, uretilecekPrefab);
 
-        // Sadece aktif (açık) olan rafları filtrele
         List<Transform> aktifRaflar = new List<Transform>();
         foreach (var raf in raflar)
         {
             if (raf != null && raf.gameObject.activeInHierarchy)
-            {
                 aktifRaflar.Add(raf);
-            }
         }
 
         if (aktifRaflar.Count == 0) return;
@@ -127,6 +131,7 @@ public class CustomerSpawner : MonoBehaviour
         CustomerSpawnContext spawnContext = ModEventBus.Publish(new CustomerSpawnContext
         { Profile = secilenData, Prefab = uretilecekPrefab, SpawnPosition = kapiNoktasi.position, TargetPosition = secilenRaf.position });
         if (spawnContext.Cancelled || spawnContext.CancelSpawn || spawnContext.Prefab == null || spawnContext.Profile == null) return;
+
         secilenData = spawnContext.Profile;
         uretilecekPrefab = spawnContext.Prefab;
         GameObject yeniMusteri = Instantiate(uretilecekPrefab, spawnContext.SpawnPosition, Quaternion.identity);
@@ -137,28 +142,35 @@ public class CustomerSpawner : MonoBehaviour
             controller.Baslat(kapiNoktasi, kasaNoktasi, secilenRaf, this, secilenData, gecitNoktasi);
             controller.SetModdedTargetPosition(spawnContext.TargetPosition);
             aktifMusteriler.Add(controller);
+
+            if (MusteriTekrarHosgeldin.Instance != null && controller.SecilenKimlik != null)
+                MusteriTekrarHosgeldin.Instance.MusteriGeldi(controller.SecilenKimlik.musteriIsmi);
         }
     }
 
     CustomerData SansaGoreTipSec()
     {
-        float rnd = UnityEngine.Random.Range(0f, 100f);
-        if (rnd < 60f) return normalCustomerData;
-        else if (rnd < 90f) return zenginCustomerData;
-        else return vipCustomerData;
+        float vipCarpani = GunlukOlayYoneticisi.Instance != null
+            ? Mathf.Max(0.5f, GunlukOlayYoneticisi.Instance.VipCarpaniAl())
+            : 1f;
+
+        float vipAgirlik = 10f * vipCarpani;
+        float zenginAgirlik = 30f * Mathf.Lerp(1f, vipCarpani, 0.5f);
+        float normalAgirlik = 60f;
+        float toplam = normalAgirlik + zenginAgirlik + vipAgirlik;
+
+        float rnd = UnityEngine.Random.Range(0f, toplam);
+        if (rnd < normalAgirlik) return normalCustomerData;
+        if (rnd < normalAgirlik + zenginAgirlik) return zenginCustomerData;
+        return vipCustomerData;
     }
 
     public void MusteriAyrildi(CustomerController musteri)
     {
         if (aktifMusteriler.Contains(musteri))
-        {
             aktifMusteriler.Remove(musteri);
-        }
     }
 
-    /// <summary>Gece baslarken veya gun yeniden baslarken cagrilir. Sahnede kalmis TUM
-    /// musterileri yok eder ve listeyi sifirlar — yoksa "hayalet" musteriler listede takili
-    /// kalip yeni musteri spawn olmasini sonsuza kadar engelliyordu.</summary>
     public void ClearAllCustomers()
     {
         for (int i = 0; i < aktifMusteriler.Count; i++)
@@ -170,33 +182,22 @@ public class CustomerSpawner : MonoBehaviour
         spawnZamanSayaci = 0f;
     }
 
-    // ==========================================
-    // DİĞER SCRİPTLERİN ÇAĞIRDIĞI KÖPRÜ METOTLAR
-    // ==========================================
-
-    // Personel Yükseltme Scripti İçin:
     public void SetSimultaneousLimit(int yeniLimit)
     {
         ayniAndaMaxMusteri = yeniLimit;
     }
 
-    // Reklam / Ödül Yöneticisi İçin:
     public void AddCapacityBonus(int bonusMiktari)
     {
         ayniAndaMaxMusteri += bonusMiktari;
     }
 
-    /// <summary>TEST: musteri kapasitesini VE gelis hizini stres testi icin artirir.</summary>
     public void DEBUG_MusteriSayisiniArtir()
     {
         ayniAndaMaxMusteri += 5;
         spawnAriligi = Mathf.Max(0.5f, spawnAriligi - 1f);
         DevLog.Info("[TEST] Musteri kapasitesi: " + ayniAndaMaxMusteri + ", spawn araligi: " + spawnAriligi + "sn");
     }
-
-    // ==========================================
-    // OTURUM KAYDI
-    // ==========================================
 
     public List<CustomerSaveEntry> TumMusterileriKaydet()
     {
