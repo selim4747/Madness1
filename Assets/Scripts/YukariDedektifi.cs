@@ -1,7 +1,10 @@
+﻿// YukariDedektifi.cs — Sadece Unity Editor'de calisan debug yardimcisi (APK'da sessiz)
+// NJG Games | Delilik | Unity 6 | UTF-8 with BOM
 using UnityEngine;
 
 public class YukariDedektifi : MonoBehaviour
 {
+#if UNITY_EDITOR
     private Vector3 onceki;
     private Rigidbody2D rb;
 
@@ -21,4 +24,5 @@ public class YukariDedektifi : MonoBehaviour
         }
         onceki = transform.position;
     }
+#endif
 }

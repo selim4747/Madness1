@@ -1,3 +1,5 @@
+﻿// MahalleBinaNoktasi.cs — Mahalle binalarindaki kesif tetik noktasi
+// NJG Games | Delilik | Unity 6 | UTF-8 with BOM
 using UnityEngine;
 
 [RequireComponent(typeof(Collider2D))]
@@ -5,7 +7,7 @@ public class MahalleBinaNoktasi : MonoBehaviour
 {
     [Header("Bina Kimligi")]
     [SerializeField] private string binaId = "ArkaTaraf";
-    [SerializeField] private string gorunenAd = "Kutuphane Arka Tarafi";
+    [SerializeField] private string gorunenAd = "Kütüphane Arka Tarafı";
 
     [Header("Gorsel Isaret (opsiyonel)")]
     [Tooltip("Bu binada aktif dedikodu kesfi varken yanacak unlem/parilti objesi.")]
@@ -15,7 +17,7 @@ public class MahalleBinaNoktasi : MonoBehaviour
     [SerializeField] private BinaOdulTipi odulTipi = BinaOdulTipi.Altin;
     [SerializeField] private int odulMiktari = 120;
     [TextArea(2, 4)]
-    [SerializeField] private string kesifSonucMetni = "Arka duvarin dibinde eski bir not ve biraz Egca buldun.";
+    [SerializeField] private string kesifSonucMetni = "Arka duvarın dibinde eski bir not ve biraz Egça buldun.";
 
     private bool oyuncuYakin;
 

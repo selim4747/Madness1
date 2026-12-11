@@ -9,12 +9,12 @@ public static class RarityUtil
     {
         switch (rarity)
         {
-            case Rarity.Common:    return 1f;
-            case Rarity.Rare:      return 2f;
-            case Rarity.Epic:      return 3f;
+            case Rarity.Common: return 1f;
+            case Rarity.Rare: return 2f;
+            case Rarity.Epic: return 3f;
             case Rarity.Legendary: return 5f;
-            case Rarity.Mythic:    return 8f;
-            default:               return 1f;
+            case Rarity.Mythic: return 8f;
+            default: return 1f;
         }
     }
 
@@ -23,12 +23,12 @@ public static class RarityUtil
     {
         switch (rarity)
         {
-            case Rarity.Common:    return "Siradan";
-            case Rarity.Rare:      return "Nadir";
-            case Rarity.Epic:      return "Epik";
+            case Rarity.Common: return "Sıradan";
+            case Rarity.Rare: return "Nadir";
+            case Rarity.Epic: return "Epik";
             case Rarity.Legendary: return "Efsanevi";
-            case Rarity.Mythic:    return "Mitik";
-            default:               return "Bilinmiyor";
+            case Rarity.Mythic: return "Mitik";
+            default: return "Bilinmiyor";
         }
     }
 
@@ -37,12 +37,12 @@ public static class RarityUtil
     {
         switch (rarity)
         {
-            case Rarity.Common:    return new Color(0.75f, 0.75f, 0.75f); // gri
-            case Rarity.Rare:      return new Color(0.30f, 0.60f, 0.95f); // mavi
-            case Rarity.Epic:      return new Color(0.65f, 0.35f, 0.90f); // mor
+            case Rarity.Common: return new Color(0.75f, 0.75f, 0.75f); // gri
+            case Rarity.Rare: return new Color(0.30f, 0.60f, 0.95f); // mavi
+            case Rarity.Epic: return new Color(0.65f, 0.35f, 0.90f); // mor
             case Rarity.Legendary: return new Color(0.95f, 0.70f, 0.20f); // altin
-            case Rarity.Mythic:    return new Color(0.90f, 0.20f, 0.25f); // kirmizi
-            default:               return Color.white;
+            case Rarity.Mythic: return new Color(0.90f, 0.20f, 0.25f); // kirmizi
+            default: return Color.white;
         }
     }
 }

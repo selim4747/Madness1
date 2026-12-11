@@ -43,10 +43,10 @@ public class DedikoduKaydi
 [Serializable]
 public class CustomerSaveEntry
 {
-    public int prefabTipi;        // 0=normal, 1=zengin, 2=vip
+    public int prefabTipi; // 0=normal, 1=zengin, 2=vip
     public float x, y;
-    public int durum;             // CustomerController.State enum degeri
-    public string kimlikIsmi;     // hangi NPCKimligi secilmisti
+    public int durum; // CustomerController.State enum degeri
+    public string kimlikIsmi; // hangi NPCKimligi secilmisti
     public string tasinanKitapId; // elinde kitap varsa
     public float bekleyisSayaci;
     public float sabirSayaci;
@@ -159,6 +159,12 @@ public class SaveData
     public List<OzelKitapDiyalogKaydi> acilanOzelKitapDiyaloglari = new List<OzelKitapDiyalogKaydi>();
     public bool fesOlayiOldu = false;
     public bool fesAforda = false;
+
+    // --- Gunduz 2.0 (Slot bazli kayit — PlayerPrefs sizintisini onler) ---
+    public List<NPCKayitDurumu> npcKayitDurumlari = new List<NPCKayitDurumu>();
+    public bool aforIseAlindi = false;
+    public int aforKademe = 0;
+    public int ozelSaticiJokerStogu = 0;
 
     // --- Ayarlar ---
     public float musicVolume = 0.7f;

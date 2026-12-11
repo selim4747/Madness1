@@ -1,0 +1,11 @@
+{
+  "id": "telefon_icerik_paketi",
+  "identity": "TLF001",
+  "name": "Telefon Icerik Paketi (Taslak)",
+  "description": "Telefondan JSON ile NPC, kitap ve patch ekleme sablonu.",
+  "version": "1.0.0",
+  "apiVersion": "1",
+  "author": "Selimoo",
+  "enabled": true,
+  "loadOrder": 10
+}

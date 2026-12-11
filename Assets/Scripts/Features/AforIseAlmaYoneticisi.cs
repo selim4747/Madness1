@@ -37,14 +37,10 @@ public class AforIseAlmaYoneticisi : MonoBehaviour
     private float rafSayaci;
     private float verimlilikCarpani = 1f;
 
-    private const string PREF_HIRED = "Delilik_AforIseAlindi";
-    private const string PREF_TIER = "Delilik_AforKademe";
-
     private void Awake()
     {
         if (Instance != null && Instance != this) { Destroy(gameObject); return; }
         Instance = this;
-        DurumuYukle();
     }
 
     private void Start()
@@ -78,10 +74,10 @@ public class AforIseAlmaYoneticisi : MonoBehaviour
     {
         switch (Kademe)
         {
-            case 1: return "Kademe 1: Kasa Destegi";
+            case 1: return "Kademe 1: Kasa Desteği";
             case 2: return "Kademe 2: Kasa + Otomatik Raf Dizme";
-            case 3: return "Kademe 3: Tam Yardimci (+Hirsiz Gozcusu)";
-            default: return "Ise Alinmadi";
+            case 3: return "Kademe 3: Tam Yardımcı (+Hırsız Gözcüsü)";
+            default: return "İşe Alınmadı";
         }
     }
 
@@ -90,7 +86,7 @@ public class AforIseAlmaYoneticisi : MonoBehaviour
         if (!IseAlinabilirMi())
         {
             if (ToastNotification.Instance != null)
-                ToastNotification.Instance.Show("Afor " + acilmaGunu + ". gunden sonra ise alinabilir.", 3f);
+                ToastNotification.Instance.Show("Afor " + acilmaGunu + ". günden sonra işe alınabilir.", 3f);
             return false;
         }
 
@@ -108,17 +104,16 @@ public class AforIseAlmaYoneticisi : MonoBehaviour
         if (EconomyManager.Instance != null && !EconomyManager.Instance.TrySpendGold(finalCost))
         {
             if (ToastNotification.Instance != null)
-                ToastNotification.Instance.Show("Yeterli Egca yok (" + finalCost + " gerekli).", 2.5f);
+                ToastNotification.Instance.Show("Yeterli Egça yok (" + finalCost + " gerekli).", 2.5f);
             return false;
         }
 
         IseAlindiMi = true;
         Kademe = 1;
-        DurumuKaydet();
 
         if (AudioManager.Instance != null) AudioManager.Instance.PlayPurchase();
         if (ToastNotification.Instance != null)
-            ToastNotification.Instance.Show("Afor artik kutuphane yardimcin! Disari ciktiginda kasaya o bakacak.", 4f);
+            ToastNotification.Instance.Show("Afor artık kütüphane yardımcın! Dışarı çıktığında kasaya o bakacak.", 4f);
 
         if (OnAforDurumuDegisti != null) OnAforDurumuDegisti();
         return true;
@@ -139,16 +134,15 @@ public class AforIseAlmaYoneticisi : MonoBehaviour
         if (EconomyManager.Instance != null && !EconomyManager.Instance.TrySpendGold(ucret))
         {
             if (ToastNotification.Instance != null)
-                ToastNotification.Instance.Show("Yeterli Egca yok (" + ucret + " gerekli).", 2.5f);
+                ToastNotification.Instance.Show("Yeterli Egça yok (" + ucret + " gerekli).", 2.5f);
             return false;
         }
 
         Kademe++;
-        DurumuKaydet();
 
         if (AudioManager.Instance != null) AudioManager.Instance.PlayPurchase();
         if (ToastNotification.Instance != null)
-            ToastNotification.Instance.Show("Afor yukseltildi: " + KademeAdiAl(), 3.5f);
+            ToastNotification.Instance.Show("Afor yükseltildi: " + KademeAdiAl(), 3.5f);
 
         if (OnAforDurumuDegisti != null) OnAforDurumuDegisti();
         return true;
@@ -162,16 +156,22 @@ public class AforIseAlmaYoneticisi : MonoBehaviour
         if (!IseAlindiMi)
         {
             if (gun == acilmaGunu && ToastNotification.Instance != null)
-                ToastNotification.Instance.Show("25. Gun! Artik Afor'u ise alabilir ve mahalle dedikodularini kesfedebilirsin.", 4.5f);
+                ToastNotification.Instance.Show(acilmaGunu + ". Gün! Artık Afor'u işe alabilir ve mahalle dedikodularını keşfedebilirsin.", 4.5f);
             return;
         }
 
         // Gunluk maas odemesi
         if (gunlukMaas > 0 && EconomyManager.Instance != null)
         {
-            EconomyManager.Instance.TrySpendGold(gunlukMaas);
-            if (ToastNotification.Instance != null)
-                ToastNotification.Instance.Show("Afor gunluk maasi odendi (-" + gunlukMaas + " Egca).", 2.5f);
+            if (EconomyManager.Instance.TrySpendGold(gunlukMaas))
+            {
+                if (ToastNotification.Instance != null)
+                    ToastNotification.Instance.Show("Afor günlük maaşı ödendi (-" + gunlukMaas + " Egça).", 2.5f);
+            }
+            else if (ToastNotification.Instance != null)
+            {
+                ToastNotification.Instance.Show("Afor'un günlük maaşı ödenemedi (yetersiz bakiye).", 3f);
+            }
         }
     }
 
@@ -207,7 +207,6 @@ public class AforIseAlmaYoneticisi : MonoBehaviour
 
     private void KasaYardimiYap()
     {
-        // CounterController varsa kasadaki siradaki musteriye otomatik hizmet verir
         CounterController kasa = FindAnyObjectByType<CounterController>();
         if (kasa != null)
             kasa.SendMessage("ServeNextCustomer", SendMessageOptions.DontRequireReceiver);
@@ -215,7 +214,6 @@ public class AforIseAlmaYoneticisi : MonoBehaviour
 
     private void RafYardimiYap()
     {
-        // RestockSystem varsa bos raflara ufak bir destek tetikler
         RestockSystem restock = FindAnyObjectByType<RestockSystem>();
         if (restock != null)
             restock.SendMessage("AutoRestockOne", SendMessageOptions.DontRequireReceiver);
@@ -230,26 +228,30 @@ public class AforIseAlmaYoneticisi : MonoBehaviour
     public void HirsizUyarisiVer()
     {
         if (IseAlindiMi && Kademe >= 3 && ToastNotification.Instance != null)
-            ToastNotification.Instance.Show("Afor bagiriyor: 'Necale! Dukkana hirsiz girdi, onu oyaliyorum!'", 3.5f);
+            ToastNotification.Instance.Show("Afor bağırıyor: 'Necale! Dükkana hırsız girdi, onu oyalıyorum!'", 3.5f);
     }
 
-    private void DurumuKaydet()
+    // ── Slot bazli SaveSystem koprusu ──
+
+    public void ApplySave(SaveData data)
     {
-        PlayerPrefs.SetInt(PREF_HIRED, IseAlindiMi ? 1 : 0);
-        PlayerPrefs.SetInt(PREF_TIER, Kademe);
-        PlayerPrefs.Save();
+        if (data == null) { Sifirla(); return; }
+        IseAlindiMi = data.aforIseAlindi;
+        Kademe = Mathf.Clamp(data.aforKademe, 0, 3);
+        if (OnAforDurumuDegisti != null) OnAforDurumuDegisti();
     }
 
-    private void DurumuYukle()
+    public void WriteToSave(SaveData data)
     {
-        IseAlindiMi = PlayerPrefs.GetInt(PREF_HIRED, 0) == 1;
-        Kademe = PlayerPrefs.GetInt(PREF_TIER, 0);
+        if (data == null) return;
+        data.aforIseAlindi = IseAlindiMi;
+        data.aforKademe = Kademe;
     }
 
     public void Sifirla()
     {
         IseAlindiMi = false;
         Kademe = 0;
-        DurumuKaydet();
+        if (OnAforDurumuDegisti != null) OnAforDurumuDegisti();
     }
 }

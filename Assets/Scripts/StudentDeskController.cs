@@ -1,4 +1,4 @@
-// StudentDeskController.cs — Tek bir ogrenci masasinin gorev sistemi (instance-based)
+﻿// StudentDeskController.cs — Tek bir ogrenci masasinin gorev sistemi (instance-based)
 // NJG Games | Delilik | Unity 6 | UTF-8 with BOM
 using UnityEngine;
 using System;
@@ -32,9 +32,6 @@ public class StudentDeskController : MonoBehaviour
     public bool HasActiveRequest { get; private set; }
     public List<ShelfController> RequestedShelves { get { return requested; } }
 
-    /// <summary>Henuz TESLIM EDILMEMIS (hala beklenen) raflar — Istenen Kitaplar panelinde
-    /// oyuncuya "daha ne getirmen lazim" gostermek icin. RequestedShelves'ten farkli olarak
-    /// zaten getirilmis olanlari icermez.</summary>
     public List<ShelfController> BeklenenRaflar
     {
         get
@@ -46,7 +43,6 @@ public class StudentDeskController : MonoBehaviour
         }
     }
 
-    /// <summary>Bu masanin talep durumu degistiginde tetiklenir (UI/HUD dinleyebilir).</summary>
     public event Action OnRequestChanged;
 
     private readonly List<ShelfController> requested = new List<ShelfController>();
@@ -58,49 +54,47 @@ public class StudentDeskController : MonoBehaviour
         RefreshVisuals();
     }
 
-    /// <summary>MarketUI / StudentDeskUnlockUI'daki "Ac" butonundan cagrilir.</summary>
     public bool TryUnlock()
     {
         if (IsUnlocked) return false;
 
-        if (!EconomyManager.Instance.TrySpendGold(unlockCost))
+        if (EconomyManager.Instance == null || !EconomyManager.Instance.TrySpendGold(unlockCost))
         {
-            ToastNotification.Instance.Show("Yeterli paran yok.", 2.5f);
+            if (ToastNotification.Instance != null)
+                ToastNotification.Instance.Show("Yeterli paran yok.", 2.5f);
             return false;
         }
 
         IsUnlocked = true;
         RefreshVisuals();
-        AudioManager.Instance.PlayPurchase();
-        ToastNotification.Instance.Show(deskIndex + ". Ogrenci Masasi acildi!", 3f);
+        if (AudioManager.Instance != null) AudioManager.Instance.PlayPurchase();
+        if (ToastNotification.Instance != null)
+            ToastNotification.Instance.Show(deskIndex + ". Öğrenci Masası açıldı!", 3f);
         return true;
     }
 
-    /// <summary>Kayittan yuklerken kullanilir — para harcamadan dogrudan durumu uygular.</summary>
     public void ApplyUnlockState(bool unlocked)
     {
         IsUnlocked = unlocked;
         RefreshVisuals();
     }
 
-    /// <summary>StudentDeskManager tarafindan cagrilir — bu masaya yeni bir talep olusturur.</summary>
     public void CreateRequest()
     {
         if (!IsUnlocked || HasActiveRequest) return;
+        if (ShopManager.Instance == null || StudentDeskManager.Instance == null) return;
 
         List<ShelfController> stocked = new List<ShelfController>();
         List<ShelfController> all = ShopManager.Instance.UnlockedShelves;
 
         for (int i = 0; i < all.Count; i++)
         {
-            // Stokta olmali VE su an baska bir masa tarafindan istenmiyor olmali
             if (all[i].HasStock && !StudentDeskManager.Instance.IsShelfRequestedByAnyDesk(all[i]))
                 stocked.Add(all[i]);
         }
 
-        if (stocked.Count < minBooks) return;   // yeterli cesit/musait raf yok
+        if (stocked.Count < minBooks) return;
 
-        // Karistir ve 2-4 tane sec
         for (int i = 0; i < stocked.Count; i++)
         {
             int r = Random.Range(i, stocked.Count);
@@ -117,19 +111,19 @@ public class StudentDeskController : MonoBehaviour
         for (int i = 0; i < count; i++)
         {
             requested.Add(stocked[i]);
-            stocked[i].SetGlow(true);   // raf parlar
+            stocked[i].SetGlow(true);
         }
 
         HasActiveRequest = true;
         if (OnRequestChanged != null) OnRequestChanged();
 
-        ToastNotification.Instance.Show(deskIndex + ". masadaki ogrenci " + count + " kitap istiyor!", 3f);
+        if (ToastNotification.Instance != null)
+            ToastNotification.Instance.Show(deskIndex + ". masadaki öğrenci " + count + " kitap istiyor!", 3f);
 
         if (timeoutRoutine != null) StopCoroutine(timeoutRoutine);
         timeoutRoutine = StartCoroutine(TimeoutCountdown());
     }
 
-    /// <summary>PlayerInteraction tarafindan cagrilir. Kabul edildiyse true.</summary>
     public bool DeliverBook(BookData book, ShelfController fromShelf)
     {
         if (!HasActiveRequest) return false;
@@ -151,19 +145,20 @@ public class StudentDeskController : MonoBehaviour
         if (timeoutRoutine != null) { StopCoroutine(timeoutRoutine); timeoutRoutine = null; }
 
         int reward = rewardPerBook * delivered.Count;
-        EconomyManager.Instance.AddGold(reward);
-        SatisfactionTracker.Instance.RecordPositiveEvent();
+        if (EconomyManager.Instance != null) EconomyManager.Instance.AddGold(reward);
+        if (SatisfactionTracker.Instance != null) SatisfactionTracker.Instance.RecordPositiveEvent();
         PlayerProgressStats.AddStudentServed();
 
-        ToastNotification.Instance.Show(deskIndex + ". masadaki ogrenci memnun ayrildi! +" + reward + " Para", 3f);
+        if (ToastNotification.Instance != null)
+            ToastNotification.Instance.Show(deskIndex + ". masadaki öğrenci memnun ayrıldı! +" + reward + " Para", 3f);
 
-        // Kitaplar masada — oyuncunun raflara geri koymasi beklenir
+        OgrenciTesekkurBonusu.Uygula();
+
         if (returnPendingIcon != null) returnPendingIcon.SetActive(true);
 
         StartCoroutine(ReturnBooksAfterDelay());
     }
 
-    /// <summary>Ogrenci gidince kitaplar raflara geri doner.</summary>
     private IEnumerator ReturnBooksAfterDelay()
     {
         yield return new WaitForSeconds(3f);
@@ -179,10 +174,9 @@ public class StudentDeskController : MonoBehaviour
     {
         yield return new WaitForSeconds(requestTimeoutSeconds);
 
-        // Sure doldu — ogrenci eli bos doner (kalici ceza yok)
-        ToastNotification.Instance.Show(deskIndex + ". masadaki ogrenci bekleyemedi, eli bos dondu.", 3f);
+        if (ToastNotification.Instance != null)
+            ToastNotification.Instance.Show(deskIndex + ". masadaki öğrenci bekleyemedi, eli boş döndü.", 3f);
 
-        // Teslim edilenleri raflara geri koy
         for (int i = 0; i < delivered.Count; i++)
             if (delivered[i] != null) delivered[i].ReturnOne();
 

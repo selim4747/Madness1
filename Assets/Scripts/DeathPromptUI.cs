@@ -31,9 +31,8 @@ public class DeathPromptUI : MonoBehaviour
     public void Show()
     {
         if (messageText != null)
-            messageText.text = "Oldun.";
+            messageText.text = "Öldün.";
 
-        // Reklamla canlanma bekleme suresindeyse butonu gizle/pasif yap — cikmaza goturmesin.
         if (reklamlaCanlanButonu != null)
         {
             bool musait = RewardedAdManager.Instance != null && RewardedAdManager.Instance.IsAvailable(RewardType.Revive);
@@ -58,7 +57,6 @@ public class DeathPromptUI : MonoBehaviour
     {
         if (type != RewardType.Revive) return;
 
-        // Reklam odulu (tam can + hasar bonusu) verildi — olum ekranini kapat, oyuna donulsun.
         Time.timeScale = 1f;
         if (root != null) root.SetActive(false);
     }
@@ -68,8 +66,6 @@ public class DeathPromptUI : MonoBehaviour
         if (RewardedAdManager.Instance != null) RewardedAdManager.Instance.RequestAd(RewardType.Revive);
     }
 
-    /// <summary>Gunun basina doner — GameManager.OnPlayerDied() zaten gun basi snapshot'ini
-    /// (SaveSystem.LoadSnapshot()) yukleyip bugunku ilerlemeyi geri aliyor.</summary>
     private void OnRestartDayPressed()
     {
         Time.timeScale = 1f;
@@ -78,7 +74,6 @@ public class DeathPromptUI : MonoBehaviour
         if (GameManager.Instance != null) GameManager.Instance.OnPlayerDied();
     }
 
-    /// <summary>Kaydi tamamen siler, sahneyi sifirdan yukler — oyun 1. gunden baslar.</summary>
     private void OnRestartGamePressed()
     {
         Time.timeScale = 1f;

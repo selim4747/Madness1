@@ -1,0 +1,17 @@
+{
+  "patches": [
+    {
+      "id": "gun_5_mesaj",
+      "action": "show_toast",
+      "target": "",
+      "value": "Dikkat! Bu gece hava alışılmadık derecede ağır...",
+      "when": {
+        "minDay": 5,
+        "maxDay": 5,
+        "friendshipNpc": "",
+        "minFriendship": 0,
+        "phase": "Day"
+      }
+    }
+  ]
+}

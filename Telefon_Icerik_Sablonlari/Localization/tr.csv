@@ -1,0 +1,16 @@
+# Delilik - Turkce Lokalizasyon Sablonu (anahtar;metin)
+ui_gold_prefix;Altın: 
+ui_dead_title;Öldün.
+ui_equip;Kuşan
+ui_unequip;Çıkar
+ui_locked;Kilitli
+ui_open;Açık
+ui_closed;Kapalı
+ui_shop_locked;Dükkan kilitli
+rarity_common;Sıradan
+rarity_rare;Nadir
+rarity_epic;Epik
+rarity_legendary;Efsanevi
+rarity_mythic;Mitik
+toast_need_weapon;Gece başlıyor — önce bir silah almalısın!
+toast_day_reset;Öldün — günün başına dönüldü.

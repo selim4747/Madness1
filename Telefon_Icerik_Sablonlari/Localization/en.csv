@@ -1,0 +1,16 @@
+# Madness - English Localization Template (key;text)
+ui_gold_prefix;Gold: 
+ui_dead_title;You died.
+ui_equip;Equip
+ui_unequip;Unequip
+ui_locked;Locked
+ui_open;Open
+ui_closed;Closed
+ui_shop_locked;Shop locked
+rarity_common;Common
+rarity_rare;Rare
+rarity_epic;Epic
+rarity_legendary;Legendary
+rarity_mythic;Mythic
+toast_need_weapon;Night is falling — buy a weapon first!
+toast_day_reset;You died — returned to the start of the day.

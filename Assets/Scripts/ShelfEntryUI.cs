@@ -31,7 +31,7 @@ public class ShelfEntryUI : MonoBehaviour
         if (rarityLabel != null)
         {
             rarityLabel.text = RarityUtil.GetDisplayName(shelf.book.rarity) +
-                               " — satis " + shelf.book.GetFinalPrice() + " Para";
+                               " — satış " + shelf.book.GetFinalPrice() + " Para";
             rarityLabel.color = RarityUtil.GetColor(shelf.book.rarity);
         }
 
@@ -48,14 +48,14 @@ public class ShelfEntryUI : MonoBehaviour
     {
         if (shelf.isUnlocked)
         {
-            if (unlockLabel != null) unlockLabel.text = "Acik";
+            if (unlockLabel != null) unlockLabel.text = "Açık";
             if (unlockButton != null) unlockButton.interactable = false;
             if (stockLabel != null)
                 stockLabel.text = shelf.CurrentStock + " / " + ShelfController.MaxStock + " kopya";
             return;
         }
 
-        if (stockLabel != null) stockLabel.text = "Kapali";
+        if (stockLabel != null) stockLabel.text = "Kapalı";
 
         if (ShopExpansionManager.Instance == null) return;
 
@@ -64,8 +64,7 @@ public class ShelfEntryUI : MonoBehaviour
 
         if (!canUnlock)
         {
-            // Dukkan henuz satin alinmamis
-            if (unlockLabel != null) unlockLabel.text = "Dukkan kilitli";
+            if (unlockLabel != null) unlockLabel.text = "Dükkan kilitli";
             if (unlockButton != null) unlockButton.interactable = false;
             return;
         }

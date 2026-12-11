@@ -27,14 +27,18 @@ public class GameManager : MonoBehaviour
     public event Action<int> OnDayChanged;
     public event Action OnDayTimeUp;
 
+    private float AktifGunSuresiniAl()
+    {
+        if (AforIseAlmaYoneticisi.Instance != null && AforIseAlmaYoneticisi.Instance.BesDakikaModuAktif)
+            return AforIseAlmaYoneticisi.Instance.GenislemisGunSuresi;
+        return dayDurationSeconds;
+    }
+
     private void Awake()
     {
         if (Instance != null && Instance != this) { Destroy(gameObject); return; }
         Instance = this;
 
-        // Ekran yonu: HER IKI YATAY yone de donebilsin, dikeye ASLA donmesin.
-        // Once izin verilen yonler belirlenir, SONRA AutoRotation'a gecilir — sira onemli,
-        // ters sirada Unity bir an icin izin verilmeyen bir yone donebiliyor.
         Screen.autorotateToLandscapeLeft = true;
         Screen.autorotateToLandscapeRight = true;
         Screen.autorotateToPortrait = false;
@@ -81,15 +85,12 @@ public class GameManager : MonoBehaviour
         if (!WeaponInventory.Instance.HasAnyWeapon)
         {
             if (ToastNotification.Instance != null)
-                ToastNotification.Instance.Show("Gece basliyor — once bir silah almalisin!", 4f);
+                ToastNotification.Instance.Show("Gece başlıyor — önce bir silah almalısın!", 4f);
             else
                 DevLog.Warning("[GameManager] Silah yok, gece baslamiyor (ToastNotification sahnede yok, mesaj gosterilemedi).");
             return false;
         }
 
-        // GUVENLIK: PhaseTransition sahnede yoksa faza HIC dokunma. Eskiden SetPhase(DayToNight)
-        // burada erken calisiyordu, sonra asagidaki satirda cokup CurrentPhase'i DayToNight'ta
-        // SONSUZA KADAR takili birakiyordu (Play modundan cikmadan asla Day'e donmuyordu).
         if (PhaseTransition.Instance == null)
         {
             DevLog.Error("[GameManager] PhaseTransition sahnede yok — gece gecisi baslatilamiyor.");
@@ -99,7 +100,6 @@ public class GameManager : MonoBehaviour
         SetPhase(GamePhase.DayToNight);
         GeceIcinInsanlariTemizle();
 
-        // Bugun icin oynatilmamis bir cutscene varsa, geceye gecmeden ONCE oynatilir.
         StoryCutsceneData cutscene = StoryManager.Instance != null ? StoryManager.Instance.FindCutsceneForDay(CurrentDay) : null;
 
         if (cutscene != null)
@@ -133,15 +133,15 @@ public class GameManager : MonoBehaviour
         if (CustomerSpawner.Instance != null)
             CustomerSpawner.Instance.ClearAllCustomers();
 
-        CustomerController[] kalanMusteriler = FindObjectsByType<CustomerController>( );
+        CustomerController[] kalanMusteriler = FindObjectsByType<CustomerController>(FindObjectsSortMode.None);
         for (int i = 0; i < kalanMusteriler.Length; i++)
             if (kalanMusteriler[i] != null) Destroy(kalanMusteriler[i].gameObject);
 
-        StoryNPCController[] hikayeNpcler = FindObjectsByType<StoryNPCController>( );
+        StoryNPCController[] hikayeNpcler = FindObjectsByType<StoryNPCController>(FindObjectsSortMode.None);
         for (int i = 0; i < hikayeNpcler.Length; i++)
             if (hikayeNpcler[i] != null) Destroy(hikayeNpcler[i].gameObject);
 
-        GeciciHikayeKonuguController[] konuklar = FindObjectsByType<GeciciHikayeKonuguController>( );
+        GeciciHikayeKonuguController[] konuklar = FindObjectsByType<GeciciHikayeKonuguController>(FindObjectsSortMode.None);
         for (int i = 0; i < konuklar.Length; i++)
             if (konuklar[i] != null) Destroy(konuklar[i].gameObject);
     }
@@ -162,9 +162,9 @@ public class GameManager : MonoBehaviour
     public void StartNewDay()
     {
         CurrentDay++;
-        PlayerProgressStats.SetHighestDay(CurrentDay); // tek gercek kaynak
+        PlayerProgressStats.SetHighestDay(CurrentDay);
         PlayerProgressStats.ResetDailyCounters();
-        DayContext dayContext = ModEventBus.Publish(new DayContext { Day = CurrentDay, DurationSeconds = dayDurationSeconds });
+        DayContext dayContext = ModEventBus.Publish(new DayContext { Day = CurrentDay, DurationSeconds = AktifGunSuresiniAl() });
         if (dayContext.Cancelled) return;
         DayTimeRemaining = Mathf.Max(0f, dayContext.DurationSeconds);
         IsDayTimeUp = false;
@@ -173,11 +173,6 @@ public class GameManager : MonoBehaviour
         {
             SetPhase(GamePhase.Day);
 
-            // KRITIK: gece baslarken dukkanda kalan musteriler CustomerSpawner.aktifMusteriler
-            // listesinden hic cikmiyordu (sadece MusteriAyrildi() ile normal ayrilista
-            // cikiyorlar) — birikince "hayalet" musteriler ayniAndaMaxMusteri limitini
-            // dolduruyor, yeni musteri spawn'i sessizce sonsuza kadar duruyordu. Her yeni
-            // gun, onceki gunden kalan HERKESI temizleyerek baslar.
             if (CustomerSpawner.Instance != null) CustomerSpawner.Instance.ClearAllCustomers();
 
             if (respawnPoint != null && PlayerController.Instance != null)
@@ -190,7 +185,7 @@ public class GameManager : MonoBehaviour
     /// <summary>Tutorial bitince veya kayit yuklenince ilk gunu baslatir.</summary>
     public void StartFirstDay()
     {
-        DayContext dayContext = ModEventBus.Publish(new DayContext { Day = CurrentDay, DurationSeconds = dayDurationSeconds });
+        DayContext dayContext = ModEventBus.Publish(new DayContext { Day = CurrentDay, DurationSeconds = AktifGunSuresiniAl() });
         if (dayContext.Cancelled) return;
         DayTimeRemaining = Mathf.Max(0f, dayContext.DurationSeconds);
         IsDayTimeUp = false;
@@ -209,7 +204,7 @@ public class GameManager : MonoBehaviour
 
         SaveSystem.Instance.LoadSnapshot();
 
-        DayTimeRemaining = dayDurationSeconds;
+        DayTimeRemaining = AktifGunSuresiniAl();
         IsDayTimeUp = false;
         PlayerStats.Instance.FullHeal();
         PlayerProgressStats.ResetDailyCounters();
@@ -218,10 +213,10 @@ public class GameManager : MonoBehaviour
             PlayerController.Instance.Teleport(respawnPoint.position);
 
         if (ToastNotification.Instance != null)
-            ToastNotification.Instance.Show("Oldun — gunun basina donuldu.", 4f);
+            ToastNotification.Instance.Show("Öldün — günün başına dönüldü.", 4f);
 
         SetPhase(GamePhase.Day);
-        OnDayChanged?.Invoke(CurrentDay); // KRITIK: yoksa musteri spawn dongusu baslamaz
+        OnDayChanged?.Invoke(CurrentDay);
     }
 
     /// <summary>Hikaye finali tetiklendiginde StoryManager cagirir.</summary>
@@ -244,10 +239,6 @@ public class GameManager : MonoBehaviour
     public void ApplySave(SaveData data)
     {
         CurrentDay = data.currentDay;
-
-        // NOT: Gun sayaci ve faz BURADA geri yuklenmez — cunku bu metottan SONRA calisan
-        // StartFirstDay() onlari sifirlayip ezerdi. Onun yerine OturumDurumunuGeriYukle()
-        // icinde, StartFirstDay'den SONRA geri yukleniyorlar.
     }
 
     public void OnNightCleared()
@@ -285,8 +276,6 @@ public class GameManager : MonoBehaviour
     {
         if (!data.oturumDurumuVar) return;
 
-        // Gun sayaci ve faz — StartFirstDay() bunlari sifirladigi icin BURADA (ondan sonra)
-        // geri yukleniyorlar.
         DayTimeRemaining = data.dayTimeRemaining;
         IsDayTimeUp = DayTimeRemaining <= 0f;
         SetPhase((GamePhase)data.currentPhase);
@@ -300,8 +289,6 @@ public class GameManager : MonoBehaviour
         if (CustomerSpawner.Instance != null)
             CustomerSpawner.Instance.TumMusterileriGeriYukle(data.aktifMusteriler);
 
-        // Oturum bir kez geri yuklendikten sonra tuketilir — ayni durum tekrar tekrar
-        // yuklenmesin (orn. olup gunun basina donunce eski oturum geri gelmesin).
         data.oturumDurumuVar = false;
     }
 }

@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 2,
+  "npcs": [
+    {
+      "npcIsmi": "Ornek Vatandas",
+      "gorunenAd": "Ornek Vatandas",
+      "aileAdi": "Tömye Sakinleri",
+      "meslek": "Arşivci",
+      "lakap": "Gölge Okur",
+      "akrabalar": [
+        "Afor"
+      ],
+      "kitapZevki": "Bilim, Felsefe",
+      "gercekKimlik": "Eski arşivden kalan son tanıklardan biri.",
+      "baslangicMaxSamimiyet": 25,
+      "tavanGenislemeKurallari": [
+        {
+          "tetiklenmeGunu": 25,
+          "yeniMaxSamimiyet": 60
+        }
+      ],
+      "sikilmaCumlesi": "Bugünlük bu kadar sohbet yeter, raflara göz atayım.",
+      "siraliOlaylar": [
+        {
+          "olayId": "ornek_olay_01",
+          "gerekenSamimiyet": 0,
+          "acilanAlan": "Meslek",
+          "pcBilgiNotu": "Eski arşivlerde çalıştığını ağzından kaçırdı.",
+          "satirlar": [
+            "Bu kütüphanenin kokusu bana eski arşivi hatırlatıyor.",
+            "Özellikle gece yaklaştığında rafların arası değişiyor sanki."
+          ]
+        }
+      ],
+      "genelSohbetler": [
+        "Yeni gelen kitapları inceledim, fena değiller.",
+        "Bugün sokaklar normale göre daha sessiz."
+      ],
+      "portraitPath": ""
+    }
+  ],
+  "books": [
+    {
+      "kitapAdi": "Yakılan Arşivlerin Gölgesinde",
+      "ozelKitapMi": true,
+      "hedefNpcIsmi": "Ornek Vatandas",
+      "fiyat": 300,
+      "gunlukStok": 1,
+      "coverPath": ""
+    }
+  ],
+  "gossips": [],
+  "locations": []
+}

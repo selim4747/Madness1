@@ -1,6 +1,7 @@
-﻿// SamimiyetVeBilgiYoneticisi.cs — Gunduz 2.0 V2.2: CustomerData icindeki NPCKimligi ile birlesik samimiyet, 1 hak diyalog ve gelmeden bilgi acma
+﻿// SamimiyetVeBilgiYoneticisi.cs — Gunduz 2.0 V2.3: Slot bazli kayit + ModExpandedLoader (JSON NPC) destegi
 // NJG Games | Delilik | Unity 6 | UTF-8 with BOM
 using UnityEngine;
+using Madness.Mods;
 using System;
 using System.Collections.Generic;
 using Random = UnityEngine.Random;
@@ -49,12 +50,6 @@ public class NPCKayitDurumu
     }
 }
 
-[Serializable]
-internal class NPCKayitPaketi
-{
-    public List<NPCKayitDurumu> kayitlar = new List<NPCKayitDurumu>();
-}
-
 public class SamimiyetVeBilgiYoneticisi : MonoBehaviour
 {
     public static SamimiyetVeBilgiYoneticisi Instance { get; private set; }
@@ -86,27 +81,33 @@ public class SamimiyetVeBilgiYoneticisi : MonoBehaviour
 
     public event Action<string> OnNpcBilgisiGuncellendi;
 
-    private const string PREF_KEY = "Delilik_NPCBilgiV2_Save";
-
     private void Awake()
     {
         if (Instance != null && Instance != this) { Destroy(gameObject); return; }
         Instance = this;
 
         HaritayiKur();
-        KaydiYukle();
     }
 
     private void Start()
     {
         if (GameManager.Instance != null)
             GameManager.Instance.OnDayChanged += HandleYeniGun;
+
+        if (ModRuntime.Instance != null)
+        {
+            ModRuntime.Instance.OnModsChanged += HaritayiKur;
+            HaritayiKur(); // Awake'den sonra modlar yuklendiyse yakala
+        }
     }
 
     private void OnDestroy()
     {
         if (GameManager.Instance != null)
             GameManager.Instance.OnDayChanged -= HandleYeniGun;
+
+        if (ModRuntime.Instance != null)
+            ModRuntime.Instance.OnModsChanged -= HaritayiKur;
     }
 
     public void HaritayiKur()
@@ -128,6 +129,68 @@ public class SamimiyetVeBilgiYoneticisi : MonoBehaviour
                 for (int i = 0; i < resHavuzlari.Length; i++)
                     HavuzdanEkle(resHavuzlari[i]);
             }
+        }
+
+        // JSON / MadModder ile eklenen NPC'leri canli olarak havuza dahil et
+        ModNpcleriniYukle();
+    }
+
+    private void ModNpcleriniYukle()
+    {
+        IReadOnlyList<ModExpandedNpcDto> modNpcler = ModExpandedLoader.LoadedNpcs;
+        if (modNpcler == null) return;
+
+        for (int i = 0; i < modNpcler.Count; i++)
+        {
+            ModExpandedNpcDto dto = modNpcler[i];
+            if (dto == null || string.IsNullOrWhiteSpace(dto.npcIsmi)) continue;
+
+            NPCKimligi kimlik = new NPCKimligi
+            {
+                musteriIsmi = dto.npcIsmi.Trim(),
+                aileAdi = dto.aileAdi ?? "",
+                meslek = dto.meslek ?? "",
+                lakap = dto.lakap ?? "",
+                akrabalar = dto.akrabalar != null ? new List<string>(dto.akrabalar) : new List<string>(),
+                kitapZevkiOzelNot = dto.kitapZevki ?? "",
+                gercekKimlik = dto.gercekKimlik ?? "",
+                baslangicMaxSamimiyet = dto.baslangicMaxSamimiyet > 0 ? dto.baslangicMaxSamimiyet : 25,
+                tavanGenislemeKurallari = dto.tavanGenislemeKurallari != null
+                    ? new List<SamimiyetTavanKurali>(dto.tavanGenislemeKurallari)
+                    : new List<SamimiyetTavanKurali>(),
+                sikilmaCumlesi = string.IsNullOrWhiteSpace(dto.sikilmaCumlesi)
+                    ? "Bugünlük bu kadar sohbet yeter, biraz kitaplara bakayım."
+                    : dto.sikilmaCumlesi,
+                genelSohbetler = dto.genelSohbetler != null ? new List<string>(dto.genelSohbetler) : new List<string>(),
+                siraliOlaylar = new List<SiraliOlayBlogu>()
+            };
+
+            if (ModContentOverride.TryGet<Sprite>("portrait_" + dto.npcIsmi, out Sprite modPortre) && modPortre != null)
+                kimlik.portre = modPortre;
+
+            if (dto.siraliOlaylar != null)
+            {
+                for (int e = 0; e < dto.siraliOlaylar.Count; e++)
+                {
+                    ModExpandedEventDto ev = dto.siraliOlaylar[e];
+                    if (ev == null) continue;
+
+                    NPCBilgiAlani alan = NPCBilgiAlani.NotEkle;
+                    if (!string.IsNullOrWhiteSpace(ev.acilanAlan))
+                        Enum.TryParse(ev.acilanAlan, true, out alan);
+
+                    kimlik.siraliOlaylar.Add(new SiraliOlayBlogu
+                    {
+                        olayId = ev.olayId ?? "",
+                        gerekenSamimiyet = ev.gerekenSamimiyet,
+                        acilanAlan = alan,
+                        pcBilgiNotu = ev.pcBilgiNotu ?? "",
+                        satirlar = ev.satirlar != null ? new List<string>(ev.satirlar) : new List<string>()
+                    });
+                }
+            }
+
+            NpcKaydet(kimlik);
         }
     }
 
@@ -262,7 +325,6 @@ public class SamimiyetVeBilgiYoneticisi : MonoBehaviour
                     durum.samimiyet >= s.gerekenSamimiyet &&
                     !durum.tamamlananSecimliOlaylar.Contains(s.olayId))
                 {
-                    KaydiSakla();
                     return new GunlukKonusmaSonucu { tip = KonusmaSonucTipi.TekSeferlikSecimli, secimliOlay = s };
                 }
             }
@@ -279,7 +341,6 @@ public class SamimiyetVeBilgiYoneticisi : MonoBehaviour
                     !string.Equals(siradaki.hedefNpcIsmi.Trim(), veri.musteriIsmi.Trim(), StringComparison.OrdinalIgnoreCase))
                 {
                     DisaridanBilgiAc(siradaki.hedefNpcIsmi.Trim(), siradaki.acilanAlan, siradaki.pcBilgiNotu, true);
-                    KaydiSakla();
                 }
                 else
                 {
@@ -376,7 +437,6 @@ public class SamimiyetVeBilgiYoneticisi : MonoBehaviour
 
     private void HandleYeniGun(int gun)
     {
-        bool degisti = false;
         foreach (var kv in durumHaritasi)
         {
             NPCKayitDurumu d = kv.Value;
@@ -386,10 +446,8 @@ public class SamimiyetVeBilgiYoneticisi : MonoBehaviour
             if (gecenGun >= sogumaBaslamaGunu && d.samimiyet > 0)
             {
                 d.samimiyet = Mathf.Max(0, d.samimiyet - sogumaAzalma);
-                degisti = true;
             }
         }
-        if (degisti) KaydiSakla();
     }
 
     private void BilgiAlaniniAc(NPCKayitDurumu durum, NPCBilgiAlani alan, string notMetni)
@@ -410,39 +468,42 @@ public class SamimiyetVeBilgiYoneticisi : MonoBehaviour
 
     private void BildirVeKaydet(string npcIsmi, string toastMesaji)
     {
-        KaydiSakla();
         if (!string.IsNullOrEmpty(toastMesaji) && ToastNotification.Instance != null)
             ToastNotification.Instance.Show(toastMesaji, 3f);
         if (OnNpcBilgisiGuncellendi != null)
             OnNpcBilgisiGuncellendi(npcIsmi);
     }
 
-    private void KaydiSakla()
-    {
-        NPCKayitPaketi paket = new NPCKayitPaketi();
-        foreach (var kv in durumHaritasi) paket.kayitlar.Add(kv.Value);
-        PlayerPrefs.SetString(PREF_KEY, JsonUtility.ToJson(paket));
-        PlayerPrefs.Save();
-    }
+    // ── Slot bazli SaveSystem koprusu ──
 
-    private void KaydiYukle()
+    public void Sifirla()
     {
         durumHaritasi.Clear();
-        string raw = PlayerPrefs.GetString(PREF_KEY, "");
-        if (string.IsNullOrEmpty(raw)) return;
-        try
+        if (OnNpcBilgisiGuncellendi != null)
+            OnNpcBilgisiGuncellendi("");
+    }
+
+    public void ApplySave(SaveData data)
+    {
+        durumHaritasi.Clear();
+        if (data != null && data.npcKayitDurumlari != null)
         {
-            NPCKayitPaketi paket = JsonUtility.FromJson<NPCKayitPaketi>(raw);
-            if (paket != null && paket.kayitlar != null)
+            for (int i = 0; i < data.npcKayitDurumlari.Count; i++)
             {
-                for (int i = 0; i < paket.kayitlar.Count; i++)
-                {
-                    NPCKayitDurumu k = paket.kayitlar[i];
-                    if (k != null && !string.IsNullOrWhiteSpace(k.npcIsmi))
-                        durumHaritasi[k.npcIsmi] = k;
-                }
+                NPCKayitDurumu k = data.npcKayitDurumlari[i];
+                if (k != null && !string.IsNullOrWhiteSpace(k.npcIsmi))
+                    durumHaritasi[k.npcIsmi.Trim()] = k;
             }
         }
-        catch (Exception ex) { Debug.LogWarning("[SamimiyetVeBilgi] Kayit okunamadi: " + ex.Message); }
+        if (OnNpcBilgisiGuncellendi != null)
+            OnNpcBilgisiGuncellendi("");
+    }
+
+    public void WriteToSave(SaveData data)
+    {
+        if (data == null) return;
+        data.npcKayitDurumlari = new List<NPCKayitDurumu>();
+        foreach (var kv in durumHaritasi)
+            if (kv.Value != null) data.npcKayitDurumlari.Add(kv.Value);
     }
 }

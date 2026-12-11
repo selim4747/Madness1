@@ -27,7 +27,7 @@ public class WeaponEntryUI : MonoBehaviour
         if (statsLabel != null)
         {
             statsLabel.text = "Hasar x" + weapon.damageMultiplier.ToString("0.0") +
-                              "  |  Atis " + weapon.fireInterval.ToString("0.00") + "s";
+                              " | Atış " + weapon.fireInterval.ToString("0.00") + "s";
         }
 
         RefreshButton();
@@ -47,10 +47,10 @@ public class WeaponEntryUI : MonoBehaviour
 
         if (actionLabel != null)
         {
-            if (equipped)      actionLabel.text = "Çıkar";
-            else if (owned)    actionLabel.text = "Kusan";
-            else if (canBuy)   actionLabel.text = weapon.price + " Para";
-            else               actionLabel.text = "Kilitli";
+            if (equipped) actionLabel.text = "Çıkar";
+            else if (owned) actionLabel.text = "Kuşan";
+            else if (canBuy) actionLabel.text = weapon.price + " Para";
+            else actionLabel.text = "Kilitli";
         }
 
         if (actionButton != null)

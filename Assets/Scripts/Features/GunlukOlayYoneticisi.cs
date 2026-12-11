@@ -48,6 +48,7 @@ public class GunlukOlayYoneticisi : MonoBehaviour
     // Dedikodu 2.0 tarafindan bir sonraki gun icin zorla tetiklenen olay varsa burada tutulur
     private GunlukOlayTipi yarinZorunluOlay = GunlukOlayTipi.Yok;
     private int yarinZorunluTrendTuru = -1;
+    private int sonIslenenGun = -1;
 
     public event Action<GunlukOlayTipi, string> OnOlayDegisti;
 
@@ -55,6 +56,18 @@ public class GunlukOlayYoneticisi : MonoBehaviour
     {
         if (Instance != null && Instance != this) { Destroy(gameObject); return; }
         Instance = this;
+    }
+
+    private void Start()
+    {
+        if (GameManager.Instance != null)
+            GameManager.Instance.OnDayChanged += YeniGun;
+    }
+
+    private void OnDestroy()
+    {
+        if (GameManager.Instance != null)
+            GameManager.Instance.OnDayChanged -= YeniGun;
     }
 
     /// <summary>Dedikodu veya mahalle olayi ertesi gun belirli bir olayi garanti etmek isterse cagirir.</summary>
@@ -66,6 +79,10 @@ public class GunlukOlayYoneticisi : MonoBehaviour
 
     public void YeniGun(int gun)
     {
+        // Ayni gun icin hem event hem manuel cagri gelirse cift zar atmasin
+        if (gun == sonIslenenGun) return;
+        sonIslenenGun = gun;
+
         AktifOlay = GunlukOlayTipi.Yok;
         BugunOlayAdi = "";
         BugunOlayAciklamasi = "";
@@ -84,10 +101,11 @@ public class GunlukOlayYoneticisi : MonoBehaviour
             AktifOlay = (GunlukOlayTipi)Random.Range(1, 7);
         }
 
-        if (AktifOlay == GunlukOlayTipi.SehirdeTrend && TrendKitapTuruIndex < 0)
+        int turSayisi = Enum.GetValues(typeof(KitapTuru)).Length;
+        if (AktifOlay == GunlukOlayTipi.SehirdeTrend && (TrendKitapTuruIndex < 0 || TrendKitapTuruIndex >= turSayisi))
         {
-            // 0..6 arasi kitap turu (Roman, Tarih, Bilim, Polisiye, Gezi, Arastirma, Biyografi)
-            TrendKitapTuruIndex = Random.Range(0, 7);
+            // KitapTuru enum'undaki TUM turler dahil
+            TrendKitapTuruIndex = Random.Range(0, turSayisi);
         }
 
         OlayMetinleriniHazirla();
@@ -113,7 +131,7 @@ public class GunlukOlayYoneticisi : MonoBehaviour
 
         if (BugunOlayVar && ToastNotification.Instance != null)
         {
-            ToastNotification.Instance.Show("Bugun: " + BugunOlayAdi + " — " + BugunOlayAciklamasi, 4f);
+            ToastNotification.Instance.Show("Bugün: " + BugunOlayAdi + " — " + BugunOlayAciklamasi, 4f);
         }
 
         if (OnOlayDegisti != null) OnOlayDegisti(AktifOlay, BugunOlayAdi);
@@ -124,29 +142,51 @@ public class GunlukOlayYoneticisi : MonoBehaviour
         switch (AktifOlay)
         {
             case GunlukOlayTipi.SinavHaftasi:
-                BugunOlayAdi = "Sinav Haftasi";
-                BugunOlayAciklamasi = "Ogrenci masalari hizla dolar, Bilim ve Arastirma kitaplari ekstra kazandirir.";
+                BugunOlayAdi = "Sınav Haftası";
+                BugunOlayAciklamasi = "Öğrenci masaları hızla dolar, Bilim ve Felsefe kitapları ekstra kazandırır.";
                 break;
             case GunlukOlayTipi.BuzFirtinasi:
-                BugunOlayAdi = "Buz Firtinasi";
-                BugunOlayAciklamasi = "Daha az musteri gelir ama VIP ve Zengin orani yukselir.";
+                BugunOlayAdi = "Buz Fırtınası";
+                BugunOlayAciklamasi = "Daha az müşteri gelir ama VIP ve Zengin oranı yükselir.";
                 break;
             case GunlukOlayTipi.SehirdeTrend:
-                BugunOlayAdi = "Sehirde Trend";
-                BugunOlayAciklamasi = "Secilen kitap turu bugun 2 kat fiyata satilir!";
+                BugunOlayAdi = "Şehirde Trend";
+                string turAdi = TrendKitapTuruAdiAl();
+                BugunOlayAciklamasi = turAdi + " kitapları bugün 2 kat fiyata satılır!";
                 break;
             case GunlukOlayTipi.HirsizCetesiGunu:
-                BugunOlayAdi = "Hirsiz Cetesi Gunu";
-                BugunOlayAciklamasi = "Hirsizlar daha sik gelir, yakalama odulu 2 katina cikar!";
+                BugunOlayAdi = "Hırsız Çetesi Günü";
+                BugunOlayAciklamasi = "Hırsızlar daha sık gelir, yakalama ödülü 2 katına çıkar!";
                 break;
             case GunlukOlayTipi.YayinciIndirimi:
-                BugunOlayAdi = "Yayinci Indirimi";
-                BugunOlayAciklamasi = "Bugun stok yenileme maliyetleri %35 indirimli!";
+                BugunOlayAdi = "Yayıncı İndirimi";
+                BugunOlayAciklamasi = "Bugün stok yenileme maliyetleri %35 indirimli!";
                 break;
             case GunlukOlayTipi.UstKatlardanSesler:
-                BugunOlayAdi = "Ust Katlardan Sesler";
-                BugunOlayAciklamasi = "Gece dalgasi daha zorlu olacak ama oduller 2 katina cikar.";
+                BugunOlayAdi = "Üst Katlardan Sesler";
+                BugunOlayAciklamasi = "Gece dalgası daha zorlu olacak ama ödüller 2 katına çıkar.";
                 break;
+        }
+    }
+
+    private string TrendKitapTuruAdiAl()
+    {
+        if (TrendKitapTuruIndex < 0 || !Enum.IsDefined(typeof(KitapTuru), TrendKitapTuruIndex))
+            return "Seçilen türdeki";
+
+        switch ((KitapTuru)TrendKitapTuruIndex)
+        {
+            case KitapTuru.Roman: return "Roman";
+            case KitapTuru.Tarih: return "Tarih";
+            case KitapTuru.Felsefe: return "Felsefe";
+            case KitapTuru.Polisiye: return "Polisiye";
+            case KitapTuru.Fantastik: return "Fantastik";
+            case KitapTuru.Bilim: return "Bilim";
+            case KitapTuru.Korku: return "Korku";
+            case KitapTuru.Siir: return "Şiir";
+            case KitapTuru.Biyografi: return "Biyografi";
+            case KitapTuru.CizgiRoman: return "Çizgi Roman";
+            default: return ((KitapTuru)TrendKitapTuruIndex).ToString();
         }
     }
 
@@ -178,8 +218,9 @@ public class GunlukOlayYoneticisi : MonoBehaviour
     {
         if (AktifOlay == GunlukOlayTipi.SehirdeTrend && kitapTuruIndex >= 0 && kitapTuruIndex == TrendKitapTuruIndex)
             return trendFiyatCarpani;
-        if (AktifOlay == GunlukOlayTipi.SinavHaftasi && (kitapTuruIndex == 2 || kitapTuruIndex == 5))
-            return 1.35f; // Bilim (2) ve Arastirma (5)
+        if (AktifOlay == GunlukOlayTipi.SinavHaftasi &&
+            (kitapTuruIndex == (int)KitapTuru.Felsefe || kitapTuruIndex == (int)KitapTuru.Bilim))
+            return 1.35f;
         return 1f;
     }
 

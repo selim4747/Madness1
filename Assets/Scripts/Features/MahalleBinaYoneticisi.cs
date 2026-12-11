@@ -1,4 +1,6 @@
-﻿using UnityEngine;
+﻿// MahalleBinaYoneticisi.cs — 25. gun+ mahalle kesif gorevleri
+// NJG Games | Delilik | Unity 6 | UTF-8 with BOM
+using UnityEngine;
 using System;
 using System.Collections.Generic;
 
@@ -60,7 +62,7 @@ public class MahalleBinaYoneticisi : MonoBehaviour
         aktifGorevler[gorev.binaId] = gorev;
 
         if (ToastNotification.Instance != null)
-            ToastNotification.Instance.Show("Yeni Mahalle Ipucu (" + gorev.binaId + "): Oraya gidip bak!", 4f);
+            ToastNotification.Instance.Show("Yeni Mahalle İpucu (" + gorev.binaId + "): Oraya gidip bak!", 4f);
 
         if (OnKesifAcildi != null) OnKesifAcildi(gorev);
     }

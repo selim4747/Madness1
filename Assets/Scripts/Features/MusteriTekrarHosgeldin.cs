@@ -1,3 +1,5 @@
+﻿// MusteriTekrarHosgeldin.cs — Gun icinde tekrar gelen musteri bildirimi
+// NJG Games | Delilik | Unity 6 | UTF-8 with BOM
 using UnityEngine;
 using System.Collections.Generic;
 
@@ -14,6 +16,23 @@ public class MusteriTekrarHosgeldin : MonoBehaviour
     {
         if (Instance != null && Instance != this) { Destroy(gameObject); return; }
         Instance = this;
+    }
+
+    private void Start()
+    {
+        if (GameManager.Instance != null)
+            GameManager.Instance.OnDayChanged += HandleYeniGun;
+    }
+
+    private void OnDestroy()
+    {
+        if (GameManager.Instance != null)
+            GameManager.Instance.OnDayChanged -= HandleYeniGun;
+    }
+
+    private void HandleYeniGun(int gun)
+    {
+        GunuSifirla();
     }
 
     public void MusteriGeldi(string isim)

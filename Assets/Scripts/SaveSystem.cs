@@ -1,4 +1,4 @@
-// SaveSystem.cs — 5 isimlendirilebilir slot + gun basi otomatik snapshot
+﻿// SaveSystem.cs — 5 isimlendirilebilir slot + gun basi otomatik snapshot
 // NJG Games | Delilik | Unity 6 | UTF-8 with BOM
 using UnityEngine;
 using Madness.Mods;
@@ -109,14 +109,14 @@ public class SaveSystem : MonoBehaviour
         {
             StartFreshGame(pendingNewGameSlot);
             PendingLoadSlot = -1;
-            return false;   // yeni oyun -> tutorial baslasin
+            return false; // yeni oyun -> tutorial baslasin
         }
 
         if (PendingLoadSlot >= 0)
         {
             LoadFromSlot(PendingLoadSlot);
             PendingLoadSlot = -1;
-            return true;    // kayit yuklendi -> tutorial atlansin
+            return true; // kayit yuklendi -> tutorial atlansin
         }
 
         return false;
@@ -138,7 +138,7 @@ public class SaveSystem : MonoBehaviour
         ApplyToScene();
     }
 
-    // ── 3 slot ──
+    // ── 5 slot ──
 
     public void SaveToSlot(int slot)
     {
@@ -223,7 +223,7 @@ public class SaveSystem : MonoBehaviour
         if (ActiveSlot == slot) ActiveSlot = -1;
     }
 
-    /// <summary>Yeni oyun. Statik sayaclar da sifirlanir — yoksa eski oyunun verisi sizar.</summary>
+    /// <summary>Yeni oyun. Statik sayaclar ve Gunduz 2.0 durumlari da sifirlanir — yoksa eski oyunun verisi sizar.</summary>
     public void StartFreshGame(int slot)
     {
         if (!IsValidSlot(slot)) return;
@@ -231,7 +231,10 @@ public class SaveSystem : MonoBehaviour
         ActiveSlot = slot;
         sessionStartTime = Time.unscaledTime;
 
-        PlayerProgressStats.ResetAll();   // KRITIK: statik sinif bellekte kaliyordu
+        PlayerProgressStats.ResetAll(); // KRITIK: statik sinif bellekte kaliyordu
+        if (SamimiyetVeBilgiYoneticisi.Instance != null) SamimiyetVeBilgiYoneticisi.Instance.Sifirla();
+        if (AforIseAlmaYoneticisi.Instance != null) AforIseAlmaYoneticisi.Instance.Sifirla();
+        if (OzelKitapSaticisi.Instance != null) OzelKitapSaticisi.Instance.Sifirla();
         if (File.Exists(SnapshotPath)) File.Delete(SnapshotPath);
     }
 
@@ -301,7 +304,6 @@ public class SaveSystem : MonoBehaviour
     }
 
     // ── Sahne <-> SaveData kopruleri ──
-    // NOT: BookCatalogUI ve LocalizationManager satirlari Bolum 5D yamasindan gelir.
 
     private void ApplyToScene()
     {
@@ -329,6 +331,9 @@ public class SaveSystem : MonoBehaviour
         if (SadikMusteriYoneticisi.Instance != null) SadikMusteriYoneticisi.Instance.ApplySave(Current);
         if (DedikoduYoneticisi.Instance != null) DedikoduYoneticisi.Instance.ApplySave(Current);
         if (SatinAlmaEnflasyonYoneticisi.Instance != null) SatinAlmaEnflasyonYoneticisi.Instance.ApplySave(Current);
+        if (SamimiyetVeBilgiYoneticisi.Instance != null) SamimiyetVeBilgiYoneticisi.Instance.ApplySave(Current);
+        if (AforIseAlmaYoneticisi.Instance != null) AforIseAlmaYoneticisi.Instance.ApplySave(Current);
+        if (OzelKitapSaticisi.Instance != null) OzelKitapSaticisi.Instance.ApplySave(Current);
         if (GameManager.Instance != null) GameManager.Instance.ApplySave(Current);
         if (AudioManager.Instance != null) AudioManager.Instance.ApplySave(Current);
         if (LocalizationManager.Instance != null) LocalizationManager.Instance.ApplySave(Current);
@@ -360,6 +365,9 @@ public class SaveSystem : MonoBehaviour
         if (SadikMusteriYoneticisi.Instance != null) SadikMusteriYoneticisi.Instance.WriteToSave(Current);
         if (DedikoduYoneticisi.Instance != null) DedikoduYoneticisi.Instance.WriteToSave(Current);
         if (SatinAlmaEnflasyonYoneticisi.Instance != null) SatinAlmaEnflasyonYoneticisi.Instance.WriteToSave(Current);
+        if (SamimiyetVeBilgiYoneticisi.Instance != null) SamimiyetVeBilgiYoneticisi.Instance.WriteToSave(Current);
+        if (AforIseAlmaYoneticisi.Instance != null) AforIseAlmaYoneticisi.Instance.WriteToSave(Current);
+        if (OzelKitapSaticisi.Instance != null) OzelKitapSaticisi.Instance.WriteToSave(Current);
         if (GameManager.Instance != null) GameManager.Instance.WriteToSave(Current);
         if (AudioManager.Instance != null) AudioManager.Instance.WriteToSave(Current);
         if (LocalizationManager.Instance != null) LocalizationManager.Instance.WriteToSave(Current);
