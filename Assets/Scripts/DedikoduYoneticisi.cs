@@ -201,6 +201,8 @@ public class DedikoduYoneticisi : MonoBehaviour
 
     // ── Kayit koprusu (mevcut SaveData ile tam uyumlu) ──
 
+    // ── Kayit koprusu (SaveData.dedikoduKayitlari ile %100 uyumlu) ──
+
     public void ApplySave(SaveData data)
     {
         ogrenilenler.Clear();
@@ -208,25 +210,21 @@ public class DedikoduYoneticisi : MonoBehaviour
         acilanDiyaloglar.Clear();
         kusenNpcler.Clear();
 
-        if (data == null) return;
+        if (data == null || data.dedikoduKayitlari == null) return;
 
-        if (data.ogrenilenDedikodular != null)
+        for (int i = 0; i < data.dedikoduKayitlari.Count; i++)
         {
-            for (int i = 0; i < data.ogrenilenDedikodular.Count; i++)
-                if (!string.IsNullOrEmpty(data.ogrenilenDedikodular[i]))
-                    ogrenilenler.Add(data.ogrenilenDedikodular[i]);
-        }
+            DedikoduKaydi kayit = data.dedikoduKayitlari[i];
+            if (kayit == null || string.IsNullOrEmpty(kayit.dedikoduId)) continue;
 
-        if (data.paylasilanDedikodular != null)
-        {
-            for (int i = 0; i < data.paylasilanDedikodular.Count; i++)
+            if (kayit.ogrenildi) ogrenilenler.Add(kayit.dedikoduId);
+            if (kayit.paylasildi)
             {
-                string id = data.paylasilanDedikodular[i];
-                if (string.IsNullOrEmpty(id)) continue;
-                paylasilanlar.Add(id);
+                paylasilanlar.Add(kayit.dedikoduId);
 
-                DedikoduData d = tumDedikodular.Find(x => GecerliMi(x) && x.dedikoduId == id);
-                if (d != null && d.paylasimSonrasiDiyaloglar != null && d.paylasimSonrasiDiyaloglar.Count > 0)
+                DedikoduData d = tumDedikodular.Find(x => GecerliMi(x) && x.dedikoduId == kayit.dedikoduId);
+                if (d != null && !string.IsNullOrEmpty(d.hedefIsim) &&
+                    d.paylasimSonrasiDiyaloglar != null && d.paylasimSonrasiDiyaloglar.Count > 0)
                 {
                     if (!acilanDiyaloglar.ContainsKey(d.hedefIsim))
                         acilanDiyaloglar[d.hedefIsim] = new List<string>();
@@ -239,7 +237,19 @@ public class DedikoduYoneticisi : MonoBehaviour
     public void WriteToSave(SaveData data)
     {
         if (data == null) return;
-        data.ogrenilenDedikodular = new List<string>(ogrenilenler);
-        data.paylasilanDedikodular = new List<string>(paylasilanlar);
+
+        HashSet<string> tumIdler = new HashSet<string>(ogrenilenler);
+        tumIdler.UnionWith(paylasilanlar);
+
+        data.dedikoduKayitlari = new List<DedikoduKaydi>();
+        foreach (string id in tumIdler)
+        {
+            data.dedikoduKayitlari.Add(new DedikoduKaydi
+            {
+                dedikoduId = id,
+                ogrenildi = ogrenilenler.Contains(id),
+                paylasildi = paylasilanlar.Contains(id)
+            });
+        }
     }
 }
