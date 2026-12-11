@@ -1,4 +1,4 @@
-﻿// DedikoduYoneticisi.cs — Gunduz 2.0: 3 tavirli paylasim, mekanik etki ve 25. gun+ bina kesfi koprusu
+﻿// DedikoduYoneticisi.cs — Gunduz 2.0 V2.2: 3 tavirli paylasim, V2 Samimiyet senkronu ve gelmeden PC arsivine dedikodu notu isleme
 // NJG Games | Delilik | Unity 6 | UTF-8 with BOM
 using UnityEngine;
 using System.Collections.Generic;
@@ -12,11 +12,7 @@ public class DedikoduYoneticisi : MonoBehaviour
 
     private readonly HashSet<string> ogrenilenler = new HashSet<string>();
     private readonly HashSet<string> paylasilanlar = new HashSet<string>();
-
-    // hedefIsmi -> paylasimSonrasiDiyaloglar'dan kalici olarak acilan satirlar
     private readonly Dictionary<string, List<string>> acilanDiyaloglar = new Dictionary<string, List<string>>();
-
-    // Kiskirtilan ve gecici olarak kusen NPC'ler: musteriIsmi -> tekrar gelecegi gun
     private readonly Dictionary<string, int> kusenNpcler = new Dictionary<string, int>();
 
     private void Awake()
@@ -35,7 +31,6 @@ public class DedikoduYoneticisi : MonoBehaviour
         return GameManager.Instance != null ? GameManager.Instance.CurrentDay : 1;
     }
 
-    /// <summary>Bu KAYNAK kisiden henuz ogrenilmemis ve gun sarti saglanan bir dedikodu var mi?</summary>
     public DedikoduData OgrenilebilecekDedikoduBul(string kaynakIsim)
     {
         if (string.IsNullOrEmpty(kaynakIsim)) return null;
@@ -52,7 +47,6 @@ public class DedikoduYoneticisi : MonoBehaviour
         return null;
     }
 
-    /// <summary>Radar, kaynak kisiden dedikoduyu GOSTERDIKTEN sonra cagirir.</summary>
     public void DedikoduOgrenildi(DedikoduData d)
     {
         if (!GecerliMi(d) || ogrenilenler.Contains(d.dedikoduId)) return;
@@ -60,17 +54,26 @@ public class DedikoduYoneticisi : MonoBehaviour
         ogrenilenler.Add(d.dedikoduId);
         DevLog.Info($"[DEDIKODU] Ogrenildi: '{d.dedikoduId}' ({d.kaynakIsim} -> {d.hedefIsim})");
 
-        if (d.kaynakIliskiEtkisi != 0 && SadikMusteriYoneticisi.Instance != null)
-            SadikMusteriYoneticisi.Instance.DisaridanPuanEkle(d.kaynakIsim, d.kaynakIliskiEtkisi);
+        if (d.kaynakIliskiEtkisi != 0)
+        {
+            if (SamimiyetVeBilgiYoneticisi.Instance != null)
+                SamimiyetVeBilgiYoneticisi.Instance.DedikoduSamimiyetUygula(d.kaynakIsim, false);
+            else if (SadikMusteriYoneticisi.Instance != null)
+                SadikMusteriYoneticisi.Instance.DisaridanPuanEkle(d.kaynakIsim, d.kaynakIliskiEtkisi);
+        }
 
-        // 25. gun+ mahalle/bina kesif dedikodusuysa ilgili binada gorev isaretini ac
+        if (!string.IsNullOrWhiteSpace(d.hedefIsim) && SamimiyetVeBilgiYoneticisi.Instance != null)
+        {
+            string not = d.kaynakIsim + " dedikodusu: " + d.OgrenmeMetniCoz();
+            SamimiyetVeBilgiYoneticisi.Instance.DisaridanBilgiAc(d.hedefIsim, NPCBilgiAlani.Isim, not, true);
+        }
+
         if (!string.IsNullOrWhiteSpace(d.hedefBinaId) && MahalleBinaYoneticisi.Instance != null)
         {
             MahalleBinaYoneticisi.Instance.BinaKesfiAc(d.hedefBinaId, d.dedikoduId, d.OgrenmeMetniCoz());
         }
     }
 
-    /// <summary>Su an HEDEF kisiyle paylasilabilecek (ogrenilmis ama paylasilmamis) dedikodulari doner.</summary>
     public List<DedikoduData> PaylasilabilecekDedikodularBul(string hedefIsim)
     {
         List<DedikoduData> sonuc = new List<DedikoduData>();
@@ -86,13 +89,11 @@ public class DedikoduYoneticisi : MonoBehaviour
         return sonuc;
     }
 
-    /// <summary>Geriye uyumlu tek parametreli cagrim — varsayilan olarak 'OlduguGibi' paylasir.</summary>
     public void DedikoduPaylasildi(DedikoduData d)
     {
         DedikoduPaylasildi(d, DedikoduPaylasimTavri.OlduguGibi);
     }
 
-    /// <summary>Gunduz 2.0: Secilen tavra (OlduguGibi / Yumusat / Kiskirt) gore iliski ve mekanik etki uygular.</summary>
     public void DedikoduPaylasildi(DedikoduData d, DedikoduPaylasimTavri tavir)
     {
         if (!GecerliMi(d) || paylasilanlar.Contains(d.dedikoduId)) return;
@@ -117,8 +118,22 @@ public class DedikoduYoneticisi : MonoBehaviour
             etkiDegeri = d.kiskirtEtkiDegeri;
         }
 
-        if (iliskiDegisimi != 0 && SadikMusteriYoneticisi.Instance != null)
-            SadikMusteriYoneticisi.Instance.DisaridanPuanEkle(d.hedefIsim, iliskiDegisimi);
+        if (!string.IsNullOrEmpty(d.hedefIsim))
+        {
+            if (SamimiyetVeBilgiYoneticisi.Instance != null)
+            {
+                if (tavir == DedikoduPaylasimTavri.Yumusat)
+                    SamimiyetVeBilgiYoneticisi.Instance.DedikoduSamimiyetUygula(d.hedefIsim, true);
+                else if (tavir == DedikoduPaylasimTavri.Kiskirt)
+                    SamimiyetVeBilgiYoneticisi.Instance.SamimiyetDegistir(d.hedefIsim, iliskiDegisimi < 0 ? iliskiDegisimi : -3);
+                else
+                    SamimiyetVeBilgiYoneticisi.Instance.DedikoduSamimiyetUygula(d.hedefIsim, false);
+            }
+            else if (iliskiDegisimi != 0 && SadikMusteriYoneticisi.Instance != null)
+            {
+                SadikMusteriYoneticisi.Instance.DisaridanPuanEkle(d.hedefIsim, iliskiDegisimi);
+            }
+        }
 
         if (d.paylasimSonrasiDiyaloglar != null && d.paylasimSonrasiDiyaloglar.Count > 0)
         {
@@ -198,10 +213,6 @@ public class DedikoduYoneticisi : MonoBehaviour
         if (!string.IsNullOrEmpty(musteriIsmi) && acilanDiyaloglar.TryGetValue(musteriIsmi, out liste)) return liste;
         return null;
     }
-
-    // ── Kayit koprusu (mevcut SaveData ile tam uyumlu) ──
-
-    // ── Kayit koprusu (SaveData.dedikoduKayitlari ile %100 uyumlu) ──
 
     public void ApplySave(SaveData data)
     {

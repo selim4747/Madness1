@@ -1,5 +1,8 @@
-﻿using UnityEngine;
+﻿// CustomerData.cs — Tek merkezli NPCKimligi: Kimlik + Zevkler + PC Arsivi + Dinamik Samimiyet + V2 Diyaloglar
+// NJG Games | Delilik | Unity 6 | UTF-8 with BOM
+using UnityEngine;
 using System.Collections.Generic;
+using System.Text;
 
 [System.Serializable]
 public class NPCKimligi
@@ -8,16 +11,16 @@ public class NPCKimligi
     public string musteriIsmi = "İsimsiz Karakter";
     public Cinsiyet cinsiyet = Cinsiyet.Erkek;
 
-    [Tooltip("SESLENDIRME icin: dogru yas grubunda 'blabla' sesi calinmasi icin kullanilir (bkz. GetYasGrubu). 17 yasindaki biri ile 40 yasindaki biri ayni mirildanma sesiyle konusmasin diye.")]
+    [Tooltip("SESLENDIRME icin: dogru yas grubunda 'blabla' sesi calinmasi icin kullanilir (bkz. GetYasGrubu).")]
     [Range(10, 90)]
     public int yas = 30;
 
     [Header("Lore & Arka Plan")]
     [TextArea(2, 4)]
-    public string loreHikayesi = "Evrende sıradan bir vatandaş."; // Lore buraya eklendi!
+    public string loreHikayesi = "Evrende sıradan bir vatandaş.";
 
     [Header("Kişisel Zevkler")]
-    public List<KitapTuru> sevilenTurler = new List<KitapTuru>(); // TÜR DİREKT KİŞİYE TAŞINDI!
+    public List<KitapTuru> sevilenTurler = new List<KitapTuru>();
 
     [Tooltip("Bu karakterin HIC sevmedigi turler. Bu turdeki bir rafa gitmez — sevdigi tur yoksa direkt kasaya gider.")]
     public List<KitapTuru> sevmedigiTurler = new List<KitapTuru>();
@@ -35,10 +38,36 @@ public class NPCKimligi
     [Range(0.2f, 3f)]
     public float incelemeSuresiCarpani = 1f;
 
-    [Header("Meslek / Detay (katalogda gorunur)")]
+    [Header("Meslek / Detay (katalogda ve PC arsivinde gorunur)")]
     public string meslek = "";
 
-    [Header("Diyaloglar")]
+    [Header("PC Arşivi & Bilgi Dosyası (V2)")]
+    [Tooltip("PC Müşteri Arşivi'nde görünecek portre. Boşsa tişört/kıyafet görseli kullanılır.")]
+    public Sprite portre;
+    public string lakap = "";
+    public string aileAdi = "";
+    public List<string> akrabalar = new List<string>();
+    [Tooltip("Boş bırakırsan yukarıdaki sevilen/sevilmeyen kitap türleri otomatik yazılır.")]
+    public string kitapZevkiOzelNot = "";
+    [TextArea(2, 4)]
+    [Tooltip("Yeterli ipucu/olay açılınca PC'de ortaya çıkacak gizli gerçek kimlik.")]
+    public string gercekKimlik = "";
+
+    [Header("Dinamik Samimiyet Tavanı (V2)")]
+    [Tooltip("Başlangıç maksimum samimiyet puanı (Örn: sıradan 25, Saek 40, Feil 60, ana karakter 100).")]
+    public int baslangicMaxSamimiyet = 25;
+    public List<SamimiyetTavanKurali> tavanGenislemeKurallari = new List<SamimiyetTavanKurali>();
+
+    [Header("V2 Mağaza Diyalogları (10 Sıralı + 5 Genel + Sıkılma + Seçimli)")]
+    public List<SiraliOlayBlogu> siraliOlaylar = new List<SiraliOlayBlogu>();
+    [TextArea(2, 3)]
+    [Tooltip("Boş bırakırsan aşağıdaki 'Özel Diyaloglar' listesi otomatik yedek olarak kullanılır.")]
+    public List<string> genelSohbetler = new List<string>();
+    [TextArea(1, 3)]
+    public string sikilmaCumlesi = "Bugünlük bu kadar sohbet yeter, biraz kitaplara bakayım.";
+    public List<SecimliOlayBlogu> tekSeferlikSecimliOlaylar = new List<SecimliOlayBlogu>();
+
+    [Header("Diyaloglar (Eski Havuz / Yedek)")]
     [TextArea(2, 5)]
     public List<string> ozelDiyaloglar = new List<string>();
 
@@ -50,7 +79,7 @@ public class NPCKimligi
     [Tooltip("Isaretliyse bu karakter %10 ihtimalle bahce masasina oturup sohbet edebilir. Isaretsizse hic bahceye gitmez.")]
     public bool sosyal = true;
 
-    [Tooltip("SADECE bahce masasindayken kullanilir — normal magaza diyalogundan (Ozel Diyaloglar) AYRI bir havuz. Artik KONU ETIKETLI: her satir BahceKonuVerisi'ndeki paylasimli konu agina baglanabilir (ayni konudayken bu KISIYE OZEL satir da secilebilir olur).")]
+    [Tooltip("SADECE bahce masasindayken kullanilir — normal magaza diyalogundan AYRI bir havuz.")]
     public List<BahceCumlesi> bahceDiyaloglari = new List<BahceCumlesi>();
 
     [Header("Gunluk Konusma Siniri")]
@@ -72,7 +101,7 @@ public class NPCKimligi
     public int enGecGun = 0;
 
     [Header("Çoklu Kişilik (opsiyonel — ÇILGIN ÖZELLİK)")]
-    [Tooltip("İşaretliyse, bu karakter bazı gelişlerinde TAMAMEN FARKLI bir isim/kişilikle gelebilir — aynı görsel, farklı isim ve farklı diyalog. Kime uygulayacağını SEN seçersin (herkese açmak zorunda değilsin).")]
+    [Tooltip("İşaretliyse, bu karakter bazı gelişlerinde TAMAMEN FARKLI bir isim/kişilikle gelebilir — aynı görsel, farklı isim ve farklı diyalog.")]
     public bool cokluKisilikliMi = false;
 
     [Tooltip("Her gelişinde, diğer kişiliğin ortaya çıkma ihtimali (0-1). Örn: 0.25 = 4 gelişten 1'inde diğer kişilikle gelir.")]
@@ -86,9 +115,53 @@ public class NPCKimligi
     [Tooltip("Diğer kişilik aktifken kullanılacak diyaloglar — normal 'Özel Diyaloglar' YERİNE geçer.")]
     public List<string> digerKisilikDiyaloglari = new List<string>();
 
-    /// <summary>SESLENDIRME icin: yas degerinden yas grubunu hesaplar (10-15 Cocuk, 16-20
-    /// Genc, 21-30 GencYetiskin, 30-45 Yetiskin, 45-60 OrtaYas, 60+ Yasli). Sinirlar SIRAYLA
-    /// kontrol edilir, yani tam 30 -> GencYetiskin, tam 45 -> Yetiskin, tam 60 -> OrtaYas sayilir.</summary>
+    public int GuncelMaxSamimiyetAl(int aktifGun)
+    {
+        int max = Mathf.Max(1, baslangicMaxSamimiyet);
+        if (tavanGenislemeKurallari == null) return max;
+
+        for (int i = 0; i < tavanGenislemeKurallari.Count; i++)
+        {
+            SamimiyetTavanKurali k = tavanGenislemeKurallari[i];
+            if (k != null && aktifGun >= k.tetiklenmeGunu && k.yeniMaxSamimiyet > max)
+                max = k.yeniMaxSamimiyet;
+        }
+        return max;
+    }
+
+    public Sprite PortreAl()
+    {
+        return portre != null ? portre : tisortSprite;
+    }
+
+    public string KitapZevkiMetniAl()
+    {
+        if (!string.IsNullOrWhiteSpace(kitapZevkiOzelNot))
+            return kitapZevkiOzelNot;
+
+        StringBuilder sb = new StringBuilder();
+        if (sevilenTurler != null && sevilenTurler.Count > 0)
+        {
+            sb.Append("Sever: ");
+            for (int i = 0; i < sevilenTurler.Count; i++)
+            {
+                if (i > 0) sb.Append(", ");
+                sb.Append(sevilenTurler[i].ToString());
+            }
+        }
+        if (sevmedigiTurler != null && sevmedigiTurler.Count > 0)
+        {
+            if (sb.Length > 0) sb.Append(" | ");
+            sb.Append("Sevmez: ");
+            for (int i = 0; i < sevmedigiTurler.Count; i++)
+            {
+                if (i > 0) sb.Append(", ");
+                sb.Append(sevmedigiTurler[i].ToString());
+            }
+        }
+        return sb.Length > 0 ? sb.ToString() : "Bilinmiyor";
+    }
+
     public YasGrubu GetYasGrubu()
     {
         if (yas <= 15) return YasGrubu.Cocuk;
@@ -99,19 +172,12 @@ public class NPCKimligi
         return YasGrubu.Yasli;
     }
 
-    /// <summary>Bu karakter belirtilen gunde dukkana gelebilir mi?</summary>
     public bool BuGunGelebilirMi(int gun)
     {
-        // Normal karakterler her gun gelebilir.
         if (!ozelGunKarakteri) return true;
-
-        // Ozel gun karakteri: asagidaki kosullardan EN AZ BIRI tutmali.
         if (gorunecegiGunler != null && gorunecegiGunler.Contains(gun)) return true;
-
         if (herKacGundeBir > 0 && gun % herKacGundeBir == 0) return true;
-
         if (enErkenGun > 0 && enGecGun > 0 && gun >= enErkenGun && gun <= enGecGun) return true;
-
         return false;
     }
 }

@@ -1,4 +1,4 @@
-﻿// NPCBilgiData.cs — Gunduz 2.0 V2: NPC dosyasi, dinamik samimiyet tavani, 10 sirali olay, 5 genel sohbet ve tek seferlik secimli diyaloglar
+﻿// NPCBilgiData.cs — Gunduz 2.0 V2.2: Paylasilan NPC Bilgi veri tipleri (Artik dogrudan CustomerData -> NPCKimligi icinde kullanilir)
 // NJG Games | Delilik | Unity 6 | UTF-8 with BOM
 using UnityEngine;
 using System;
@@ -11,7 +11,8 @@ public enum NPCBilgiAlani
     Lakap = 2,
     AileVeAkraba = 3,
     KitapZevki = 4,
-    GercekKimlik = 5
+    GercekKimlik = 5,
+    Isim = 6
 }
 
 [Serializable]
@@ -36,6 +37,8 @@ public class SiraliOlayBlogu
     public List<string> satirlar = new List<string>();
 
     [Header("PC Dosyasina Islenecek Bilgi")]
+    [Tooltip("BOS birakirsan bu konusan NPC'nin dosyasi acilir. BASKA bir NPC'nin musteriIsmi'ni yazarsan o kisi hic gelmeden onun PC dosyasi acilir!")]
+    public string hedefNpcIsmi = "";
     public NPCBilgiAlani acilanAlan = NPCBilgiAlani.NotEkle;
     [TextArea(1, 3)]
     [Tooltip("Olay bitince PC'deki musteri dosyasina eklenecek bilgi/ipucu metni.")]
@@ -50,6 +53,9 @@ public class SecimliDiyalogSecenegi
     public string tepkiMetni = "";
     [Tooltip("Secime gore samimiyet degisimi (+ veya -).")]
     public int samimiyetDegisimi = 0;
+    [Tooltip("Opsiyonel: Baska bir NPC hakkinda bilgi acacaksa o kisinin musteriIsmi (bos = bu NPC).")]
+    public string hedefNpcIsmi = "";
+    public NPCBilgiAlani acilanAlan = NPCBilgiAlani.NotEkle;
     [Tooltip("Opsiyonel: Bu secim yapilinca PC dosyasina dusecek ozel not.")]
     public string pcNotu = "";
 }
@@ -64,58 +70,4 @@ public class SecimliOlayBlogu
     [TextArea(2, 4)]
     public string soruMetni = "";
     public List<SecimliDiyalogSecenegi> secenekler = new List<SecimliDiyalogSecenegi>();
-}
-
-[CreateAssetMenu(fileName = "YeniNPCBilgi", menuName = "Delilik/NPC Bilgi Dosyasi (V2)")]
-public class NPCBilgiData : ScriptableObject
-{
-    [Header("Kimlik")]
-    [Tooltip("NPCKimligi.musteriIsmi ile birebir ayni olmali.")]
-    public string npcIsmi = "";
-    public string gorunenAd = "";
-    public Sprite portre;
-
-    [Header("PC Dosyasi — Kilitli Bilgiler")]
-    public string lakap = "";
-    public string meslek = "";
-    public string aileAdi = "";
-    public List<string> akrabalar = new List<string>();
-    public string kitapZevki = "";
-    [TextArea(2, 4)]
-    [Tooltip("Yeterli ipucu/olay acilinca PC'de ortaya cikacak gizli gercek kimlik.")]
-    public string gercekKimlik = "";
-
-    [Header("Dinamik Samimiyet Tavani")]
-    [Tooltip("Baslangic maksimum samimiyet puani (Orn: siradan 25, Saek 40, Feil 60, ana karakter 100).")]
-    public int baslangicMaxSamimiyet = 25;
-    public List<SamimiyetTavanKurali> tavanGenislemeKurallari = new List<SamimiyetTavanKurali>();
-
-    [Header("1) Sirali Olay Diyaloglari (Ilk test icin 10 adet)")]
-    public List<SiraliOlayBlogu> siraliOlaylar = new List<SiraliOlayBlogu>();
-
-    [Header("2) Genel Sohbetler (Ilk test icin 5 adet)")]
-    [TextArea(2, 3)]
-    public List<string> genelSohbetler = new List<string>();
-
-    [Header("3) Gunluk Limit Dolunca Sikilma Cumlesi")]
-    [TextArea(1, 3)]
-    public string sikilmaCumlesi = "Bugunluk bu kadar sohbet yeter, biraz kitaplara bakayim.";
-
-    [Header("4) Tek Seferlik Secimli Diyaloglar (Orn: Afor ne giyeyim?)")]
-    public List<SecimliOlayBlogu> tekSeferlikSecimliOlaylar = new List<SecimliOlayBlogu>();
-
-    /// <summary>Verilen gune gore bu NPC'nin ulasabilecegi guncel maksimum samimiyet puanini doner.</summary>
-    public int GuncelMaxSamimiyetAl(int aktifGun)
-    {
-        int max = Mathf.Max(1, baslangicMaxSamimiyet);
-        if (tavanGenislemeKurallari == null) return max;
-
-        for (int i = 0; i < tavanGenislemeKurallari.Count; i++)
-        {
-            SamimiyetTavanKurali k = tavanGenislemeKurallari[i];
-            if (k != null && aktifGun >= k.tetiklenmeGunu && k.yeniMaxSamimiyet > max)
-                max = k.yeniMaxSamimiyet;
-        }
-        return max;
-    }
 }

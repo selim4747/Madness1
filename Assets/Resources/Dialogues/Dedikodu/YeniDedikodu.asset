@@ -13,12 +13,30 @@ MonoBehaviour:
   m_Name: YeniDedikodu
   m_EditorClassIdentifier: Assembly-CSharp::DedikoduData
   dedikoduId: 001
-  kaynakIsim: "Zafk\u0131 E\u015Fci"
-  ogrenmeMetni: "tamamd\u0131r"
+  minimumGun: 1
+  hedefBinaId: 
+  kaynakIsim: "n\u0131raz"
+  ogrenmeMetni: "Fenocmu\u015F"
+  ogrenmeMetniEkDiller: []
+  ogrenmeSesi:
+    turkce: {fileID: 0}
+    ingilizce: {fileID: 0}
   kaynakIliskiEtkisi: 3
-  hedefIsim: Egir
-  paylasimTepkiMetni: oyle
+  hedefIsim: enta
+  paylasimTepkiMetni: 
+  paylasimTepkiMetniEkDiller: []
+  paylasimSesi:
+    turkce: {fileID: 0}
+    ingilizce: {fileID: 0}
   hedefIliskiEtkisi: 0
+  yumusatTepkiMetni: 
+  yumusatIliskiEtkisi: 5
+  yumusatEtkisi: 0
+  yumusatEtkiDegeri: 0
+  kiskirtTepkiMetni: 
+  kiskirtIliskiEtkisi: -3
+  kiskirtEtkisi: 0
+  kiskirtEtkiDegeri: 0
   paylasimSonrasiDiyaloglar:
   - "Konu\u015Fma olay\u0131!!"
   baglananBahceCumleId: 

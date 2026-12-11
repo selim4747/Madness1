@@ -1,4 +1,4 @@
-﻿// SamimiyetVeBilgiYoneticisi.cs — Gunduz 2.0 V2: Zor samimiyet dengesi, 2 gun seri (+1), gunluk 1 konusma hakki, PC bilgi arsivi
+﻿// SamimiyetVeBilgiYoneticisi.cs — Gunduz 2.0 V2.2: CustomerData icindeki NPCKimligi ile birlesik samimiyet, 1 hak diyalog ve gelmeden bilgi acma
 // NJG Games | Delilik | Unity 6 | UTF-8 with BOM
 using UnityEngine;
 using System;
@@ -26,6 +26,7 @@ public class NPCKayitDurumu
 {
     public string npcIsmi = "";
     public bool tanisildi = false;
+    public bool isimAcik = false;
     public int samimiyet = 0;
     public int tamamlananSiraliOlaySayisi = 0;
     public int sonKonusulanGun = -1;
@@ -40,6 +41,12 @@ public class NPCKayitDurumu
 
     public List<string> tamamlananSecimliOlaylar = new List<string>();
     public List<string> acilanNotlar = new List<string>();
+
+    public bool HerhangiBilgiAcikMi()
+    {
+        return tanisildi || isimAcik || meslekAcik || lakapAcik || aileAcik || kitapZevkiAcik || gercekKimlikAcik ||
+               (acilanNotlar != null && acilanNotlar.Count > 0);
+    }
 }
 
 [Serializable]
@@ -52,8 +59,12 @@ public class SamimiyetVeBilgiYoneticisi : MonoBehaviour
 {
     public static SamimiyetVeBilgiYoneticisi Instance { get; private set; }
 
-    [Header("Tum NPC Dosyalari (PC'de hepsi kilitli baslar)")]
-    [SerializeField] private List<NPCBilgiData> tumNpcler = new List<NPCBilgiData>();
+    [Header("Müşteri Havuzları (CustomerData)")]
+    [Tooltip("Normal, VIP, Zengin veya 'Henüz Gelmeyenler' CustomerData dosyalarını buraya sürükleyebilirsin.")]
+    [SerializeField] private List<CustomerData> musteriVeriHavuzlari = new List<CustomerData>();
+
+    [Tooltip("İşaretliyse Resources klasöründeki tüm CustomerData dosyaları da otomatik yüklenir (tek tek sürükleme gerekmez).")]
+    [SerializeField] private bool resourcesIcerisindenOtomatikYukle = true;
 
     [Header("Samimiyet Kazanim Dengesi (150 Gunluk Tempo)")]
     [SerializeField] private int seriIcinGerekenGun = 2;
@@ -67,8 +78,9 @@ public class SamimiyetVeBilgiYoneticisi : MonoBehaviour
     [SerializeField] private int sogumaBaslamaGunu = 6;
     [SerializeField] private int sogumaAzalma = 1;
 
-    private readonly Dictionary<string, NPCBilgiData> veriHaritasi =
-        new Dictionary<string, NPCBilgiData>(StringComparer.OrdinalIgnoreCase);
+    private readonly List<NPCKimligi> tumNpcler = new List<NPCKimligi>();
+    private readonly Dictionary<string, NPCKimligi> veriHaritasi =
+        new Dictionary<string, NPCKimligi>(StringComparer.OrdinalIgnoreCase);
     private readonly Dictionary<string, NPCKayitDurumu> durumHaritasi =
         new Dictionary<string, NPCKayitDurumu>(StringComparer.OrdinalIgnoreCase);
 
@@ -97,15 +109,49 @@ public class SamimiyetVeBilgiYoneticisi : MonoBehaviour
             GameManager.Instance.OnDayChanged -= HandleYeniGun;
     }
 
-    private void HaritayiKur()
+    public void HaritayiKur()
     {
+        tumNpcler.Clear();
         veriHaritasi.Clear();
-        for (int i = 0; i < tumNpcler.Count; i++)
+
+        if (musteriVeriHavuzlari != null)
         {
-            NPCBilgiData d = tumNpcler[i];
-            if (d != null && !string.IsNullOrWhiteSpace(d.npcIsmi))
-                veriHaritasi[d.npcIsmi.Trim()] = d;
+            for (int i = 0; i < musteriVeriHavuzlari.Count; i++)
+                HavuzdanEkle(musteriVeriHavuzlari[i]);
         }
+
+        if (resourcesIcerisindenOtomatikYukle)
+        {
+            CustomerData[] resHavuzlari = Resources.LoadAll<CustomerData>("");
+            if (resHavuzlari != null)
+            {
+                for (int i = 0; i < resHavuzlari.Length; i++)
+                    HavuzdanEkle(resHavuzlari[i]);
+            }
+        }
+    }
+
+    private void HavuzdanEkle(CustomerData data)
+    {
+        if (data == null || data.karakterHavuzu == null) return;
+        for (int i = 0; i < data.karakterHavuzu.Count; i++)
+        {
+            NPCKimligi k = data.karakterHavuzu[i];
+            if (k == null || string.IsNullOrWhiteSpace(k.musteriIsmi)) continue;
+            string key = k.musteriIsmi.Trim();
+            if (veriHaritasi.ContainsKey(key)) continue;
+
+            veriHaritasi[key] = k;
+            tumNpcler.Add(k);
+        }
+    }
+
+    public void NpcKaydet(NPCKimligi kimlik)
+    {
+        if (kimlik == null || string.IsNullOrWhiteSpace(kimlik.musteriIsmi)) return;
+        string key = kimlik.musteriIsmi.Trim();
+        if (!veriHaritasi.ContainsKey(key)) tumNpcler.Add(kimlik);
+        veriHaritasi[key] = kimlik;
     }
 
     private int AktifGun()
@@ -113,11 +159,11 @@ public class SamimiyetVeBilgiYoneticisi : MonoBehaviour
         return GameManager.Instance != null ? GameManager.Instance.CurrentDay : 1;
     }
 
-    public NPCBilgiData VeriAl(string npcIsmi)
+    public NPCKimligi VeriAl(string npcIsmi)
     {
         if (string.IsNullOrWhiteSpace(npcIsmi)) return null;
-        NPCBilgiData d;
-        return veriHaritasi.TryGetValue(npcIsmi.Trim(), out d) ? d : null;
+        NPCKimligi k;
+        return veriHaritasi.TryGetValue(npcIsmi.Trim(), out k) ? k : null;
     }
 
     public NPCKayitDurumu DurumAl(string npcIsmi)
@@ -141,56 +187,72 @@ public class SamimiyetVeBilgiYoneticisi : MonoBehaviour
 
     public int MaxSamimiyetAl(string npcIsmi)
     {
-        NPCBilgiData v = VeriAl(npcIsmi);
+        NPCKimligi v = VeriAl(npcIsmi);
         return v != null ? v.GuncelMaxSamimiyetAl(AktifGun()) : 25;
     }
 
-    /// <summary>Stardew tarzi siralama: en yuksek samimiyet en ustte, esitse alfabetik.</summary>
-    public List<NPCBilgiData> SiraliNpcListesiAl()
+    public List<NPCKimligi> SiraliNpcListesiAl()
     {
-        List<NPCBilgiData> liste = new List<NPCBilgiData>();
-        for (int i = 0; i < tumNpcler.Count; i++)
-            if (tumNpcler[i] != null) liste.Add(tumNpcler[i]);
-
+        List<NPCKimligi> liste = new List<NPCKimligi>(tumNpcler);
         liste.Sort((a, b) =>
         {
-            int pA = SamimiyetAl(a.npcIsmi);
-            int pB = SamimiyetAl(b.npcIsmi);
+            NPCKayitDurumu dA = DurumAl(a.musteriIsmi);
+            NPCKayitDurumu dB = DurumAl(b.musteriIsmi);
+
+            int pA = dA != null ? dA.samimiyet : 0;
+            int pB = dB != null ? dB.samimiyet : 0;
             int cmp = pB.CompareTo(pA);
             if (cmp != 0) return cmp;
-            string adA = string.IsNullOrEmpty(a.gorunenAd) ? a.npcIsmi : a.gorunenAd;
-            string adB = string.IsNullOrEmpty(b.gorunenAd) ? b.npcIsmi : b.npcIsmi;
-            return string.Compare(adA, adB, StringComparison.OrdinalIgnoreCase);
+
+            int tA = (dA != null && dA.tanisildi) ? 2 : ((dA != null && dA.HerhangiBilgiAcikMi()) ? 1 : 0);
+            int tB = (dB != null && dB.tanisildi) ? 2 : ((dB != null && dB.HerhangiBilgiAcikMi()) ? 1 : 0);
+            cmp = tB.CompareTo(tA);
+            if (cmp != 0) return cmp;
+
+            return string.Compare(a.musteriIsmi, b.musteriIsmi, StringComparison.OrdinalIgnoreCase);
         });
         return liste;
     }
 
-    /// <summary>NPC ile konusuldugunda ne oynayacagini (Sirali Olay / Tek Seferlik Secimli / Genel / Sikilma) belirler.</summary>
+    public void DisaridanBilgiAc(string hedefNpcIsmi, NPCBilgiAlani alan, string notMetni, bool bildirimGoster = true)
+    {
+        if (string.IsNullOrWhiteSpace(hedefNpcIsmi)) return;
+        NPCKayitDurumu durum = DurumAl(hedefNpcIsmi);
+        if (durum == null) return;
+
+        BilgiAlaniniAc(durum, alan, notMetni);
+
+        string toast = null;
+        if (bildirimGoster)
+        {
+            string etiket = (durum.tanisildi || durum.isimAcik) ? hedefNpcIsmi : "Bilinmeyen Biri";
+            toast = "PC Kaydı Güncellendi (" + etiket + ")";
+        }
+        BildirVeKaydet(hedefNpcIsmi, toast);
+    }
+
     public GunlukKonusmaSonucu KonusmaBaslat(string npcIsmi)
     {
-        NPCBilgiData veri = VeriAl(npcIsmi);
+        NPCKimligi veri = VeriAl(npcIsmi);
         NPCKayitDurumu durum = DurumAl(npcIsmi);
         int gun = AktifGun();
 
         if (veri == null || durum == null)
             return new GunlukKonusmaSonucu { tip = KonusmaSonucTipi.Sikildi, tekSatirMetin = "..." };
 
-        // 1) Bugun zaten konusulduysa -> kisiye ozel sikilma cumlesi
         if (durum.bugunKonusulduGun == gun)
         {
-            return new GunlukKonusmaSonucu
-            {
-                tip = KonusmaSonucTipi.Sikildi,
-                tekSatirMetin = veri.sikilmaCumlesi
-            };
+            string sikilma = string.IsNullOrWhiteSpace(veri.sikilmaCumlesi)
+                ? "Bugünlük bu kadar sohbet yeter, biraz kitaplara bakayım."
+                : veri.sikilmaCumlesi;
+            return new GunlukKonusmaSonucu { tip = KonusmaSonucTipi.Sikildi, tekSatirMetin = sikilma };
         }
 
-        // Ilk konusma hakki tuketiliyor
         durum.tanisildi = true;
+        durum.isimAcik = true;
         durum.bugunKonusulduGun = gun;
         UstUsteKonusmaSerisiniIsle(durum, gun);
 
-        // 2) Oncelik: Tek seferlik secimli diyalog (samimiyet tutuyorsa ve daha once yapilmadiysa)
         if (veri.tekSeferlikSecimliOlaylar != null)
         {
             for (int i = 0; i < veri.tekSeferlikSecimliOlaylar.Count; i++)
@@ -206,22 +268,35 @@ public class SamimiyetVeBilgiYoneticisi : MonoBehaviour
             }
         }
 
-        // 3) Sirali olay diyalogu (1..10, samimiyet tutuyorsa)
         if (veri.siraliOlaylar != null && durum.tamamlananSiraliOlaySayisi < veri.siraliOlaylar.Count)
         {
             SiraliOlayBlogu siradaki = veri.siraliOlaylar[durum.tamamlananSiraliOlaySayisi];
             if (siradaki != null && durum.samimiyet >= siradaki.gerekenSamimiyet)
             {
                 durum.tamamlananSiraliOlaySayisi++;
-                BilgiAlaniniAc(durum, siradaki.acilanAlan, siradaki.pcBilgiNotu);
-                BildirVeKaydet(npcIsmi, "PC Kaydi Guncellendi: " + (string.IsNullOrEmpty(veri.gorunenAd) ? veri.npcIsmi : veri.gorunenAd));
+
+                if (!string.IsNullOrWhiteSpace(siradaki.hedefNpcIsmi) &&
+                    !string.Equals(siradaki.hedefNpcIsmi.Trim(), veri.musteriIsmi.Trim(), StringComparison.OrdinalIgnoreCase))
+                {
+                    DisaridanBilgiAc(siradaki.hedefNpcIsmi.Trim(), siradaki.acilanAlan, siradaki.pcBilgiNotu, true);
+                    KaydiSakla();
+                }
+                else
+                {
+                    BilgiAlaniniAc(durum, siradaki.acilanAlan, siradaki.pcBilgiNotu);
+                    BildirVeKaydet(npcIsmi, "PC Kaydı Güncellendi: " + veri.musteriIsmi);
+                }
+
                 return new GunlukKonusmaSonucu { tip = KonusmaSonucTipi.SiraliOlay, siraliOlay = siradaki };
             }
         }
 
-        // 4) Yedek: 5 genel sohbetten biri
-        string genel = (veri.genelSohbetler != null && veri.genelSohbetler.Count > 0)
-            ? veri.genelSohbetler[Random.Range(0, veri.genelSohbetler.Count)]
+        List<string> genelHavuz = (veri.genelSohbetler != null && veri.genelSohbetler.Count > 0)
+            ? veri.genelSohbetler
+            : veri.ozelDiyaloglar;
+
+        string genel = (genelHavuz != null && genelHavuz.Count > 0)
+            ? genelHavuz[Random.Range(0, genelHavuz.Count)]
             : veri.sikilmaCumlesi;
 
         BildirVeKaydet(npcIsmi, null);
@@ -242,13 +317,21 @@ public class SamimiyetVeBilgiYoneticisi : MonoBehaviour
         if (sec.samimiyetDegisimi != 0)
             SamimiyetDegistir(npcIsmi, sec.samimiyetDegisimi);
 
-        if (!string.IsNullOrWhiteSpace(sec.pcNotu))
-            BilgiAlaniniAc(durum, NPCBilgiAlani.NotEkle, sec.pcNotu);
+        if (!string.IsNullOrWhiteSpace(sec.pcNotu) || sec.acilanAlan != NPCBilgiAlani.NotEkle)
+        {
+            if (!string.IsNullOrWhiteSpace(sec.hedefNpcIsmi) &&
+                !string.Equals(sec.hedefNpcIsmi.Trim(), npcIsmi.Trim(), StringComparison.OrdinalIgnoreCase))
+            {
+                DisaridanBilgiAc(sec.hedefNpcIsmi.Trim(), sec.acilanAlan, sec.pcNotu, true);
+            }
+            else
+            {
+                BilgiAlaniniAc(durum, sec.acilanAlan, sec.pcNotu);
+            }
+        }
 
         BildirVeKaydet(npcIsmi, null);
     }
-
-    // ── Samimiyet Kazanim / Kayip Yardimcilari ──
 
     public void OzelKitapVerildi(string npcIsmi) { SamimiyetDegistir(npcIsmi, ozelKitapPuani); }
     public void JokerKitapVerildi(string npcIsmi) { SamimiyetDegistir(npcIsmi, jokerKitapPuani); }
@@ -266,9 +349,9 @@ public class SamimiyetVeBilgiYoneticisi : MonoBehaviour
         NPCKayitDurumu durum = DurumAl(npcIsmi);
         int max = MaxSamimiyetAl(npcIsmi);
         durum.tanisildi = true;
+        durum.isimAcik = true;
         durum.samimiyet = Mathf.Clamp(durum.samimiyet + delta, 0, max);
 
-        // Mevcut SadikMusteriYoneticisi ile de senkron tut
         if (SadikMusteriYoneticisi.Instance != null)
             SadikMusteriYoneticisi.Instance.DisaridanPuanEkle(npcIsmi, delta);
 
@@ -318,6 +401,7 @@ public class SamimiyetVeBilgiYoneticisi : MonoBehaviour
             case NPCBilgiAlani.AileVeAkraba: durum.aileAcik = true; break;
             case NPCBilgiAlani.KitapZevki: durum.kitapZevkiAcik = true; break;
             case NPCBilgiAlani.GercekKimlik: durum.gercekKimlikAcik = true; break;
+            case NPCBilgiAlani.Isim: durum.isimAcik = true; break;
         }
 
         if (!string.IsNullOrWhiteSpace(notMetni) && !durum.acilanNotlar.Contains(notMetni))

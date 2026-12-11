@@ -1,30 +1,19 @@
-// BahceSohbetRadari.cs — Musteriye DEGIL, MASAYA baglidir. Oyuncu ETK'ye basinca, o masada
-// oturan musteriyle SECIMLI bir konusma baslatir: NPC bir cumle soyler, DialogueBox'ta
-// secenek butonlari belirir, oyuncu birini secer, NPC secime gore devam eder. Seceneksiz
-// bir cumleye ulasilinca (ya da oyuncu Kapat'a basinca) konusma biter.
-//
-// DEDIKODU ZINCIRI: her SohbetEt() cagrisinda ONCE "bu kisiden ogrenebilecegim bir dedikodu
-// var mi?" diye bakilir (varsa o gosterilir, normal agac o turda beklemeye alinir). Sonra
-// normal bahce agaci gosterilirken, "bu kisiYLE paylasabilecegim bir dedikodu var mi?"
-// bakilir — varsa secenek listesine EKSTRA buton(lar) olarak eklenir. Paylasilinca, dedikoduya
-// bagli bir bahce cumlesi tanimliysa oraya ATLANIR (dallanma); tanimli degilse duz bir tepki
-// metni gosterilir.
+﻿// BahceSohbetRadari.cs — Bahce masasi sohbeti: 3 tavirli dedikodu paylasimi + dallanma + V2 samimiyet uyumu
 // NJG Games | Delilik | Unity 6 | UTF-8 with BOM
 using UnityEngine;
 using System.Collections.Generic;
 
 public class BahceSohbetRadari : MonoBehaviour, ISohbetHedefi, ISohbetDuraklatilabilir
 {
-    [Tooltip("Bu buyuk masanin ETRAFINDAKI TUM oturma noktalari (orn. 8 nokta). BahceYoneticisi'nde her biri AYRI ayri takip edildigi icin, radar HANGISINDE oturan varsa (oyuncuya en yakin OLANI) onu bulur.")]
+    [Tooltip("Bu buyuk masanin ETRAFINDAKI TUM oturma noktalari (orn. 8 nokta).")]
     [SerializeField] private Transform[] masaNoktalari;
 
     private CustomerController aktifMusteri;
     private NPCKimligi aktifKimlik;
 
-    // O turda gosterilen secenek listesinde, DEDIKODU secenekleri normal secenekten SONRA
-    // eklenir — bu iki alan, hangi index'in hangi dedikoduya karsilik geldigini takip eder.
     private List<DedikoduData> aktifPaylasilabilecekler;
     private int aktifNormalSecenekSayisi;
+    private DedikoduData tavirBekleyenDedikodu;
 
     public Transform SohbetTransformuAl() { return transform; }
 
@@ -38,9 +27,6 @@ public class BahceSohbetRadari : MonoBehaviour, ISohbetHedefi, ISohbetDuraklatil
         if (aktifMusteri != null) aktifMusteri.SohbetiBitir();
     }
 
-    /// <summary>masaNoktalari'ndaki TUM noktalari tarar, oturan biri olan noktalar arasindan
-    /// RASTGELE birini secer (en yakin DEGIL) — boylece ETK'ye tekrar tekrar basinca hep
-    /// ayni (en yakin) kisiyle degil, gruptaki FARKLI kisilerle konusma sansi olur.</summary>
     private CustomerController RastgeleOturaniBul()
     {
         if (masaNoktalari == null || masaNoktalari.Length == 0 || BahceYoneticisi.Instance == null) return null;
@@ -78,16 +64,12 @@ public class BahceSohbetRadari : MonoBehaviour, ISohbetHedefi, ISohbetDuraklatil
             return;
         }
 
-        // COKLU KISILIK aktifse: normal agac + dedikodu tamamen atlanir, bu ziyaret boyunca
-        // SADECE digerKisilikDiyaloglari'ndan duz bir laf gosterilir (baska biri gibi konusuyor).
         if (aktifMusteri.DigerKisilikAktifMi)
         {
             DigerKisilikLafiGoster();
             return;
         }
 
-        // DEDIKODU OGRENME: bu kisiden henuz ogrenilmemis bir dedikodu varsa, bu tur ONU
-        // goster (normal agac bir sonraki ETK'ye kalir).
         if (DedikoduYoneticisi.Instance != null)
         {
             DedikoduData ogrenilecek = DedikoduYoneticisi.Instance.OgrenilebilecekDedikoduBul(aktifKimlik.musteriIsmi);
@@ -99,23 +81,25 @@ public class BahceSohbetRadari : MonoBehaviour, ISohbetHedefi, ISohbetDuraklatil
             }
         }
 
-        // NOT: MusteriKonusmaSinirlayici (gunluk konusma limiti) BILEREK burada kontrol
-        // EDILMIYOR — o sistem MAGAZA kucuk sohbeti icin tasarlandi (oyuncu yururken
-        // rastgele bir kere konusur). Bahcede oyuncu AYNI kisiyle defalarca ETK'ye basip
-        // konu agini kesfediyor — o limit hemen dolup "bugun epey konustuk" mesajina
-        // takiliyordu. Bahcenin KENDI dogal siniri zaten var: sikilma sayaci (BahceSohbetiKaydet).
         BahceSohbetSonucu sonuc = BahceSohbetYoneticisi.Instance.SohbetiBaslat(aktifMusteri, aktifKimlik);
         DevLog.Info($"🟢 [BAHÇE SOHBET] {aktifKimlik.musteriIsmi} ile sohbet başlatılıyor, sonuc={(sonuc == null ? "NULL" : "'" + sonuc.npcMetni + "'")}");
         SonucuGoster(sonuc);
     }
 
-    /// <summary>Ogrenme anini gosterir — tek secenek ("Devam et"), secilince normal bahce
-    /// agacina gecilir.</summary>
+    private void EskiSohbetBildirV2Yoksa()
+    {
+        if (SamimiyetVeBilgiYoneticisi.Instance != null && aktifKimlik != null &&
+            SamimiyetVeBilgiYoneticisi.Instance.VeriAl(aktifKimlik.musteriIsmi) != null)
+            return;
+
+        if (SadikMusteriYoneticisi.Instance != null && aktifKimlik != null)
+            SadikMusteriYoneticisi.Instance.SohbetEdildi(aktifKimlik.musteriIsmi);
+    }
+
     private void DedikoduOgrenmeSonucunuGoster(DedikoduData ogrenilen)
     {
         aktifMusteri.BahceSohbetiKaydet();
-        if (SadikMusteriYoneticisi.Instance != null)
-            SadikMusteriYoneticisi.Instance.SohbetEdildi(aktifKimlik.musteriIsmi);
+        EskiSohbetBildirV2Yoksa();
 
         List<string> devamSecenegi = new List<string> { LokalizasyonYardimcisi.SistemMetniCoz("buton_devam_et", "Devam et") };
         aktifPaylasilabilecekler = null;
@@ -124,13 +108,10 @@ public class BahceSohbetRadari : MonoBehaviour, ISohbetHedefi, ISohbetDuraklatil
         DialogueBox.Instance.SecenekliGoster(aktifKimlik.musteriIsmi, ogrenilen.OgrenmeMetniCoz(), devamSecenegi, OgrenmeDevamSecildi, ogrenilen.ogrenmeSesi, aktifKimlik.cinsiyet, aktifKimlik.GetYasGrubu());
     }
 
-    /// <summary>COKLU KISILIK aktifken cagrilir — normal agac/dedikodu yerine sadece
-    /// digerKisilikDiyaloglari'ndan duz bir laf gosterir, "Kapat" ile biter.</summary>
     private void DigerKisilikLafiGoster()
     {
         aktifMusteri.BahceSohbetiKaydet();
-        if (SadikMusteriYoneticisi.Instance != null)
-            SadikMusteriYoneticisi.Instance.SohbetEdildi(aktifKimlik.musteriIsmi);
+        EskiSohbetBildirV2Yoksa();
 
         List<string> digerHavuz = aktifKimlik.digerKisilikDiyaloglari;
         string laf = (digerHavuz != null && digerHavuz.Count > 0)
@@ -159,13 +140,9 @@ public class BahceSohbetRadari : MonoBehaviour, ISohbetHedefi, ISohbetDuraklatil
             return;
         }
 
-        aktifMusteri.BahceSohbetiKaydet(); // sikilma sayaci — bahcenin kendi dogal siniri
+        aktifMusteri.BahceSohbetiKaydet();
+        EskiSohbetBildirV2Yoksa();
 
-        if (SadikMusteriYoneticisi.Instance != null)
-            SadikMusteriYoneticisi.Instance.SohbetEdildi(aktifKimlik.musteriIsmi);
-
-        // DEDIKODU PAYLASIMI: bu kisiYLE paylasilabilecek, ogrenilmis dedikodu(lar) varsa,
-        // normal secenek listesinin SONUNA ekstra buton(lar) olarak eklenir.
         List<string> gosterilecekSecenekler = new List<string>(sonuc.secenekMetinleri);
         List<DedikoduData> paylasilabilecekler = DedikoduYoneticisi.Instance != null
             ? DedikoduYoneticisi.Instance.PaylasilabilecekDedikodularBul(aktifKimlik.musteriIsmi)
@@ -177,22 +154,21 @@ public class BahceSohbetRadari : MonoBehaviour, ISohbetHedefi, ISohbetDuraklatil
         foreach (DedikoduData d in paylasilabilecekler)
             gosterilecekSecenekler.Add("💬 " + LokalizasyonYardimcisi.SistemMetniCoz("buton_dedikodu_paylas", "{0} hakkında bir şey söyle").Replace("{0}", d.kaynakIsim));
 
-        // Secenek YOKSA (yaprak cumle) — DialogueBox otomatik olarak sadece "Kapat" gosterir,
-        // secenek paneli hic acilmaz (SecenekliGoster bunu zaten boyle yonetir).
         DialogueBox.Instance.SecenekliGoster(aktifKimlik.musteriIsmi, sonuc.npcMetni, gosterilecekSecenekler, SecimYapildi, sonuc.ses, sonuc.cinsiyet, sonuc.yasGrubu);
     }
 
-    /// <summary>Oyuncu bir secenek secince DialogueBox bunu cagirir.</summary>
     private void SecimYapildi(int index)
     {
         if (aktifMusteri == null || aktifKimlik == null || BahceSohbetYoneticisi.Instance == null) return;
 
-        // Normal secenek sayisini asan bir index = dedikodu paylasim secenegi secildi.
         if (index >= aktifNormalSecenekSayisi)
         {
             int dIndex = index - aktifNormalSecenekSayisi;
             if (aktifPaylasilabilecekler != null && dIndex >= 0 && dIndex < aktifPaylasilabilecekler.Count)
-                DedikoduPaylasVeGoster(aktifPaylasilabilecekler[dIndex]);
+            {
+                tavirBekleyenDedikodu = aktifPaylasilabilecekler[dIndex];
+                TavirSeciminiGoster(tavirBekleyenDedikodu);
+            }
             return;
         }
 
@@ -200,28 +176,50 @@ public class BahceSohbetRadari : MonoBehaviour, ISohbetHedefi, ISohbetDuraklatil
         SonucuGoster(sonuc);
     }
 
-    private void DedikoduPaylasVeGoster(DedikoduData d)
+    private void TavirSeciminiGoster(DedikoduData d)
     {
-        if (DedikoduYoneticisi.Instance == null) return;
+        if (d == null || DialogueBox.Instance == null || aktifKimlik == null) return;
 
-        DedikoduYoneticisi.Instance.DedikoduPaylasildi(d);
+        List<string> tavirlar = new List<string>
+        {
+            "🗣️ Olduğu gibi anlat (+1)",
+            "🕊️ Yumuşat / İyi şekilde söyle (+3)",
+            "🔥 Abart / Kışkırt"
+        };
 
-        if (SadikMusteriYoneticisi.Instance != null)
-            SadikMusteriYoneticisi.Instance.SohbetEdildi(aktifKimlik.musteriIsmi);
+        DialogueBox.Instance.SecenekliGoster(
+            aktifKimlik.musteriIsmi,
+            d.kaynakIsim + " hakkında duyduklarını nasıl aktaracaksın?",
+            tavirlar,
+            DedikoduTavirSecildi,
+            default(SesKlipSeti),
+            aktifKimlik.cinsiyet,
+            aktifKimlik.GetYasGrubu());
+    }
 
-        // Baglanti bahce cumlesi tanimliysa oraya ATLA (dallanma) — normal agaca gecis gibi
-        // davranir, oradan itibaren secenekler tekrar normal akista islenir.
+    private void DedikoduTavirSecildi(int index)
+    {
+        if (tavirBekleyenDedikodu == null || DedikoduYoneticisi.Instance == null || aktifKimlik == null) return;
+
+        DedikoduData d = tavirBekleyenDedikodu;
+        tavirBekleyenDedikodu = null;
+
+        DedikoduPaylasimTavri tavir = DedikoduPaylasimTavri.OlduguGibi;
+        if (index == 1) tavir = DedikoduPaylasimTavri.Yumusat;
+        else if (index == 2) tavir = DedikoduPaylasimTavri.Kiskirt;
+
+        DedikoduYoneticisi.Instance.DedikoduPaylasildi(d, tavir);
+
         if (!string.IsNullOrEmpty(d.baglananBahceCumleId))
         {
             BahceSohbetSonucu dalSonucu = BahceSohbetYoneticisi.Instance.CumleyeAtla(aktifMusteri, d.baglananBahceCumleId, aktifKimlik);
             if (dalSonucu != null) { SonucuGoster(dalSonucu); return; }
         }
 
-        // Baglanti yok (ya da bulunamadi) — sadece duz tepki metnini goster, konusma orada biter.
         List<string> bos = new List<string>();
         aktifPaylasilabilecekler = null;
         aktifNormalSecenekSayisi = 0;
-        DialogueBox.Instance.SecenekliGoster(aktifKimlik.musteriIsmi, d.PaylasimTepkiMetniCoz(), bos, null, d.paylasimSesi, aktifKimlik.cinsiyet, aktifKimlik.GetYasGrubu());
+        DialogueBox.Instance.SecenekliGoster(aktifKimlik.musteriIsmi, d.TavraGoreTepkiMetniCoz(tavir), bos, null, d.paylasimSesi, aktifKimlik.cinsiyet, aktifKimlik.GetYasGrubu());
     }
 
     private void OnTriggerEnter2D(Collider2D other)

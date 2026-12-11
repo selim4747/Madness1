@@ -1,4 +1,4 @@
-﻿// PCMusteriArsiviUI.cs — Stardew tarzi PC Musteri Arsivi: Solda samimiyete gore sirali ScrollRect, sagda kaydirilabilir bilgi dosyasi
+﻿// PCMusteriArsiviUI.cs — Stardew tarzi PC Musteri Arsivi: CustomerData -> NPCKimligi ile birlesik, gelmeden bilgi acma destekli
 // NJG Games | Delilik | Unity 6 | UTF-8 with BOM
 using UnityEngine;
 using UnityEngine.UI;
@@ -41,6 +41,20 @@ public class PCMusteriArsiviUI : MonoBehaviour
         ListeyiYenile();
     }
 
+    private string ListeAdiAl(NPCKimligi veri, NPCKayitDurumu durum)
+    {
+        if (durum != null && durum.tanisildi)
+            return veri.musteriIsmi;
+
+        if (durum != null && durum.isimAcik)
+            return veri.musteriIsmi + " (Henüz Tanışılmadı)";
+
+        if (durum != null && durum.HerhangiBilgiAcikMi())
+            return "??? (Hakkında Bilgi Var)";
+
+        return "??? (Kilitli)";
+    }
+
     public void ListeyiYenile()
     {
         for (int i = 0; i < olusturulanSatirlar.Count; i++)
@@ -50,20 +64,17 @@ public class PCMusteriArsiviUI : MonoBehaviour
         if (SamimiyetVeBilgiYoneticisi.Instance == null || listeContent == null || npcSatirPrefab == null)
             return;
 
-        List<NPCBilgiData> sirali = SamimiyetVeBilgiYoneticisi.Instance.SiraliNpcListesiAl();
+        List<NPCKimligi> sirali = SamimiyetVeBilgiYoneticisi.Instance.SiraliNpcListesiAl();
         for (int i = 0; i < sirali.Count; i++)
         {
-            NPCBilgiData veri = sirali[i];
-            NPCKayitDurumu durum = SamimiyetVeBilgiYoneticisi.Instance.DurumAl(veri.npcIsmi);
-            int maxPuan = SamimiyetVeBilgiYoneticisi.Instance.MaxSamimiyetAl(veri.npcIsmi);
+            NPCKimligi veri = sirali[i];
+            NPCKayitDurumu durum = SamimiyetVeBilgiYoneticisi.Instance.DurumAl(veri.musteriIsmi);
+            int maxPuan = SamimiyetVeBilgiYoneticisi.Instance.MaxSamimiyetAl(veri.musteriIsmi);
 
             GameObject satir = Instantiate(npcSatirPrefab, listeContent);
             olusturulanSatirlar.Add(satir);
 
-            string ad = (durum != null && durum.tanisildi)
-                ? (string.IsNullOrEmpty(veri.gorunenAd) ? veri.npcIsmi : veri.gorunenAd)
-                : "??? (Kilitli)";
-
+            string ad = ListeAdiAl(veri, durum);
             TMP_Text txt = satir.GetComponentInChildren<TMP_Text>();
             if (txt != null)
                 txt.text = ad + "   [" + (durum != null ? durum.samimiyet : 0) + " / " + maxPuan + "]";
@@ -71,7 +82,7 @@ public class PCMusteriArsiviUI : MonoBehaviour
             Button btn = satir.GetComponent<Button>();
             if (btn != null)
             {
-                string yakalananIsim = veri.npcIsmi;
+                string yakalananIsim = veri.musteriIsmi;
                 btn.onClick.RemoveAllListeners();
                 btn.onClick.AddListener(() => DetayiGoster(yakalananIsim));
             }
@@ -80,7 +91,7 @@ public class PCMusteriArsiviUI : MonoBehaviour
         if (!string.IsNullOrEmpty(seciliNpcIsmi))
             DetayiGoster(seciliNpcIsmi);
         else if (sirali.Count > 0)
-            DetayiGoster(sirali[0].npcIsmi);
+            DetayiGoster(sirali[0].musteriIsmi);
     }
 
     public void DetayiGoster(string npcIsmi)
@@ -88,7 +99,7 @@ public class PCMusteriArsiviUI : MonoBehaviour
         seciliNpcIsmi = npcIsmi;
         if (SamimiyetVeBilgiYoneticisi.Instance == null) return;
 
-        NPCBilgiData veri = SamimiyetVeBilgiYoneticisi.Instance.VeriAl(npcIsmi);
+        NPCKimligi veri = SamimiyetVeBilgiYoneticisi.Instance.VeriAl(npcIsmi);
         NPCKayitDurumu durum = SamimiyetVeBilgiYoneticisi.Instance.DurumAl(npcIsmi);
         if (veri == null || durum == null) return;
 
@@ -96,14 +107,12 @@ public class PCMusteriArsiviUI : MonoBehaviour
 
         if (detayPortre != null)
         {
-            detayPortre.sprite = veri.portre;
+            detayPortre.sprite = veri.PortreAl();
             detayPortre.color = durum.tanisildi ? Color.white : new Color(0.15f, 0.15f, 0.15f, 1f);
         }
 
         if (detayBaslikText != null)
-            detayBaslikText.text = durum.tanisildi
-                ? (string.IsNullOrEmpty(veri.gorunenAd) ? veri.npcIsmi : veri.gorunenAd)
-                : "??? (Henuz Tanisilmadi)";
+            detayBaslikText.text = ListeAdiAl(veri, durum);
 
         if (detaySamimiyetText != null)
             detaySamimiyetText.text = "Samimiyet: " + durum.samimiyet + " / " + maxPuan;
@@ -127,10 +136,10 @@ public class PCMusteriArsiviUI : MonoBehaviour
             else
                 sb.AppendLine("<b>Akrabalar:</b> ???");
 
-            sb.AppendLine("<b>Kitap Zevki:</b> " + (durum.kitapZevkiAcik && !string.IsNullOrEmpty(veri.kitapZevki) ? veri.kitapZevki : "???"));
-            sb.AppendLine("<b>Gercek Kimlik:</b> " + (durum.gercekKimlikAcik && !string.IsNullOrEmpty(veri.gercekKimlik) ? veri.gercekKimlik : "??? (Kilitli)"));
+            sb.AppendLine("<b>Kitap Zevki:</b> " + (durum.kitapZevkiAcik ? veri.KitapZevkiMetniAl() : "???"));
+            sb.AppendLine("<b>Gerçek Kimlik:</b> " + (durum.gercekKimlikAcik && !string.IsNullOrEmpty(veri.gercekKimlik) ? veri.gercekKimlik : "??? (Kilitli)"));
             sb.AppendLine();
-            sb.AppendLine("<b>Ogrenilen Olaylar & Notlar:</b>");
+            sb.AppendLine("<b>Öğrenilen Olaylar & Notlar:</b>");
 
             if (durum.acilanNotlar != null && durum.acilanNotlar.Count > 0)
             {
@@ -139,7 +148,7 @@ public class PCMusteriArsiviUI : MonoBehaviour
             }
             else
             {
-                sb.AppendLine("Henuz kayitli bir bilgi yok.");
+                sb.AppendLine("Henüz kayıtlı bir bilgi yok.");
             }
 
             detayGovdeText.text = sb.ToString();

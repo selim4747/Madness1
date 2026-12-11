@@ -592,7 +592,7 @@ GameObject:
   - component: {fileID: 6155821621520607977}
   - component: {fileID: 6341261662108470837}
   m_Layer: 6
-  m_Name: GameObject
+  m_Name: SohbetRadari
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

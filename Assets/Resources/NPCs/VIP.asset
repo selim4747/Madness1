@@ -15,6 +15,7 @@ MonoBehaviour:
   karakterHavuzu:
   - musteriIsmi: "Gal\u0131n E\u015Fci"
     cinsiyet: 1
+    yas: 30
     loreHikayesi: "Zafk\u0131n\u0131n amcas\u0131."
     sevilenTurler: 0500000002000000
     sevmedigiTurler: 
@@ -22,6 +23,18 @@ MonoBehaviour:
     odemeCarpani: 1
     incelemeSuresiCarpani: 1
     meslek: 
+    portre: {fileID: 0}
+    lakap: 
+    aileAdi: 
+    akrabalar: []
+    kitapZevkiOzelNot: 
+    gercekKimlik: 
+    baslangicMaxSamimiyet: 25
+    tavanGenislemeKurallari: []
+    siraliOlaylar: []
+    genelSohbetler: []
+    sikilmaCumlesi: "Bug\xFCnl\xFCk bu kadar sohbet yeter, biraz kitaplara bakay\u0131m."
+    tekSeferlikSecimliOlaylar: []
     ozelDiyaloglar:
     - "Bu k\xFCt\xFCphanenin yemek raf\u0131 \xE7ok k\xFC\xE7\xFCk, benim mutfa\u011F\u0131mdaki
       kitapl\u0131\u011F\u0131m daha b\xFCy\xFCk."
@@ -47,8 +60,13 @@ MonoBehaviour:
     herKacGundeBir: 0
     enErkenGun: 0
     enGecGun: 0
+    cokluKisilikliMi: 0
+    digerKisilikIhtimali: 0.25
+    digerKisilikIsmi: 
+    digerKisilikDiyaloglari: []
   - musteriIsmi: Vezna Bura
     cinsiyet: 1
+    yas: 30
     loreHikayesi: "Evrende s\u0131radan bir vatanda\u015F."
     sevilenTurler: 0500000001000000
     sevmedigiTurler: 
@@ -56,6 +74,18 @@ MonoBehaviour:
     odemeCarpani: 1
     incelemeSuresiCarpani: 1
     meslek: 
+    portre: {fileID: 0}
+    lakap: 
+    aileAdi: 
+    akrabalar: []
+    kitapZevkiOzelNot: 
+    gercekKimlik: 
+    baslangicMaxSamimiyet: 25
+    tavanGenislemeKurallari: []
+    siraliOlaylar: []
+    genelSohbetler: []
+    sikilmaCumlesi: "Bug\xFCnl\xFCk bu kadar sohbet yeter, biraz kitaplara bakay\u0131m."
+    tekSeferlikSecimliOlaylar: []
     ozelDiyaloglar:
     - "Bura ailesinin eski bir ferdiyim, duymu\u015F olabilirsiniz."
     - "Necale, bu k\xFCt\xFCphanede eski aile kay\u0131tlar\u0131 var m\u0131 acaba?
@@ -76,8 +106,13 @@ MonoBehaviour:
     herKacGundeBir: 0
     enErkenGun: 0
     enGecGun: 0
+    cokluKisilikliMi: 0
+    digerKisilikIhtimali: 0.25
+    digerKisilikIsmi: 
+    digerKisilikDiyaloglari: []
   - musteriIsmi: "Huj E\u015Fci"
     cinsiyet: 0
+    yas: 30
     loreHikayesi: "Evrende s\u0131radan bir vatanda\u015F."
     sevilenTurler: 080000000000000005000000
     sevmedigiTurler: 
@@ -85,6 +120,18 @@ MonoBehaviour:
     odemeCarpani: 0.9953921
     incelemeSuresiCarpani: 1.2932786
     meslek: "M\xFChendis"
+    portre: {fileID: 0}
+    lakap: 
+    aileAdi: 
+    akrabalar: []
+    kitapZevkiOzelNot: 
+    gercekKimlik: 
+    baslangicMaxSamimiyet: 25
+    tavanGenislemeKurallari: []
+    siraliOlaylar: []
+    genelSohbetler: []
+    sikilmaCumlesi: "Bug\xFCnl\xFCk bu kadar sohbet yeter, biraz kitaplara bakay\u0131m."
+    tekSeferlikSecimliOlaylar: []
     ozelDiyaloglar:
     - "Bug\xFCn sadece bakmaya geldim, almayaca\u011F\u0131m san\u0131r\u0131m."
     - "Kap\u0131dan girer girmez huzur buluyorum, tuhaf de\u011Fil mi?"
@@ -115,8 +162,13 @@ MonoBehaviour:
     herKacGundeBir: 0
     enErkenGun: 0
     enGecGun: 0
+    cokluKisilikliMi: 0
+    digerKisilikIhtimali: 0.25
+    digerKisilikIsmi: 
+    digerKisilikDiyaloglari: []
   - musteriIsmi: "Kyldo Sar\u0131"
     cinsiyet: 1
+    yas: 30
     loreHikayesi: "Evrende s\u0131radan bir vatanda\u015F."
     sevilenTurler: 050000000000000008000000
     sevmedigiTurler: 
@@ -124,6 +176,18 @@ MonoBehaviour:
     odemeCarpani: 0.8896616
     incelemeSuresiCarpani: 1.3932731
     meslek: Doktor
+    portre: {fileID: 0}
+    lakap: 
+    aileAdi: 
+    akrabalar: []
+    kitapZevkiOzelNot: 
+    gercekKimlik: 
+    baslangicMaxSamimiyet: 25
+    tavanGenislemeKurallari: []
+    siraliOlaylar: []
+    genelSohbetler: []
+    sikilmaCumlesi: "Bug\xFCnl\xFCk bu kadar sohbet yeter, biraz kitaplara bakay\u0131m."
+    tekSeferlikSecimliOlaylar: []
     ozelDiyaloglar:
     - "Param yetince gelirim yine, bug\xFCnl\xFCk bu kadar."
     - "Bug\xFCn buraya gelirken bir \u015Fark\u0131 dinledim, h\xE2l\xE2 kafamda."
@@ -150,8 +214,13 @@ MonoBehaviour:
     herKacGundeBir: 0
     enErkenGun: 0
     enGecGun: 0
+    cokluKisilikliMi: 0
+    digerKisilikIhtimali: 0.25
+    digerKisilikIsmi: 
+    digerKisilikDiyaloglari: []
   - musteriIsmi: "Zal Sar\u0131"
     cinsiyet: 1
+    yas: 30
     loreHikayesi: "Evrende s\u0131radan bir vatanda\u015F."
     sevilenTurler: 020000000400000001000000
     sevmedigiTurler: 
@@ -159,6 +228,18 @@ MonoBehaviour:
     odemeCarpani: 1.0536475
     incelemeSuresiCarpani: 1.3240292
     meslek: "M\xFChendis"
+    portre: {fileID: 0}
+    lakap: 
+    aileAdi: 
+    akrabalar: []
+    kitapZevkiOzelNot: 
+    gercekKimlik: 
+    baslangicMaxSamimiyet: 25
+    tavanGenislemeKurallari: []
+    siraliOlaylar: []
+    genelSohbetler: []
+    sikilmaCumlesi: "Bug\xFCnl\xFCk bu kadar sohbet yeter, biraz kitaplara bakay\u0131m."
+    tekSeferlikSecimliOlaylar: []
     ozelDiyaloglar:
     - "Bu \u015Fehirde herkes bir g\xFCn gidecekmi\u015F gibi ya\u015F\u0131yor,
       sen de mi hissediyorsun?"
@@ -190,8 +271,13 @@ MonoBehaviour:
     herKacGundeBir: 0
     enErkenGun: 0
     enGecGun: 0
+    cokluKisilikliMi: 0
+    digerKisilikIhtimali: 0.25
+    digerKisilikIsmi: 
+    digerKisilikDiyaloglari: []
   - musteriIsmi: Yejen Bura
     cinsiyet: 0
+    yas: 30
     loreHikayesi: "Evrende s\u0131radan bir vatanda\u015F."
     sevilenTurler: 040000000100000005000000
     sevmedigiTurler: 
@@ -199,6 +285,18 @@ MonoBehaviour:
     odemeCarpani: 0.89612544
     incelemeSuresiCarpani: 1.1382993
     meslek: Esnaf
+    portre: {fileID: 0}
+    lakap: 
+    aileAdi: 
+    akrabalar: []
+    kitapZevkiOzelNot: 
+    gercekKimlik: 
+    baslangicMaxSamimiyet: 25
+    tavanGenislemeKurallari: []
+    siraliOlaylar: []
+    genelSohbetler: []
+    sikilmaCumlesi: "Bug\xFCnl\xFCk bu kadar sohbet yeter, biraz kitaplara bakay\u0131m."
+    tekSeferlikSecimliOlaylar: []
     ozelDiyaloglar:
     - "\u015Eu raf\u0131n d\xFCzeni de\u011Fi\u015Fmi\u015F, al\u0131\u015Fmam biraz
       zaman alacak."
@@ -227,8 +325,13 @@ MonoBehaviour:
     herKacGundeBir: 0
     enErkenGun: 0
     enGecGun: 0
+    cokluKisilikliMi: 0
+    digerKisilikIhtimali: 0.25
+    digerKisilikIsmi: 
+    digerKisilikDiyaloglari: []
   - musteriIsmi: Yulkom Eldig
     cinsiyet: 1
+    yas: 30
     loreHikayesi: "Evrende s\u0131radan bir vatanda\u015F."
     sevilenTurler: 010000000000000008000000
     sevmedigiTurler: 
@@ -236,6 +339,18 @@ MonoBehaviour:
     odemeCarpani: 1.1012124
     incelemeSuresiCarpani: 0.9730288
     meslek: "M\xFChendis"
+    portre: {fileID: 0}
+    lakap: 
+    aileAdi: 
+    akrabalar: []
+    kitapZevkiOzelNot: 
+    gercekKimlik: 
+    baslangicMaxSamimiyet: 25
+    tavanGenislemeKurallari: []
+    siraliOlaylar: []
+    genelSohbetler: []
+    sikilmaCumlesi: "Bug\xFCnl\xFCk bu kadar sohbet yeter, biraz kitaplara bakay\u0131m."
+    tekSeferlikSecimliOlaylar: []
     ozelDiyaloglar:
     - "\u0130nsan neden bu kadar \xE7ok soru sorar sence?"
     - "Sence her insan bir g\xFCn huzur bulur mu?"
@@ -265,5 +380,9 @@ MonoBehaviour:
     herKacGundeBir: 0
     enErkenGun: 0
     enGecGun: 0
+    cokluKisilikliMi: 0
+    digerKisilikIhtimali: 0.25
+    digerKisilikIsmi: 
+    digerKisilikDiyaloglari: []
   preferredRarity: 0
   budget: 1000

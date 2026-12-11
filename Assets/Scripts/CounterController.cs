@@ -1,4 +1,4 @@
-// CounterController.cs — Kasa: bekleyen musteri kuyrugu ve anlik satis
+﻿// CounterController.cs — Kasa: bekleyen musteri kuyrugu, anlik satis ve V2 Ozel/Joker kitap samimiyet koprusu
 // NJG Games | Delilik | Unity 6 | UTF-8 with BOM
 using UnityEngine;
 using Madness.Mods;
@@ -14,14 +14,8 @@ public class CounterController : MonoBehaviour
     [SerializeField] private float confirmRange = 1.8f;
 
     private readonly List<CustomerController> waiting = new List<CustomerController>();
-
-    // Kasaya YOLDA olan (henuz fiziksel olarak varmamis) musteriler. RegisterWaitingCustomer'a
-    // gore ayri tutulur ki herkes kendi sira noktasina yurusun, kasanin tam ortasinda ust uste
-    // yigilmasinlar (eskiden hepsi kasa.transform.position'a yuruyordu).
     private readonly List<CustomerController> enRoute = new List<CustomerController>();
 
-    /// <summary>CustomerController.GoToCounter() kasaya yola cikarken cagirir — henuz varmadan
-    /// once bile cakismasin diye kendine ait bos bir sira noktasi ayirtir.</summary>
     public Vector3 GetApproachPoint(CustomerController customer)
     {
         if (!enRoute.Contains(customer) && !waiting.Contains(customer)) enRoute.Add(customer);
@@ -33,12 +27,9 @@ public class CounterController : MonoBehaviour
             return queuePoints[index].position;
         }
 
-        // Sira noktalari Inspector'dan ayarlanmamissa eski davranisa (kasanin kendisi) duser —
-        // tek nokta oldugu icin yigilma riski var, queuePoints atamak sart.
         return transform.position;
     }
 
-    /// <summary>Musteri kasaya varmadan vazgecerse (isyan/silinme vs.) yoldaki kaydini temizler.</summary>
     public void CancelApproach(CustomerController customer)
     {
         enRoute.Remove(customer);
@@ -46,7 +37,6 @@ public class CounterController : MonoBehaviour
 
     public int WaitingCount { get { return waiting.Count; } }
 
-    /// <summary>Siradaki (en onde bekleyen) musteri — vezne ekraninda bilgilerini gostermek icin.</summary>
     public CustomerController SiradakiMusteri
     {
         get { return waiting.Count > 0 ? waiting[0] : null; }
@@ -63,13 +53,11 @@ public class CounterController : MonoBehaviour
 
     public void RegisterWaitingCustomer(CustomerController customer)
     {
-        enRoute.Remove(customer); // artik yolda degil, resmen kuyruga giriyor
+        enRoute.Remove(customer);
         if (waiting.Contains(customer)) return;
 
         waiting.Add(customer);
         customer.OnFinished += HandleCustomerFinished;
-
-        // Müşteri sıraya girdiği an saatini kaydeder!
         customer.CounterArrivalTime = Time.time;
 
         RepositionQueue();
@@ -91,7 +79,6 @@ public class CounterController : MonoBehaviour
             waiting[i].MoveTo(queuePoints[i].position);
     }
 
-    /// <summary>PlayerInteraction tarafindan cagrilir. Menzildeki en yakin musteriyi onaylar.</summary>
     public bool TryConfirmNearest(Vector3 playerPosition)
     {
         CustomerController nearest = GetNearestInRange(playerPosition);
@@ -99,28 +86,26 @@ public class CounterController : MonoBehaviour
 
         BookData book = nearest.CarriedBook;
 
-        // YENİ DEV YAPAY ZEKA: Müşterinin elinde kitap yoksa şikayet etmeye gelmiştir!
         if (book == null)
         {
             DevLog.Info($"🗣️ Kasiyer: Kusura bakmayın {(nearest.SecilenKimlik != null ? nearest.SecilenKimlik.musteriIsmi : "efendim")}, o türde kitabımız kalmamış!");
-            nearest.LeaveUnsatisfied(bahceDenensin: true); // Şikayetini dinledik, adamı yolladık — bahçe hakkı olsun
+            nearest.LeaveUnsatisfied(bahceDenensin: true);
             return true;
         }
 
-        // SATIR 69 ÇÖKME ZIRHLARI (Manager'lar yoksa bile oyun patlamaz!)
         int price = book.GetFinalPrice();
-        // KISILIK: comert musteri fazla, pazarlikci az oder.
-        // NOT: KaraKitapOzelData (kisiye ozel kitap) icin bu carpan UYGULANMAMALI —
-        // "fiyati ne olursa olsun bariyer degil, tam fiyat oder" tasarim karari henuz
-        // burada kodlanmadi (Kara Kitap Satici satis akisi kurulunca eklenecek).
-        if (nearest.SecilenKimlik != null)
+
+        // Kisiye ozel kitaplarda (KaraKitapOzelData) pazarlik/odeme carpani uygulanmaz — tam fiyat oder.
+        if (!(book is KaraKitapOzelData) && nearest.SecilenKimlik != null)
             price = Mathf.RoundToInt(price * Mathf.Max(0.1f, nearest.SecilenKimlik.odemeCarpani));
+
         SaleContext saleContext = new SaleContext { Customer = nearest, Book = book, Price = price };
         saleContext.Price = price;
         ModEventBus.Publish(saleContext);
         if (saleContext.Cancelled) { nearest.LeaveUnsatisfied(); return true; }
         price = Mathf.Max(0, saleContext.Price);
         saleContext.Served = true;
+
         if (EconomyManager.Instance != null) EconomyManager.Instance.AddGold(price);
         else DevLog.Warning("💸 EconomyManager sahnede yok, para havaya uçtu!");
 
@@ -129,28 +114,39 @@ public class CounterController : MonoBehaviour
         float waited = Time.time - nearest.CounterArrivalTime;
         if (SatisfactionTracker.Instance != null) SatisfactionTracker.Instance.RecordSale(waited);
 
-        // Statik sınıflar doğrudan çağrılır
         PlayerProgressStats.AddBookSold(book.rarity);
 
-        // OZEL RAF sayaclari: bu kitap joker mi, yoksa kisiye ozel mi?
-        if (book is KaraKitapJokerData) PlayerProgressStats.AddJokerBookSold();
+        string musteriIsmi = nearest.SecilenKimlik != null ? nearest.SecilenKimlik.musteriIsmi : "";
+
+        // OZEL RAF sayaclari + V2 SAMIMIYET KOPRUSU (Joker +3, Ozel +5)
+        if (book is KaraKitapJokerData)
+        {
+            PlayerProgressStats.AddJokerBookSold();
+            if (SamimiyetVeBilgiYoneticisi.Instance != null && !string.IsNullOrEmpty(musteriIsmi))
+            {
+                SamimiyetVeBilgiYoneticisi.Instance.JokerKitapVerildi(musteriIsmi);
+                if (ToastNotification.Instance != null)
+                    ToastNotification.Instance.Show(musteriIsmi + " Joker kitabı çok sevdi! (+3 Samimiyet)", 2.5f);
+            }
+        }
         else if (book is KaraKitapOzelData ozelKitap)
         {
             PlayerProgressStats.AddUniqueBookSold();
 
-            // Kisiye ozel kitap satin alinince, o kisinin normal sohbet havuzuna kitapla
-            // ilgili ekstra diyaloglar kalici olarak eklenir.
-            if (OzelKitapDiyaloglariYoneticisi.Instance != null && nearest.SecilenKimlik != null)
-                OzelKitapDiyaloglariYoneticisi.Instance.KitapSatildi(ozelKitap, nearest.SecilenKimlik.musteriIsmi);
+            if (OzelKitapDiyaloglariYoneticisi.Instance != null && !string.IsNullOrEmpty(musteriIsmi))
+                OzelKitapDiyaloglariYoneticisi.Instance.KitapSatildi(ozelKitap, musteriIsmi);
+
+            if (SamimiyetVeBilgiYoneticisi.Instance != null && !string.IsNullOrEmpty(musteriIsmi))
+            {
+                SamimiyetVeBilgiYoneticisi.Instance.OzelKitapVerildi(musteriIsmi);
+                if (ToastNotification.Instance != null)
+                    ToastNotification.Instance.Show(musteriIsmi + " kendi özel kitabını buldu! (+5 Samimiyet)", 3f);
+            }
         }
 
-        // SARHOŞ KİTAP (çılgın özellik): hangi Kara Kitap satılırsa satılsın (joker ya da
-        // özel), küçük bir ihtimalle sarhoş efekti tetiklenir.
         if ((book is KaraKitapJokerData || book is KaraKitapOzelData) && SarhosKitapEfekti.Instance != null)
             SarhosKitapEfekti.Instance.SansliTetikle();
 
-        // VIP musteriye satis yapildiysa ayri sayaca da eklenir (CustomerData.preferredRarity
-        // Legendary/Mythic ise MusteriTipi.VIP sayilir — HikayeKonuguYoneticisi ile ayni kural).
         if (nearest.Profile != null &&
             (nearest.Profile.preferredRarity == Rarity.Legendary || nearest.Profile.preferredRarity == Rarity.Mythic))
         {
@@ -164,7 +160,6 @@ public class CounterController : MonoBehaviour
         return true;
     }
 
-    /// <summary>Etkilesim butonunun aktif olup olmayacagini UI'a bildirir.</summary>
     public bool IsAnyCustomerInRange(Vector3 playerPosition)
     {
         return GetNearestInRange(playerPosition) != null;
@@ -178,9 +173,6 @@ public class CounterController : MonoBehaviour
         for (int i = 0; i < waiting.Count; i++)
         {
             CustomerController c = waiting[i];
-
-            // İŞTE KÖRLÜĞÜ BİTİRDİĞİMİZ YER! Kasiyer artık eli boş adamı da görüyor.
-            // Eski kod: if (c == null || c.CarriedBook == null) continue;
             if (c == null) continue;
 
             float d = Vector3.Distance(playerPosition, c.transform.position);
@@ -192,5 +184,4 @@ public class CounterController : MonoBehaviour
         }
         return nearest;
     }
-
 }

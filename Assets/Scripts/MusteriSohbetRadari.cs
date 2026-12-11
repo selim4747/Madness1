@@ -1,9 +1,4 @@
-﻿// MusteriSohbetRadari.cs — SADECE MAGAZA (dukkan icinde yururken) sohbeti icin. Bahce
-// sohbeti artik BahceSohbetRadari'ye tasindi — bu script bahcedeyken KENDINI KAYIT ETMEZ.
-//
-// DEDIKODU ZINCIRI: magazada da bahcedeki gibi calisir ama daha sade — dallanma YOK (o
-// sadece bahce agacinda var), sadece OGRENME (kaynak kisiyle konusunca) ve PAYLASIM (hedef
-// kisiyle konusunca secenek olarak sunulur) var.
+﻿// MusteriSohbetRadari.cs — Magaza sohbeti: V2 Sirali Diyalog + Tek Seferlik Secimli An + Sikilma + 3 Tavirli Dedikodu
 // NJG Games | Delilik | Unity 6 | UTF-8 with BOM
 using UnityEngine;
 using System.Collections.Generic;
@@ -13,9 +8,9 @@ public class MusteriSohbetRadari : MonoBehaviour, ISohbetHedefi, ISohbetDuraklat
     private NPCKimligi musteriKimligi;
     private CustomerController musteriScripti;
 
-    // O turda gosterilen secenek listesi = sadece dedikodu paylasim secenekleri (magazada
-    // baska secenek yok).
     private List<DedikoduData> aktifPaylasilabilecekler;
+    private DedikoduData tavirBekleyenDedikodu;
+    private SecimliOlayBlogu aktifSecimliOlay;
 
     public Transform SohbetTransformuAl() { return transform; }
 
@@ -28,71 +23,223 @@ public class MusteriSohbetRadari : MonoBehaviour, ISohbetHedefi, ISohbetDuraklat
         // MAGAZA disinda (bahcedeyse) bu radar hic konusmaz — o is BahceSohbetRadari'de.
         if (musteriScripti.BahcedeMi) return;
 
-        // 1) DEDIKODU OGRENME: bu kisiden henuz ogrenilmemis bir dedikodu varsa, bu tur ONU
-        // goster (normal havuzdan laf secmenin YERINE gecer).
+        // Coklu kisilik aktifse: normal/V2/dedikodu atlanir, sadece diger kisilik lafi gosterilir.
+        if (musteriScripti.DigerKisilikAktifMi)
+        {
+            string digerLaf = NormalLafSecVeIsaretle();
+            if (!string.IsNullOrEmpty(digerLaf)) GosterTekSatir(digerLaf);
+            return;
+        }
+
+        // 1) DEDIKODU OGRENME: bu kisiden henuz ogrenilmemis bir dedikodu varsa once onu ogren.
         if (DedikoduYoneticisi.Instance != null)
         {
             DedikoduData ogrenilecek = DedikoduYoneticisi.Instance.OgrenilebilecekDedikoduBul(musteriKimligi.musteriIsmi);
             if (ogrenilecek != null)
             {
                 DedikoduYoneticisi.Instance.DedikoduOgrenildi(ogrenilecek);
-                SohbetEdildiBildir();
+                EskiSohbetBildirV2Yoksa();
                 GosterTekSatir(ogrenilecek.OgrenmeMetniCoz(), ogrenilecek.ogrenmeSesi);
                 return;
             }
         }
 
-        // 2) DEDIKODU PAYLASIMI: bu kisiYLE paylasilabilecek dedikodu varsa, normal lafla
-        // BIRLIKTE secenek olarak sunulur.
+        // 2) DEDIKODU PAYLASIMI: bu kisiyle paylasilabilecek dedikodu varsa secenek sun (yaninda normal sohbet hakki da dursun).
         List<DedikoduData> paylasilabilecekler = DedikoduYoneticisi.Instance != null
             ? DedikoduYoneticisi.Instance.PaylasilabilecekDedikodularBul(musteriKimligi.musteriIsmi)
             : null;
 
-        string normalLaf = NormalLafSecVeIsaretle();
-
-        if (paylasilabilecekler != null && paylasilabilecekler.Count > 0)
+        if (paylasilabilecekler != null && paylasilabilecekler.Count > 0 && DialogueBox.Instance != null)
         {
-            List<string> secenekler = new List<string>();
-            foreach (DedikoduData d in paylasilabilecekler)
-                secenekler.Add("💬 " + LokalizasyonYardimcisi.SistemMetniCoz("buton_dedikodu_paylas", "{0} hakkında bir şey söyle").Replace("{0}", d.kaynakIsim));
-
             aktifPaylasilabilecekler = paylasilabilecekler;
-            string gosterilecekMetin = !string.IsNullOrEmpty(normalLaf) ? normalLaf : "...";
-
-            SohbetEdildiBildir();
-            if (DialogueBox.Instance != null)
+            List<string> secenekler = new List<string>();
+            for (int i = 0; i < paylasilabilecekler.Count; i++)
             {
-                DialogueBox.Instance.SecenekliGoster(GosterilenIsim(), gosterilecekMetin, secenekler, DedikoduSecimYapildi, default(SesKlipSeti), musteriKimligi.cinsiyet, musteriKimligi.GetYasGrubu());
+                DedikoduData d = paylasilabilecekler[i];
+                secenekler.Add("💬 " + LokalizasyonYardimcisi.SistemMetniCoz("buton_dedikodu_paylas", "{0} hakkında bir şey söyle").Replace("{0}", d.kaynakIsim));
             }
+            secenekler.Add("🗨️ Normal sohbet et");
+
+            DialogueBox.Instance.SecenekliGoster(
+                GosterilenIsim(),
+                "Bir şey mi söyleyecektin?",
+                secenekler,
+                DedikoduVeyaNormalSecildi,
+                default(SesKlipSeti),
+                musteriKimligi.cinsiyet,
+                musteriKimligi.GetYasGrubu());
             return;
         }
 
-        if (string.IsNullOrEmpty(normalLaf)) return; // limit dolmus, dedikodu da yok -> eski davranis (hicbir sey gosterme)
+        // 3) NORMAL SOHBET: V2 NPCBilgiData varsa yeni sistem, yoksa eski ozelDiyaloglar yedegi.
+        NormalSohbetiBaslat();
+    }
 
-        SohbetEdildiBildir();
+    private void NormalSohbetiBaslat()
+    {
+        if (musteriKimligi == null) return;
+
+        // V2 SISTEMI: Sirali Olay (1 hak) / Tek Seferlik Secimli An / Genel Sohbet / Kisiye Ozel Sikilma
+        if (SamimiyetVeBilgiYoneticisi.Instance != null &&
+            SamimiyetVeBilgiYoneticisi.Instance.VeriAl(musteriKimligi.musteriIsmi) != null)
+        {
+            GunlukKonusmaSonucu sonuc = SamimiyetVeBilgiYoneticisi.Instance.KonusmaBaslat(musteriKimligi.musteriIsmi);
+            if (sonuc == null) return;
+
+            switch (sonuc.tip)
+            {
+                case KonusmaSonucTipi.TekSeferlikSecimli:
+                    SecimliOlayiGoster(sonuc.secimliOlay);
+                    return;
+
+                case KonusmaSonucTipi.SiraliOlay:
+                    SiraliOlayiGoster(sonuc.siraliOlay);
+                    return;
+
+                case KonusmaSonucTipi.GenelSohbet:
+                case KonusmaSonucTipi.Sikildi:
+                    if (!string.IsNullOrEmpty(sonuc.tekSatirMetin))
+                        GosterTekSatir(sonuc.tekSatirMetin);
+                    return;
+            }
+        }
+
+        // ESKI SISTEM YEDEGI (Henuz V2 NPCBilgiData karti olusturulmamis NPC'ler icin)
+        string normalLaf = NormalLafSecVeIsaretle();
+        if (string.IsNullOrEmpty(normalLaf)) return;
+
+        EskiSohbetBildirV2Yoksa();
         GosterTekSatir(normalLaf);
     }
 
-    /// <summary>Normal ozel-diyalog havuzundan (+ Kara Kitap/Dedikodu ile acilan kalici
-    /// satirlardan) rastgele bir laf secer ve gunluk sayaci isaretler. Secilecek bir sey
-    /// yoksa (havuz bos ya da limit dolmus) null doner.
-    ///
-    /// COKLU KISILIK aktifse: normal havuz + Kara Kitap/Dedikodu eklerinin YERINE, SADECE
-    /// digerKisilikDiyaloglari kullanilir (o an "baska biri" gibi konusuyor).</summary>
+    private void SiraliOlayiGoster(SiraliOlayBlogu olay)
+    {
+        if (olay == null || olay.satirlar == null || olay.satirlar.Count == 0 || DialogueBox.Instance == null)
+            return;
+
+        List<DialogueLine> satirlar = new List<DialogueLine>();
+        string isim = GosterilenIsim();
+        Cinsiyet cinsiyet = musteriKimligi != null ? musteriKimligi.cinsiyet : Cinsiyet.Erkek;
+        YasGrubu yas = musteriKimligi != null ? musteriKimligi.GetYasGrubu() : YasGrubu.Yetiskin;
+
+        for (int i = 0; i < olay.satirlar.Count; i++)
+        {
+            if (string.IsNullOrWhiteSpace(olay.satirlar[i])) continue;
+            satirlar.Add(new DialogueLine
+            {
+                speakerName = isim,
+                text = olay.satirlar[i],
+                konusanCinsiyeti = cinsiyet,
+                konusanYasGrubu = yas
+            });
+        }
+
+        if (satirlar.Count > 0)
+            DialogueBox.Instance.Show(satirlar);
+    }
+
+    private void SecimliOlayiGoster(SecimliOlayBlogu olay)
+    {
+        if (olay == null || DialogueBox.Instance == null) return;
+
+        aktifSecimliOlay = olay;
+        List<string> secenekler = new List<string>();
+        if (olay.secenekler != null)
+        {
+            for (int i = 0; i < olay.secenekler.Count; i++)
+                secenekler.Add(olay.secenekler[i].secenekMetni);
+        }
+
+        DialogueBox.Instance.SecenekliGoster(
+            GosterilenIsim(),
+            olay.soruMetni,
+            secenekler,
+            SecimliOlaySecildi,
+            default(SesKlipSeti),
+            musteriKimligi.cinsiyet,
+            musteriKimligi.GetYasGrubu());
+    }
+
+    private void SecimliOlaySecildi(int index)
+    {
+        if (aktifSecimliOlay == null || aktifSecimliOlay.secenekler == null ||
+            index < 0 || index >= aktifSecimliOlay.secenekler.Count)
+            return;
+
+        SecimliOlayBlogu olay = aktifSecimliOlay;
+        aktifSecimliOlay = null;
+
+        if (SamimiyetVeBilgiYoneticisi.Instance != null && musteriKimligi != null)
+            SamimiyetVeBilgiYoneticisi.Instance.SecimliOlaySonucunuUygula(musteriKimligi.musteriIsmi, olay, index);
+
+        string tepki = olay.secenekler[index].tepkiMetni;
+        if (!string.IsNullOrEmpty(tepki))
+            GosterTekSatir(tepki);
+        else if (DialogueBox.Instance != null)
+            DialogueBox.Instance.Close();
+    }
+
+    private void DedikoduVeyaNormalSecildi(int index)
+    {
+        if (aktifPaylasilabilecekler != null && index >= 0 && index < aktifPaylasilabilecekler.Count)
+        {
+            tavirBekleyenDedikodu = aktifPaylasilabilecekler[index];
+            TavirSeciminiGoster(tavirBekleyenDedikodu);
+            return;
+        }
+
+        // Son secenek: Normal sohbet et
+        NormalSohbetiBaslat();
+    }
+
+    private void TavirSeciminiGoster(DedikoduData d)
+    {
+        if (d == null || DialogueBox.Instance == null) return;
+
+        List<string> tavirlar = new List<string>
+        {
+            "🗣️ Olduğu gibi anlat (+1)",
+            "🕊️ Yumuşat / İyi şekilde söyle (+3)",
+            "🔥 Abart / Kışkırt"
+        };
+
+        DialogueBox.Instance.SecenekliGoster(
+            GosterilenIsim(),
+            d.kaynakIsim + " hakkında duyduklarını nasıl aktaracaksın?",
+            tavirlar,
+            DedikoduTavirSecildi,
+            default(SesKlipSeti),
+            musteriKimligi.cinsiyet,
+            musteriKimligi.GetYasGrubu());
+    }
+
+    private void DedikoduTavirSecildi(int index)
+    {
+        if (tavirBekleyenDedikodu == null || DedikoduYoneticisi.Instance == null) return;
+
+        DedikoduData secilen = tavirBekleyenDedikodu;
+        tavirBekleyenDedikodu = null;
+
+        DedikoduPaylasimTavri tavir = DedikoduPaylasimTavri.OlduguGibi;
+        if (index == 1) tavir = DedikoduPaylasimTavri.Yumusat;
+        else if (index == 2) tavir = DedikoduPaylasimTavri.Kiskirt;
+
+        DedikoduYoneticisi.Instance.DedikoduPaylasildi(secilen, tavir);
+        GosterTekSatir(secilen.TavraGoreTepkiMetniCoz(tavir), secilen.paylasimSesi);
+    }
+
     private string NormalLafSecVeIsaretle()
     {
         if (musteriScripti != null && musteriScripti.DigerKisilikAktifMi)
         {
             List<string> digerHavuz = musteriKimligi.digerKisilikDiyaloglari;
             if (digerHavuz == null || digerHavuz.Count == 0) return null;
-            return digerHavuz[Random.Range(0, digerHavuz.Count)]; // gunluk limit bu moda uygulanmaz — nadir bir an
+            return digerHavuz[Random.Range(0, digerHavuz.Count)];
         }
 
         List<string> havuz = musteriKimligi.ozelDiyaloglar;
         if (havuz == null || havuz.Count == 0) return null;
 
-        // OZEL KITAP OKUNDUKTAN SONRA + DEDIKODU PAYLASIMINDAN SONRA: bu kisi icin kalici
-        // olarak acilmis ekstra satirlar varsa havuza katilir.
         List<string> kitapDiyaloglari = OzelKitapDiyaloglariYoneticisi.Instance != null
             ? OzelKitapDiyaloglariYoneticisi.Instance.EkDiyaloglariAl(musteriKimligi.musteriIsmi)
             : null;
@@ -115,13 +262,17 @@ public class MusteriSohbetRadari : MonoBehaviour, ISohbetHedefi, ISohbetDuraklat
         return secilenLaf;
     }
 
-    private void SohbetEdildiBildir()
+    private void EskiSohbetBildirV2Yoksa()
     {
-        if (SadikMusteriYoneticisi.Instance != null)
+        // V2 verisi olan NPC'de samimiyet 2 gun seri kuraliyla SamimiyetVeBilgiYoneticisi'nden yonetilir.
+        if (SamimiyetVeBilgiYoneticisi.Instance != null && musteriKimligi != null &&
+            SamimiyetVeBilgiYoneticisi.Instance.VeriAl(musteriKimligi.musteriIsmi) != null)
+            return;
+
+        if (SadikMusteriYoneticisi.Instance != null && musteriKimligi != null)
             SadikMusteriYoneticisi.Instance.SohbetEdildi(musteriKimligi.musteriIsmi);
     }
 
-    /// <summary>COKLU KISILIK aktifse digerKisilikIsmi, degilse gercek musteriIsmi.</summary>
     private string GosterilenIsim()
     {
         if (musteriScripti != null && musteriScripti.DigerKisilikAktifMi && !string.IsNullOrEmpty(musteriKimligi.digerKisilikIsmi))
@@ -134,10 +285,6 @@ public class MusteriSohbetRadari : MonoBehaviour, ISohbetHedefi, ISohbetDuraklat
         GosterTekSatir(metin, default(SesKlipSeti));
     }
 
-    /// <summary>ses verilmezse (varsayilan/bos) — bu havuz coklu kaynagi (ozelDiyaloglar +
-    /// kitap/dedikodu ekleri) birlestirdigi icin tek tek klip takibi yapilmiyor, en azindan
-    /// DOGRU cinsiyet+yas grubunda "blabla" sesi calar. Dedikodu ogrenme/paylasim gibi
-    /// TEKIL, ozel-klipli satirlar icin cagiran taraf gercek SesKlipSeti verebilir.</summary>
     private void GosterTekSatir(string metin, SesKlipSeti ses)
     {
         DialogueLine satir = new DialogueLine();
@@ -163,23 +310,10 @@ public class MusteriSohbetRadari : MonoBehaviour, ISohbetHedefi, ISohbetDuraklat
             musteriScripti.SohbetiBitir();
     }
 
-    /// <summary>Oyuncu magazadaki dedikodu-paylas secenegini secince cagirir.</summary>
-    private void DedikoduSecimYapildi(int index)
-    {
-        if (aktifPaylasilabilecekler == null || index < 0 || index >= aktifPaylasilabilecekler.Count) return;
-        if (DedikoduYoneticisi.Instance == null) return;
-
-        DedikoduData secilen = aktifPaylasilabilecekler[index];
-        DedikoduYoneticisi.Instance.DedikoduPaylasildi(secilen);
-        SohbetEdildiBildir();
-        GosterTekSatir(secilen.PaylasimTepkiMetniCoz(), secilen.paylasimSesi);
-    }
-
     private void OnTriggerEnter2D(Collider2D other)
     {
         if (!other.CompareTag("Player") || PlayerInteraction.Instance == null) return;
 
-        // Bahcedeyken bu radar KAYDOLMAZ — BahceSohbetRadari devreye girer.
         CustomerController c = GetComponentInParent<CustomerController>();
         if (c != null && c.BahcedeMi) return;
 
