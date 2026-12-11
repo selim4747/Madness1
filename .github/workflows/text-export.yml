@@ -1,67 +1,124 @@
-name: Assets AI TXT Artifact (Sadece Değişenler)
+name: Assets AI TXT Export (Tek Seferlik - Tum Dosyalar)
 
 on:
-  push:
-    branches: [ main ]
-    paths:
-      - 'Assets/**'
   workflow_dispatch:
     inputs:
-      commit_sayisi:
-        description: 'Son kaç committe değişen dosyalar alınsın?'
+      max_mb:
+        description: 'Dosya basina maksimum boyut (MB)'
         required: false
-        default: '1'
+        default: '5'
+      include_meta:
+        description: '.meta dosyalari da dahil edilsin mi? (true/false)'
+        required: false
+        default: 'false'
 
 jobs:
-  export-changed-assets-txt:
+  export-all-txt:
     runs-on: ubuntu-latest
     steps:
-      - name: Repoyu çek
+      - name: Depoyu cek
         uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
 
-      - name: Değişen Assets dosyalarını .txt yap
+      - name: Tum okunabilir dosyalari TXT olarak disari aktar
         shell: python
         env:
-          BEFORE_SHA: ${{ github.event.before }}
-          COMMIT_SAYISI: ${{ github.event.inputs.commit_sayisi || '1' }}
+          MAX_MB: ${{ github.event.inputs.max_mb || '5' }}
+          INCLUDE_META: ${{ github.event.inputs.include_meta || 'false' }}
         run: |
-          import os, shutil, subprocess
+          import os
+          import shutil
 
           OUT_DIR = "AI_Okunabilir_TXT"
-          SKIP_DIRS = {"Examples & Extras", "Examples", "_Recovery"}
-          EXTS = {".prefab", ".asset", ".unity", ".meta", ".mat", ".anim", ".controller", ".overrideController", ".shader", ".asmdef", ".inputactions"}
+          TARGET_ROOTS = ["Assets", "ProjectSettings"]
+          SKIP_DIRS = {"_Recovery", ".git", "Library", "Temp", "Obj", "Logs", "Build", "Builds"}
 
-          before = os.environ.get("BEFORE_SHA", "").strip()
-          n = os.environ.get("COMMIT_SAYISI", "1").strip()
-          base_ref = f"HEAD~{n}" if (not before or set(before) == {"0"}) else before
+          ALLOWED_EXTS = {
+              ".cs", ".json", ".txt", ".md", ".xml", ".yaml", ".yml",
+              ".unity", ".prefab", ".asset", ".mat", ".anim", ".controller",
+              ".overridecontroller", ".shader", ".hlsl", ".cginc",
+              ".asmdef", ".asmref", ".uxml", ".uss", ".csv", ".ini", ".cfg",
+              ".inputactions", ".preset"
+          }
 
-          cmd = ["git", "-c", "core.quotepath=false", "diff", "--name-only", "--diff-filter=AM", base_ref, "HEAD", "--", "Assets/"]
-          files = [l.strip() for l in subprocess.run(cmd, capture_output=True, text=True, check=True).stdout.splitlines() if l.strip()]
+          max_bytes = int(float(os.environ.get("MAX_MB", "5")) * 1024 * 1024)
+          include_meta = os.environ.get("INCLUDE_META", "false").strip().lower() == "true"
+          if include_meta:
+              ALLOWED_EXTS.add(".meta")
 
+          if os.path.exists(OUT_DIR):
+              shutil.rmtree(OUT_DIR)
           os.makedirs(OUT_DIR, exist_ok=True)
-          copied = 0
-          for src in files:
-              if (set(src.split("/")) & SKIP_DIRS) or os.path.splitext(src)[1].lower() not in EXTS:
-                  continue
-              if not os.path.isfile(src) or os.path.getsize(src) > 2 * 1024 * 1024:
-                  continue
-              with open(src, "rb") as f:
-                  if b"\x00" in f.read(4096):
-                      continue
-              dst = os.path.join(OUT_DIR, src + ".txt")
-              os.makedirs(os.path.dirname(dst), exist_ok=True)
-              shutil.copy2(src, dst)
-              copied += 1
-              print(f"Eklendi: {src}")
 
-          print(f"Toplam {copied} dosya .txt yapıldı.")
+          exported = []
+          skipped = []
 
-      - name: Artifact olarak yükle
+          def process_file(filepath):
+              ext = os.path.splitext(filepath)[1].lower()
+              if ext not in ALLOWED_EXTS:
+                  return
+
+              try:
+                  size = os.path.getsize(filepath)
+              except OSError as e:
+                  skipped.append(f"{filepath} (okuma hatasi: {e})")
+                  return
+
+              if size > max_bytes:
+                  skipped.append(f"{filepath} (boyut siniri asildi: {size / (1024*1024):.2f} MB)")
+                  return
+
+              try:
+                  with open(filepath, "rb") as f:
+                      raw = f.read()
+              except OSError as e:
+                  skipped.append(f"{filepath} (acilamadi: {e})")
+                  return
+
+              # Binary (metin olmayan) Unity asset'lerini atla
+              if b"\x00" in raw[:8192]:
+                  skipped.append(f"{filepath} (binary icerik)")
+                  return
+
+              text = raw.decode("utf-8", errors="replace")
+              out_rel = filepath if filepath.lower().endswith(".txt") else filepath + ".txt"
+              out_path = os.path.join(OUT_DIR, out_rel)
+              os.makedirs(os.path.dirname(out_path), exist_ok=True)
+
+              with open(out_path, "w", encoding="utf-8", newline="\n") as out:
+                  out.write(text)
+
+              exported.append(out_rel)
+
+          for root_dir in TARGET_ROOTS:
+              if not os.path.isdir(root_dir):
+                  continue
+              for current_root, dirs, files in os.walk(root_dir):
+                  dirs[:] = [d for d in dirs if d not in SKIP_DIRS]
+                  for fname in sorted(files):
+                      process_file(os.path.join(current_root, fname))
+
+          # Packages/manifest.json varsa onu da ekle
+          pkg_manifest = os.path.join("Packages", "manifest.json")
+          if os.path.isfile(pkg_manifest):
+              process_file(pkg_manifest)
+
+          # Ozet dosya listesi
+          summary_path = os.path.join(OUT_DIR, "_OZET_LISTE.txt")
+          with open(summary_path, "w", encoding="utf-8", newline="\n") as s:
+              s.write(f"Aktarilan dosya sayisi: {len(exported)}\n")
+              s.write(f"Atlanan dosya sayisi: {len(skipped)}\n\n")
+              s.write("=== AKTARILAN DOSYALAR ===\n")
+              s.write("\n".join(exported) + "\n\n")
+              if skipped:
+                  s.write("=== ATLANAN DOSYALAR ===\n")
+                  s.write("\n".join(skipped) + "\n")
+
+          print(f"Tamamlandi: {len(exported)} dosya aktarildi, {len(skipped)} dosya atlandi.")
+
+      - name: TXT paketini Artifact olarak yukle
         uses: actions/upload-artifact@v4
         with:
-          name: AI_Okunabilir_Degisenler_TXT
+          name: Assets-AI-TXT-Tum-Dosyalar
           path: AI_Okunabilir_TXT
           retention-days: 7
-          if-no-files-found: ignore
+          if-no-files-found: error
