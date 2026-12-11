@@ -52,7 +52,7 @@ public class PlayerCombat : MonoBehaviour
         Transform nearest = null;
         float best = range;
 
-        EnemyController[] enemies = FindObjectsByType<EnemyController>(FindObjectsSortMode.None);
+        EnemyController[] enemies = FindObjectsByType<EnemyController>( );
         for (int i = 0; i < enemies.Length; i++)
         {
             if (!enemies[i].IsAlive) continue;

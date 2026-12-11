@@ -65,17 +65,17 @@ public class DesktopInputController : MonoBehaviour
 
     private void MobilButonlariGizle()
     {
-        VirtualJoystick[] joysticks = FindObjectsByType<VirtualJoystick>(FindObjectsSortMode.None);
+        VirtualJoystick[] joysticks = FindObjectsByType<VirtualJoystick>( );
         for (int i = 0; i < joysticks.Length; i++)
             if (joysticks[i] != null && joysticks[i].gameObject.activeSelf)
                 joysticks[i].gameObject.SetActive(false);
 
-        InteractionButton[] etkButonlari = FindObjectsByType<InteractionButton>(FindObjectsSortMode.None);
+        InteractionButton[] etkButonlari = FindObjectsByType<InteractionButton>( );
         for (int i = 0; i < etkButonlari.Length; i++)
             if (etkButonlari[i] != null && etkButonlari[i].gameObject.activeSelf)
                 etkButonlari[i].gameObject.SetActive(false);
 
-        FireButton[] atesButonlari = FindObjectsByType<FireButton>(FindObjectsSortMode.None);
+        FireButton[] atesButonlari = FindObjectsByType<FireButton>( );
         for (int i = 0; i < atesButonlari.Length; i++)
             if (atesButonlari[i] != null && atesButonlari[i].gameObject.activeSelf)
                 atesButonlari[i].gameObject.SetActive(false);

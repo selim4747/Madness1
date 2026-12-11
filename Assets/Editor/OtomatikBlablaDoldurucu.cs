@@ -69,7 +69,7 @@ public class OtomatikBlablaDoldurucu : EditorWindow
 
         if (GUILayout.Button("Sahnede Bul"))
         {
-            hedefYonetici = FindFirstObjectByType<SeslendirmeYoneticisi>();
+            hedefYonetici = FindAnyObjectByType<SeslendirmeYoneticisi>();
             if (hedefYonetici == null)
                 EditorUtility.DisplayDialog("Bulunamadi", "Sahnede SeslendirmeYoneticisi bulunamadi.", "Tamam");
         }

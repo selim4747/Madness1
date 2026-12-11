@@ -133,15 +133,15 @@ public class GameManager : MonoBehaviour
         if (CustomerSpawner.Instance != null)
             CustomerSpawner.Instance.ClearAllCustomers();
 
-        CustomerController[] kalanMusteriler = FindObjectsByType<CustomerController>(FindObjectsSortMode.None);
+        CustomerController[] kalanMusteriler = FindObjectsByType<CustomerController>( );
         for (int i = 0; i < kalanMusteriler.Length; i++)
             if (kalanMusteriler[i] != null) Destroy(kalanMusteriler[i].gameObject);
 
-        StoryNPCController[] hikayeNpcler = FindObjectsByType<StoryNPCController>(FindObjectsSortMode.None);
+        StoryNPCController[] hikayeNpcler = FindObjectsByType<StoryNPCController>( );
         for (int i = 0; i < hikayeNpcler.Length; i++)
             if (hikayeNpcler[i] != null) Destroy(hikayeNpcler[i].gameObject);
 
-        GeciciHikayeKonuguController[] konuklar = FindObjectsByType<GeciciHikayeKonuguController>(FindObjectsSortMode.None);
+        GeciciHikayeKonuguController[] konuklar = FindObjectsByType<GeciciHikayeKonuguController>( );
         for (int i = 0; i < konuklar.Length; i++)
             if (konuklar[i] != null) Destroy(konuklar[i].gameObject);
     }

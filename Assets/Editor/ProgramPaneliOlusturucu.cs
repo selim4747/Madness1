@@ -26,7 +26,7 @@ public class ProgramPaneliOlusturucu : EditorWindow
     private void OnEnable()
     {
         // Acilista otomatik bulmayi dene — bulamazsa elle surukleyebilirsin.
-        if (kasaKontrol == null) kasaKontrol = FindFirstObjectByType<KasaEtkilesim>();
+        if (kasaKontrol == null) kasaKontrol = FindAnyObjectByType<KasaEtkilesim>();
     }
 
     private void OnGUI()

@@ -58,7 +58,7 @@ namespace Madness.Mods
 
         private static Canvas FindBestCanvas()
         {
-            Canvas[] canvases = UnityEngine.Object.FindObjectsByType<Canvas>(FindObjectsSortMode.None);
+            Canvas[] canvases = UnityEngine.Object.FindObjectsByType<Canvas>( );
             Canvas best = null;
             for (int i = 0; i < canvases.Length; i++)
             {

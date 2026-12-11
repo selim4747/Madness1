@@ -163,7 +163,7 @@ namespace Madness.Mods
                     if (scanTimer <= 0f)
                     {
                         scanTimer = 1.2f;
-                        CustomerController[] customers = FindObjectsByType<CustomerController>(FindObjectsSortMode.None);
+                        CustomerController[] customers = FindObjectsByType<CustomerController>( );
                         for (int i = 0; i < customers.Length; i++)
                         {
                             if (caffeineEnabled)
@@ -189,7 +189,7 @@ namespace Madness.Mods
                         rainbowTimer = rainbowInterval;
                         hue = (hue + 0.13f) % 1f;
                         Color c = Color.HSVToRGB(hue, 0.65f, 1f);
-                        CustomerController[] customers = FindObjectsByType<CustomerController>(FindObjectsSortMode.None);
+                        CustomerController[] customers = FindObjectsByType<CustomerController>( );
                         for (int i = 0; i < customers.Length; i++)
                         {
                             SpriteRenderer sr = customers[i].GetComponentInChildren<SpriteRenderer>();
@@ -204,7 +204,7 @@ namespace Madness.Mods
                     if (chatterTimer <= 0f)
                     {
                         chatterTimer = chatterInterval;
-                        CustomerController[] customers = FindObjectsByType<CustomerController>(FindObjectsSortMode.None);
+                        CustomerController[] customers = FindObjectsByType<CustomerController>( );
                         if (customers.Length > 0)
                         {
                             CustomerController c = customers[Random.Range(0, customers.Length)];

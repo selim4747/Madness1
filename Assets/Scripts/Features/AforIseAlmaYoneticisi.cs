@@ -208,7 +208,7 @@ public class AforIseAlmaYoneticisi : MonoBehaviour
     private void KasaYardimiYap()
     {
         // CounterController varsa kasadaki siradaki musteriye otomatik hizmet verir
-        CounterController kasa = FindFirstObjectByType<CounterController>();
+        CounterController kasa = FindAnyObjectByType<CounterController>();
         if (kasa != null)
             kasa.SendMessage("ServeNextCustomer", SendMessageOptions.DontRequireReceiver);
     }
@@ -216,7 +216,7 @@ public class AforIseAlmaYoneticisi : MonoBehaviour
     private void RafYardimiYap()
     {
         // RestockSystem varsa bos raflara ufak bir destek tetikler
-        RestockSystem restock = FindFirstObjectByType<RestockSystem>();
+        RestockSystem restock = FindAnyObjectByType<RestockSystem>();
         if (restock != null)
             restock.SendMessage("AutoRestockOne", SendMessageOptions.DontRequireReceiver);
     }

@@ -96,7 +96,7 @@ public class FesYonetici : MonoBehaviour
         if (oyuncuFesGorseli != null) oyuncuFesGorseli.SetActive(oyuncudaFesVar);
 
         // Afor sahnedeyse onun gorunumu de ANINDA guncellensin (sonraki spawn'i beklemesin)
-        StoryNPCController[] storyNPCler = FindObjectsByType<StoryNPCController>(FindObjectsSortMode.None);
+        StoryNPCController[] storyNPCler = FindObjectsByType<StoryNPCController>( );
         for (int i = 0; i < storyNPCler.Length; i++)
         {
             if (storyNPCler[i] != null) storyNPCler[i].FesGorunumunuGuncelle();

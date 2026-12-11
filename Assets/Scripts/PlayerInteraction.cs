@@ -199,7 +199,7 @@ public class PlayerInteraction : MonoBehaviour
 
     private ThiefController FindNearestThief(Vector3 pos)
     {
-        ThiefController[] thieves = FindObjectsByType<ThiefController>(FindObjectsSortMode.None);
+        ThiefController[] thieves = FindObjectsByType<ThiefController>( );
 
         ThiefController nearest = null;
         float best = thiefCatchRange;

@@ -244,7 +244,7 @@ namespace Madness.Mods
                         discoTimer = discoInterval;
                         hue = (hue + 0.17f) % 1f;
                         Color c = Color.HSVToRGB(hue, 0.75f, 1f);
-                        EnemyController[] enemies = FindObjectsByType<EnemyController>(FindObjectsSortMode.None);
+                        EnemyController[] enemies = FindObjectsByType<EnemyController>( );
                         for (int i = 0; i < enemies.Length; i++)
                         {
                             SpriteRenderer sr = enemies[i].GetComponentInChildren<SpriteRenderer>();
@@ -259,7 +259,7 @@ namespace Madness.Mods
                     if (scaleTimer <= 0f)
                     {
                         scaleTimer = 2f;
-                        EnemyController[] enemies = FindObjectsByType<EnemyController>(FindObjectsSortMode.None);
+                        EnemyController[] enemies = FindObjectsByType<EnemyController>( );
                         for (int i = 0; i < enemies.Length; i++)
                         {
                             float s = Random.Range(minScale, maxScale);
