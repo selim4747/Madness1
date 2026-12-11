@@ -1001,7 +1001,21 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SadikMusteriYoneticisi
   sohbetPuani: 5
-  kademeler: []
+  kademeler:
+  - adi: "Tan\u0131d\u0131k"
+    esikPuan: 10
+    odulAltin: 0
+    kutlamaMesaji: "{isim} art\u0131k seni tan\u0131yor."
+  - adi: "M\xFCdavim"
+    esikPuan: 30
+    odulAltin: 20
+    kutlamaMesaji: "{isim} art\u0131k m\xFCdavim m\xFC\u015Fterin! Daha s\u0131k
+      u\u011Frayacak."
+  - adi: "S\u0131rda\u015F"
+    esikPuan: 60
+    odulAltin: 50
+    kutlamaMesaji: "{isim} sana s\u0131rda\u015F oldu \u2014 seninle \xF6zel \u015Feyler
+      payla\u015F\u0131yor."
   puanBasiAgirlikCarpani: 0.02
   maxAgirlikCarpani: 4
   sogumaAktif: 1
@@ -13459,7 +13473,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "M\xFC\u015Fteriler"
+  m_text: "M\xFCsteriler"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -16784,7 +16798,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &1036286290
 RectTransform:
   m_ObjectHideFlags: 0
