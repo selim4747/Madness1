@@ -1,4 +1,4 @@
-﻿// CounterController.cs — Kasa: bekleyen musteri kuyrugu, anlik satis ve V2 Ozel/Joker kitap samimiyet koprusu
+﻿// CounterController.cs — Kasa: bekleyen musteri kuyrugu, anlik satis, Baska Kitap Oner ve Afor kasa destegi
 // NJG Games | Delilik | Unity 6 | UTF-8 with BOM
 using UnityEngine;
 using Madness.Mods;
@@ -79,16 +79,39 @@ public class CounterController : MonoBehaviour
             waiting[i].MoveTo(queuePoints[i].position);
     }
 
+    /// <summary>Afor Kademe 1+ tarafindan SendMessage ile cagrilir: kuyruktaki ilk musteriye otomatik hizmet verir.</summary>
+    public bool ServeNextCustomer()
+    {
+        for (int i = 0; i < waiting.Count; i++)
+        {
+            CustomerController siradaki = waiting[i];
+            if (siradaki != null)
+                return ProcessCustomer(siradaki, allowAlternativeUI: false);
+        }
+        return false;
+    }
+
     public bool TryConfirmNearest(Vector3 playerPosition)
     {
         CustomerController nearest = GetNearestInRange(playerPosition);
         if (nearest == null) return false;
+        return ProcessCustomer(nearest, allowAlternativeUI: true);
+    }
 
+    private bool ProcessCustomer(CustomerController nearest, bool allowAlternativeUI)
+    {
         BookData book = nearest.CarriedBook;
 
         if (book == null)
         {
-            DevLog.Info($"🗣️ Kasiyer: Kusura bakmayın {(nearest.SecilenKimlik != null ? nearest.SecilenKimlik.musteriIsmi : "efendim")}, o türde kitabımız kalmamış!");
+            if (allowAlternativeUI && AlternatifOneriPanelUI.Instance != null)
+            {
+                AlternatifOneriPanelUI.Instance.Ac(nearest);
+                return true;
+            }
+
+            string hitap = nearest.SecilenKimlik != null ? nearest.SecilenKimlik.musteriIsmi : "efendim";
+            DevLog.Info("🗣️ Kasiyer: Kusura bakmayın " + hitap + ", aradığınız kitap şu an elimizde yok!");
             nearest.LeaveUnsatisfied(bahceDenensin: true);
             return true;
         }
@@ -100,7 +123,6 @@ public class CounterController : MonoBehaviour
             price = Mathf.RoundToInt(price * Mathf.Max(0.1f, nearest.SecilenKimlik.odemeCarpani));
 
         SaleContext saleContext = new SaleContext { Customer = nearest, Book = book, Price = price };
-        saleContext.Price = price;
         ModEventBus.Publish(saleContext);
         if (saleContext.Cancelled) { nearest.LeaveUnsatisfied(); return true; }
         price = Mathf.Max(0, saleContext.Price);
