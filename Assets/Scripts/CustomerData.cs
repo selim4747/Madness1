@@ -1,4 +1,4 @@
-﻿// CustomerData.cs — Tek merkezli NPCKimligi: Kimlik + Kitap/Tur Takibi + PC Arsivi + Dinamik Samimiyet + V2 Diyaloglar
+﻿// CustomerData.cs — Tek merkezli NPCKimligi: Kimlik + Kitap/Tur + Hediye Zevkleri + Gunluk Rutin + V2 Diyaloglar
 // NJG Games | Delilik | Unity 6 | UTF-8 with BOM
 using UnityEngine;
 using System;
@@ -27,52 +27,53 @@ public class NPCKimligi
     public List<KitapTuru> sevmedigiTurler = new List<KitapTuru>();
 
     [Header("Mod Türleri & Kitap Bazlı Zevkler (Opsiyonel)")]
-    [Tooltip("Modlarla eklenen ozel kitap turlerinden sevdikleri (orn. 'Kozmoloji').")]
     public List<string> sevilenOzelTurler = new List<string>();
-    [Tooltip("Modlarla eklenen ozel kitap turlerinden sevmedikleri.")]
     public List<string> sevmedigiOzelTurler = new List<string>();
-    [Tooltip("Turunden bagimsiz olarak ozellikle aradigi kitaplarin bookId'leri.")]
     public List<string> sevilenKitapIdleri = new List<string>();
-    [Tooltip("Turunu sevse bile asla almayacagi kitaplarin bookId'leri.")]
     public List<string> sevmedigiKitapIdleri = new List<string>();
 
+    [Header("Hediye Eşya Zevkleri (Samimiyet > 10 — Stardew Tarzı)")]
+    [Tooltip("Bayildigi sokak ganimeti/esyaId'leri (+5 samimiyet).")]
+    public List<string> bayildigiEsyaIdleri = new List<string>();
+    [Tooltip("Sevdigi esyaId'leri (+2 samimiyet).")]
+    public List<string> sevdigiEsyaIdleri = new List<string>();
+    [Tooltip("Nefret ettigi esyaId'leri (-3 samimiyet).")]
+    public List<string> nefretEttigiEsyaIdleri = new List<string>();
+
+    [Header("Cadde & Günlük Rutin (512x512 -> 2000x2000 Harita)")]
+    [Tooltip("Eksi deger (-1) birakilirsa CaddeNpcYoneticisi'nin varsayilan sansini kullanir.")]
+    [Range(-1f, 1f)]
+    public float kutuphaneyeUgramaSansi = -1f;
+    [Tooltip("Bu NPC'nin caddede yururken ugrayabilecegi RutinDurakNoktasi.durakId listesi.")]
+    public List<string> gunlukRutinDuraklari = new List<string>();
+
     [Header("Kişilik (oyunu gercekten etkiler)")]
-    [Tooltip("Sabir carpani. 1 = normal (30sn). 0.5 = cabuk sinirlenir (15sn). 2 = cok sabirli (60sn).")]
     [Range(0.2f, 3f)]
     public float sabirCarpani = 1f;
-
-    [Tooltip("Odeme carpani. 1 = normal fiyat. 1.5 = comert, %50 fazla oder. 0.8 = pazarlikci, az oder.")]
     [Range(0.5f, 3f)]
     public float odemeCarpani = 1f;
-
-    [Tooltip("Raftaki kitabi inceleme suresi carpani. 1 = normal (5sn). Buyuk = uzun uzun inceler.")]
     [Range(0.2f, 3f)]
     public float incelemeSuresiCarpani = 1f;
 
-    [Header("Meslek / Detay (katalogda ve PC arsivinde gorunur)")]
+    [Header("Meslek / Detay")]
     public string meslek = "";
 
     [Header("PC Arşivi & Bilgi Dosyası (V2)")]
-    [Tooltip("PC Müşteri Arşivi'nde görünecek portre. Boşsa tişört/kıyafet görseli kullanılır.")]
     public Sprite portre;
     public string lakap = "";
     public string aileAdi = "";
     public List<string> akrabalar = new List<string>();
-    [Tooltip("Boş bırakırsan yukarıdaki sevilen/sevilmeyen kitap türleri otomatik yazılır.")]
     public string kitapZevkiOzelNot = "";
     [TextArea(2, 4)]
-    [Tooltip("Yeterli ipucu/olay açılınca PC'de ortaya çıkacak gizli gerçek kimlik.")]
     public string gercekKimlik = "";
 
     [Header("Dinamik Samimiyet Tavanı (V2)")]
-    [Tooltip("Başlangıç maksimum samimiyet puanı (Örn: sıradan 25, Saek 40, Feil 60, ana karakter 100).")]
     public int baslangicMaxSamimiyet = 25;
     public List<SamimiyetTavanKurali> tavanGenislemeKurallari = new List<SamimiyetTavanKurali>();
 
-    [Header("V2 Mağaza Diyalogları (10 Sıralı + 5 Genel + Sıkılma + Seçimli)")]
+    [Header("V2 Mağaza Diyalogları")]
     public List<SiraliOlayBlogu> siraliOlaylar = new List<SiraliOlayBlogu>();
     [TextArea(2, 3)]
-    [Tooltip("Boş bırakırsan aşağıdaki 'Özel Diyaloglar' listesi otomatik yedek olarak kullanılır.")]
     public List<string> genelSohbetler = new List<string>();
     [TextArea(1, 3)]
     public string sikilmaCumlesi = "Bugünlük bu kadar sohbet yeter, biraz kitaplara bakayım.";
@@ -83,50 +84,50 @@ public class NPCKimligi
     public List<string> ozelDiyaloglar = new List<string>();
 
     [Header("Gorunum")]
-    [Tooltip("Bu karaktere ozel tisort/kiyafet gorseli. Bos birakilirsa prefabin varsayilan tisortu kullanilir.")]
     public Sprite tisortSprite;
 
     [Header("Bahce Sosyallesmesi")]
-    [Tooltip("Isaretliyse bu karakter %10 ihtimalle bahce masasina oturup sohbet edebilir. Isaretsizse hic bahceye gitmez.")]
     public bool sosyal = true;
-
-    [Tooltip("SADECE bahce masasindayken kullanilir — normal magaza diyalogundan AYRI bir havuz.")]
     public List<BahceCumlesi> bahceDiyaloglari = new List<BahceCumlesi>();
 
     [Header("Gunluk Konusma Siniri")]
-    [Tooltip("Bu karakterle gunde en fazla kac kere YENI bir laf duyabilirsin (0 = sinirsiz). Limit dolunca sadece kapanis lafi gelir.")]
     public int gunlukKonusmaLimiti = 3;
 
-    [Header("OZEL GUN KARAKTERI (turist, gonderme karakterleri vs.)")]
-    [Tooltip("ISARETSIZ: normal karakter, her gun gelebilir. ISARETLI: sadece asagida belirtilen gunlerde gelir.")]
+    [Header("OZEL GUN KARAKTERI")]
     public bool ozelGunKarakteri = false;
-
-    [Tooltip("Tam olarak bu gunlerde gelir (orn. 7, 24, 50). Bos birakabilirsin.")]
     public List<int> gorunecegiGunler = new List<int>();
-
-    [Tooltip("Her KAC gunde bir gelsin (orn. 10 = her 10. gunde gelir). 0 = kullanma.")]
     public int herKacGundeBir = 0;
-
-    [Tooltip("Bu gun araliginda gelebilir (orn. 30-40 arasi bir turist sezonu). Ikisi de 0 ise kullanilmaz.")]
     public int enErkenGun = 0;
     public int enGecGun = 0;
 
-    [Header("Çoklu Kişilik (opsiyonel — ÇILGIN ÖZELLİK)")]
-    [Tooltip("İşaretliyse, bu karakter bazı gelişlerinde TAMAMEN FARKLI bir isim/kişilikle gelebilir — aynı görsel, farklı isim ve farklı diyalog.")]
+    [Header("Çoklu Kişilik")]
     public bool cokluKisilikliMi = false;
-
-    [Tooltip("Her gelişinde, diğer kişiliğin ortaya çıkma ihtimali (0-1). Örn: 0.25 = 4 gelişten 1'inde diğer kişilikle gelir.")]
     [Range(0f, 1f)]
     public float digerKisilikIhtimali = 0.25f;
-
-    [Tooltip("Diğer kişiliğin adı — bu aktifken müşteri bu isimle görünür/hitap edilir.")]
     public string digerKisilikIsmi = "";
-
     [TextArea(2, 5)]
-    [Tooltip("Diğer kişilik aktifken kullanılacak diyaloglar — normal 'Özel Diyaloglar' YERİNE geçer.")]
     public List<string> digerKisilikDiyaloglari = new List<string>();
 
-    // ── Kitap & Dinamik Tur Esleme Yardimcilari ──
+    // ── Hediye & Kitap Esleme Yardimcilari ──
+
+    public HediyeTepkiTipi EsyaHediyeTepkisiAl(string esyaId)
+    {
+        if (string.IsNullOrWhiteSpace(esyaId)) return HediyeTepkiTipi.Notr;
+        string temiz = esyaId.Trim();
+
+        if (ListeIcerirMi(nefretEttigiEsyaIdleri, temiz)) return HediyeTepkiTipi.NefretEtti;
+        if (ListeIcerirMi(bayildigiEsyaIdleri, temiz)) return HediyeTepkiTipi.Bayildi;
+        if (ListeIcerirMi(sevdigiEsyaIdleri, temiz)) return HediyeTepkiTipi.Sevdi;
+        return HediyeTepkiTipi.Notr;
+    }
+
+    private static bool ListeIcerirMi(List<string> liste, string aranan)
+    {
+        if (liste == null) return false;
+        for (int i = 0; i < liste.Count; i++)
+            if (string.Equals(liste[i], aranan, StringComparison.OrdinalIgnoreCase)) return true;
+        return false;
+    }
 
     public bool TuruSeverMi(string turId)
     {
@@ -134,18 +135,10 @@ public class NPCKimligi
         string temiz = turId.Trim();
 
         if (sevilenTurler != null)
-        {
             for (int i = 0; i < sevilenTurler.Count; i++)
-                if (string.Equals(sevilenTurler[i].ToString(), temiz, StringComparison.OrdinalIgnoreCase))
-                    return true;
-        }
-        if (sevilenOzelTurler != null)
-        {
-            for (int i = 0; i < sevilenOzelTurler.Count; i++)
-                if (string.Equals(sevilenOzelTurler[i], temiz, StringComparison.OrdinalIgnoreCase))
-                    return true;
-        }
-        return false;
+                if (string.Equals(sevilenTurler[i].ToString(), temiz, StringComparison.OrdinalIgnoreCase)) return true;
+
+        return ListeIcerirMi(sevilenOzelTurler, temiz);
     }
 
     public bool TuruSevmezMi(string turId)
@@ -154,42 +147,25 @@ public class NPCKimligi
         string temiz = turId.Trim();
 
         if (sevmedigiTurler != null)
-        {
             for (int i = 0; i < sevmedigiTurler.Count; i++)
-                if (string.Equals(sevmedigiTurler[i].ToString(), temiz, StringComparison.OrdinalIgnoreCase))
-                    return true;
-        }
-        if (sevmedigiOzelTurler != null)
-        {
-            for (int i = 0; i < sevmedigiOzelTurler.Count; i++)
-                if (string.Equals(sevmedigiOzelTurler[i], temiz, StringComparison.OrdinalIgnoreCase))
-                    return true;
-        }
-        return false;
+                if (string.Equals(sevmedigiTurler[i].ToString(), temiz, StringComparison.OrdinalIgnoreCase)) return true;
+
+        return ListeIcerirMi(sevmedigiOzelTurler, temiz);
     }
 
     public bool KitabiSevmezMi(BookData kitap)
     {
         if (kitap == null) return false;
-        if (sevmedigiKitapIdleri != null && !string.IsNullOrWhiteSpace(kitap.bookId))
-        {
-            for (int i = 0; i < sevmedigiKitapIdleri.Count; i++)
-                if (string.Equals(sevmedigiKitapIdleri[i], kitap.bookId, StringComparison.OrdinalIgnoreCase))
-                    return true;
-        }
+        if (!string.IsNullOrWhiteSpace(kitap.bookId) && ListeIcerirMi(sevmedigiKitapIdleri, kitap.bookId.Trim()))
+            return true;
         return TuruSevmezMi(kitap.AktifTurId());
     }
 
     public bool KitabiSeverMi(BookData kitap)
     {
         if (kitap == null || KitabiSevmezMi(kitap)) return false;
-
-        if (sevilenKitapIdleri != null && !string.IsNullOrWhiteSpace(kitap.bookId))
-        {
-            for (int i = 0; i < sevilenKitapIdleri.Count; i++)
-                if (string.Equals(sevilenKitapIdleri[i], kitap.bookId, StringComparison.OrdinalIgnoreCase))
-                    return true;
-        }
+        if (!string.IsNullOrWhiteSpace(kitap.bookId) && ListeIcerirMi(sevilenKitapIdleri, kitap.bookId.Trim()))
+            return true;
         return TuruSeverMi(kitap.AktifTurId());
     }
 
@@ -207,10 +183,7 @@ public class NPCKimligi
         return max;
     }
 
-    public Sprite PortreAl()
-    {
-        return portre != null ? portre : tisortSprite;
-    }
+    public Sprite PortreAl() => portre != null ? portre : tisortSprite;
 
     public string KitapZevkiMetniAl()
     {
@@ -225,8 +198,7 @@ public class NPCKimligi
             for (int i = 0; i < sevilenOzelTurler.Count; i++)
                 if (!string.IsNullOrWhiteSpace(sevilenOzelTurler[i])) sevilenler.Add(KitapTuruKayitDefteri.GorunenAdAl(sevilenOzelTurler[i]));
 
-        if (sevilenler.Count > 0)
-            sb.Append("Sever: " + string.Join(", ", sevilenler));
+        if (sevilenler.Count > 0) sb.Append("Sever: " + string.Join(", ", sevilenler));
 
         List<string> sevilmeyenler = new List<string>();
         if (sevmedigiTurler != null)

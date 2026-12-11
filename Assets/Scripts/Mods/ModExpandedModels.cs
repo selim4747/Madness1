@@ -1,4 +1,4 @@
-﻿// ModExpandedModels.cs — MadModder 2.0/3.0 paketlerini (visuals, expanded_content, patches) okuyan IL2CPP uyumlu modeller
+﻿// ModExpandedModels.cs — MadModder v4 (genres, items, statues, custom multi-floor buildings, npcs, books, patches)
 // NJG Games | Delilik | Unity 6 | UTF-8 with BOM
 using System;
 using System.Collections.Generic;
@@ -17,7 +17,7 @@ namespace Madness.Mods
     {
         public string targetId = "";
         public string path = "";
-        public float ppu = 32f;
+        public float ppu = 16f;
     }
 
     [Serializable]
@@ -25,7 +25,7 @@ namespace Madness.Mods
     {
         public string name = "";
         public float fps = 8f;
-        public float ppu = 32f;
+        public float ppu = 16f;
         public List<string> frames = new List<string>();
     }
 
@@ -58,7 +58,7 @@ namespace Madness.Mods
     [Serializable]
     public sealed class ModExpandedContentFile
     {
-        public int schemaVersion = 3;
+        public int schemaVersion = 4;
         public List<ModExpandedGenreDto> genres = new List<ModExpandedGenreDto>();
         public List<ModExpandedNpcDto> npcs = new List<ModExpandedNpcDto>();
         public List<ModExpandedGossipDto> gossips = new List<ModExpandedGossipDto>();
@@ -66,6 +66,45 @@ namespace Madness.Mods
         public List<ModExpandedLocationDto> locations = new List<ModExpandedLocationDto>();
         public List<ModExpandedItemDto> items = new List<ModExpandedItemDto>();
         public List<ModExpandedStatueDto> statues = new List<ModExpandedStatueDto>();
+        public List<ModExpandedBuildingDto> buildings = new List<ModExpandedBuildingDto>();
+    }
+
+    [Serializable]
+    public sealed class ModExpandedBuildingDto
+    {
+        public string arsaId = "";
+        public string binaAdi = "";
+        public string binaTipi = "Ev"; // Ev, Dukkan, Atolye
+        public string disSpritePath = "";
+        public float disPpu = 16f;
+        public List<string> sakinNpcler = new List<string>();
+        public List<ModBinaKatDto> katlar = new List<ModBinaKatDto>();
+    }
+
+    [Serializable]
+    public sealed class ModBinaKatDto
+    {
+        public int katIndex = 0;
+        public string zeminSpritePath = "";
+        public float ppu = 16f;
+        public float girisOffsetX = 0f;
+        public float girisOffsetY = -4f;
+        public float cikisKapiX = 0f;
+        public float cikisKapiY = -6f;
+        public float merdivenYukariX = 5f;
+        public float merdivenYukariY = 4f;
+        public float merdivenAsagiX = -5f;
+        public float merdivenAsagiY = 4f;
+        public List<ModKutuDto> duvarKutulari = new List<ModKutuDto>();
+    }
+
+    [Serializable]
+    public sealed class ModKutuDto
+    {
+        public float x = 0f;
+        public float y = 0f;
+        public float w = 1f;
+        public float h = 1f;
     }
 
     [Serializable]
@@ -83,7 +122,7 @@ namespace Madness.Mods
         public string aciklama = "";
         public string kategori = "Genel";
         public int maksStack = 25;
-        public int satisFiyati = 50;
+        public int satisFiyati = 0;
         public string bagliHeykelId = "";
         public string iconPath = "";
     }

@@ -1,4 +1,4 @@
-﻿// SaveData.cs — Tum kayit verisi. JsonUtility uyumlu (sadece List kullanir).
+﻿// SaveData.cs — Tum kayit verisi (v4: Kasaba, Ic/Dis Mekan, Hediye, Ganimet, Hizli Seyahat dahil).
 // NJG Games | Delilik | Unity 6 | UTF-8 with BOM
 using System;
 using System.Collections.Generic;
@@ -43,11 +43,11 @@ public class DedikoduKaydi
 [Serializable]
 public class CustomerSaveEntry
 {
-    public int prefabTipi; // 0=normal, 1=zengin, 2=vip
+    public int prefabTipi;
     public float x, y;
-    public int durum; // CustomerController.State enum degeri
-    public string kimlikIsmi; // hangi NPCKimligi secilmisti
-    public string tasinanKitapId; // elinde kitap varsa
+    public int durum;
+    public string kimlikIsmi;
+    public string tasinanKitapId;
     public float bekleyisSayaci;
     public float sabirSayaci;
 }
@@ -63,7 +63,7 @@ public class RequiredModSaveEntry
 [Serializable]
 public class SaveData
 {
-    public int saveSchemaVersion = 3;
+    public int saveSchemaVersion = 4;
     public string slotName = "";
     public List<RequiredModSaveEntry> requiredMods = new List<RequiredModSaveEntry>();
     public List<Madness.Mods.ModSaveEntry> modStates = new List<Madness.Mods.ModSaveEntry>();
@@ -165,12 +165,20 @@ public class SaveData
     public int aforKademe = 0;
     public int ozelSaticiJokerStogu = 0;
 
-    // --- Yeni Sistemler (Slot bazli: Envanter 6x4, Heykel Kaideleri, Kitap Takibi, Kara Kitap Bildirimi, Gunluk Olay) ---
+    // --- v2 Sistemleri (Slot bazli) ---
     public List<EnvanterSlotKaydi> envanterSlotlari = new List<EnvanterSlotKaydi>();
     public List<HeykelKaideKaydi> heykelKaideleri = new List<HeykelKaideKaydi>();
     public List<MusteriKitapGecmisiKaydi> musteriKitapGecmisleri = new List<MusteriKitapGecmisiKaydi>();
     public List<KaraKitapBildirimKaydi> karaKitapBildirimleri = new List<KaraKitapBildirimKaydi>();
     public GunlukOlayKaydi gunlukOlayKaydi = new GunlukOlayKaydi();
+
+    // --- v3 Kasaba & Ic/Dis Mekan Sistemleri (Slot bazli) ---
+    public string aktifBinaId = "kutuphane";
+    public int aktifKatIndex = 0;
+    public int sonGanimetHediyeGunu = -1;
+    public List<string> bugunToplananGanimetIdleri = new List<string>();
+    public List<string> bugunHediyeVerilenNpcler = new List<string>();
+    public List<string> acilanHizliSeyahatDuraklari = new List<string>();
 
     // --- Ayarlar ---
     public float musicVolume = 0.7f;

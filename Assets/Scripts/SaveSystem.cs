@@ -1,4 +1,4 @@
-﻿// SaveSystem.cs — 5 isimlendirilebilir slot + gun basi otomatik snapshot (Tum sistemler dahil)
+﻿// SaveSystem.cs — 5 isimlendirilebilir slot + gun basi otomatik snapshot (v4: Tum kasaba sistemleri dahil)
 // NJG Games | Delilik | Unity 6 | UTF-8 with BOM
 using UnityEngine;
 using Madness.Mods;
@@ -50,35 +50,14 @@ public class SaveSystem : MonoBehaviour
         }
     }
 
-    private string SlotPath(int slot)
-    {
-        return Path.Combine(Application.persistentDataPath, "save_slot_" + slot + ".json");
-    }
-
+    private string SlotPath(int slot) => Path.Combine(Application.persistentDataPath, "save_slot_" + slot + ".json");
     private string SnapshotPath => Path.Combine(Application.persistentDataPath, SnapshotFileName);
 
-    private void OnApplicationPause(bool paused)
-    {
-        if (paused && ActiveSlot >= 0) SaveToSlot(ActiveSlot);
-    }
+    private void OnApplicationPause(bool paused) { if (paused && ActiveSlot >= 0) SaveToSlot(ActiveSlot); }
+    private void OnApplicationQuit() { if (ActiveSlot >= 0) SaveToSlot(ActiveSlot); }
 
-    private void OnApplicationQuit()
-    {
-        if (ActiveSlot >= 0) SaveToSlot(ActiveSlot);
-    }
-
-    public static void RequestLoadSlot(int slot)
-    {
-        if (slot < 0 || slot >= SlotCount) return;
-        PendingLoadSlot = slot;
-    }
-
-    public static void RequestNewGame(int slot)
-    {
-        if (slot < 0 || slot >= SlotCount) return;
-        PendingLoadSlot = PendingNewGame;
-        pendingNewGameSlot = slot;
-    }
+    public static void RequestLoadSlot(int slot) { if (slot >= 0 && slot < SlotCount) PendingLoadSlot = slot; }
+    public static void RequestNewGame(int slot) { if (slot >= 0 && slot < SlotCount) { PendingLoadSlot = PendingNewGame; pendingNewGameSlot = slot; } }
 
     public bool ConsumePendingIntent()
     {
@@ -88,14 +67,12 @@ public class SaveSystem : MonoBehaviour
             PendingLoadSlot = -1;
             return false;
         }
-
         if (PendingLoadSlot >= 0)
         {
             LoadFromSlot(PendingLoadSlot);
             PendingLoadSlot = -1;
             return true;
         }
-
         return false;
     }
 
@@ -209,11 +186,13 @@ public class SaveSystem : MonoBehaviour
         if (MusteriKitapGecmisiYoneticisi.Instance != null) MusteriKitapGecmisiYoneticisi.Instance.Sifirla();
         if (KaraKitapBildirimYoneticisi.Instance != null) KaraKitapBildirimYoneticisi.Instance.Sifirla();
         if (GunlukOlayYoneticisi.Instance != null) GunlukOlayYoneticisi.Instance.Sifirla();
+        if (BinaGecisYoneticisi.Instance != null) BinaGecisYoneticisi.Instance.Sifirla();
+        if (SokakGanimetVeHediyeYoneticisi.Instance != null) SokakGanimetVeHediyeYoneticisi.Instance.Sifirla();
+        if (HizliSeyahatYoneticisi.Instance != null) HizliSeyahatYoneticisi.Instance.Sifirla();
         if (File.Exists(SnapshotPath)) File.Delete(SnapshotPath);
     }
 
     public SaveData PeekSlot(int slot) => IsValidSlot(slot) ? ReadJson(SlotPath(slot)) : null;
-
     private bool IsValidSlot(int slot) => slot >= 0 && slot < SlotCount;
 
     private void WriteJson(string path, SaveData data, bool prettyPrint)
@@ -287,6 +266,9 @@ public class SaveSystem : MonoBehaviour
         if (MusteriKitapGecmisiYoneticisi.Instance != null) MusteriKitapGecmisiYoneticisi.Instance.ApplySave(Current);
         if (KaraKitapBildirimYoneticisi.Instance != null) KaraKitapBildirimYoneticisi.Instance.ApplySave(Current);
         if (GunlukOlayYoneticisi.Instance != null) GunlukOlayYoneticisi.Instance.ApplySave(Current);
+        if (BinaGecisYoneticisi.Instance != null) BinaGecisYoneticisi.Instance.ApplySave(Current);
+        if (SokakGanimetVeHediyeYoneticisi.Instance != null) SokakGanimetVeHediyeYoneticisi.Instance.ApplySave(Current);
+        if (HizliSeyahatYoneticisi.Instance != null) HizliSeyahatYoneticisi.Instance.ApplySave(Current);
         if (GameManager.Instance != null) GameManager.Instance.ApplySave(Current);
         if (AudioManager.Instance != null) AudioManager.Instance.ApplySave(Current);
         if (LocalizationManager.Instance != null) LocalizationManager.Instance.ApplySave(Current);
@@ -326,6 +308,9 @@ public class SaveSystem : MonoBehaviour
         if (MusteriKitapGecmisiYoneticisi.Instance != null) MusteriKitapGecmisiYoneticisi.Instance.WriteToSave(Current);
         if (KaraKitapBildirimYoneticisi.Instance != null) KaraKitapBildirimYoneticisi.Instance.WriteToSave(Current);
         if (GunlukOlayYoneticisi.Instance != null) GunlukOlayYoneticisi.Instance.WriteToSave(Current);
+        if (BinaGecisYoneticisi.Instance != null) BinaGecisYoneticisi.Instance.WriteToSave(Current);
+        if (SokakGanimetVeHediyeYoneticisi.Instance != null) SokakGanimetVeHediyeYoneticisi.Instance.WriteToSave(Current);
+        if (HizliSeyahatYoneticisi.Instance != null) HizliSeyahatYoneticisi.Instance.WriteToSave(Current);
         if (GameManager.Instance != null) GameManager.Instance.WriteToSave(Current);
         if (AudioManager.Instance != null) AudioManager.Instance.WriteToSave(Current);
         if (LocalizationManager.Instance != null) LocalizationManager.Instance.WriteToSave(Current);

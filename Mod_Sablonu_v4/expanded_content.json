@@ -1,0 +1,93 @@
+{
+  "schemaVersion": 4,
+  "genres": [
+    {
+      "turId": "Kozmoloji",
+      "gorunenAd": "Kozmoloji"
+    }
+  ],
+  "items": [
+    {
+      "esyaId": "eski_pusula",
+      "esyaAdi": "Eski Pirinç Pusula",
+      "aciklama": "Sokakta bulunan gizemli pusula. Samimiyet > 10 olan birine hediye edilebilir.",
+      "kategori": "Genel",
+      "maksStack": 25,
+      "satisFiyati": 0,
+      "bagliHeykelId": "",
+      "iconPath": "sprites/eski_pusula.png"
+    }
+  ],
+  "statues": [
+    {
+      "heykelId": "heykel_gulgek_baykus",
+      "heykelAdi": "Müzayede Baykuş Heykeli",
+      "aciklama": "Kaptan Gulgek'in müzayededen getirdiği heykel. Satış fiyatlarını %10 artırır.",
+      "fiyat": 950,
+      "bonusTipi": "SatisFiyatiYuzde",
+      "bonusDegeri": 0.1,
+      "envanterEsyaId": "heykel_gulgek_baykus",
+      "spritePath": "sprites/heykel_baykus.png"
+    }
+  ],
+  "buildings": [
+    {
+      "arsaId": "arsa_01",
+      "binaAdi": "Arşivcinin İki Katlı Evi",
+      "binaTipi": "Ev",
+      "disSpritePath": "sprites/ev_dis_256x256.png",
+      "disPpu": 16,
+      "sakinNpcler": [
+        "Afor"
+      ],
+      "katlar": [
+        {
+          "katIndex": 0,
+          "zeminSpritePath": "sprites/ev_kat0.png",
+          "ppu": 16,
+          "girisOffsetX": 0,
+          "girisOffsetY": -4,
+          "cikisKapiX": 0,
+          "cikisKapiY": -6,
+          "merdivenYukariX": 5,
+          "merdivenYukariY": 4,
+          "merdivenAsagiX": 0,
+          "merdivenAsagiY": 0,
+          "duvarKutulari": [
+            {
+              "x": 0,
+              "y": 6,
+              "w": 16,
+              "h": 1
+            }
+          ]
+        },
+        {
+          "katIndex": 1,
+          "zeminSpritePath": "sprites/ev_kat1.png",
+          "ppu": 16,
+          "girisOffsetX": -4,
+          "girisOffsetY": 2,
+          "cikisKapiX": 0,
+          "cikisKapiY": 0,
+          "merdivenYukariX": 0,
+          "merdivenYukariY": 0,
+          "merdivenAsagiX": -5,
+          "merdivenAsagiY": 4,
+          "duvarKutulari": [
+            {
+              "x": 0,
+              "y": 6,
+              "w": 16,
+              "h": 1
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "npcs": [],
+  "books": [],
+  "gossips": [],
+  "locations": []
+}

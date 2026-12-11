@@ -27,15 +27,17 @@ namespace Madness.Mods
         private static readonly List<ModExpandedLocationDto> loadedLocations = new List<ModExpandedLocationDto>();
         private static readonly List<ModExpandedItemDto> loadedItems = new List<ModExpandedItemDto>();
         private static readonly List<ModExpandedStatueDto> loadedStatues = new List<ModExpandedStatueDto>();
+        private static readonly List<ModExpandedBuildingDto> loadedBuildings = new List<ModExpandedBuildingDto>();
         private static readonly List<GameObject> spawnedLocationObjects = new List<GameObject>();
         private static readonly HashSet<string> activeOwners = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
-        public static IReadOnlyList<ModExpandedNpcDto> LoadedNpcs { get { return loadedNpcs; } }
-        public static IReadOnlyList<ModExpandedGossipDto> LoadedGossips { get { return loadedGossips; } }
-        public static IReadOnlyList<ModExpandedBookDto> LoadedBooks { get { return loadedBooks; } }
-        public static IReadOnlyList<ModExpandedLocationDto> LoadedLocations { get { return loadedLocations; } }
-        public static IReadOnlyList<ModExpandedItemDto> LoadedItems { get { return loadedItems; } }
-        public static IReadOnlyList<ModExpandedStatueDto> LoadedStatues { get { return loadedStatues; } }
+        public static IReadOnlyList<ModExpandedNpcDto> LoadedNpcs => loadedNpcs;
+        public static IReadOnlyList<ModExpandedGossipDto> LoadedGossips => loadedGossips;
+        public static IReadOnlyList<ModExpandedBookDto> LoadedBooks => loadedBooks;
+        public static IReadOnlyList<ModExpandedLocationDto> LoadedLocations => loadedLocations;
+        public static IReadOnlyList<ModExpandedItemDto> LoadedItems => loadedItems;
+        public static IReadOnlyList<ModExpandedStatueDto> LoadedStatues => loadedStatues;
+        public static IReadOnlyList<ModExpandedBuildingDto> LoadedBuildings => loadedBuildings;
 
         public static void UnloadAll()
         {
@@ -54,6 +56,7 @@ namespace Madness.Mods
             loadedLocations.Clear();
             loadedItems.Clear();
             loadedStatues.Clear();
+            loadedBuildings.Clear();
 
             for (int i = 0; i < spawnedLocationObjects.Count; i++)
                 if (spawnedLocationObjects[i] != null) UnityEngine.Object.Destroy(spawnedLocationObjects[i]);
@@ -105,7 +108,7 @@ namespace Madness.Mods
             return false;
         }
 
-        public static Sprite LoadPngSprite(string fullPath, float ppu = 32f)
+        public static Sprite LoadPngSprite(string fullPath, float ppu = 16f)
         {
             if (string.IsNullOrEmpty(fullPath) || !File.Exists(fullPath)) return null;
             try
@@ -140,7 +143,7 @@ namespace Madness.Mods
                     {
                         ModSpriteOverrideEntry s = file.sprites[i];
                         if (s == null || string.IsNullOrWhiteSpace(s.targetId) || string.IsNullOrWhiteSpace(s.path)) continue;
-                        Sprite sp = LoadPngSprite(SafePath(modDir, s.path), s.ppu > 0f ? s.ppu : 32f);
+                        Sprite sp = LoadPngSprite(SafePath(modDir, s.path), s.ppu > 0f ? s.ppu : 16f);
                         if (sp != null) ModContentOverride.Register(owner, s.targetId.Trim(), sp);
                     }
                 }
@@ -152,7 +155,7 @@ namespace Madness.Mods
                         ModAnimationEntry a = file.animations[i];
                         if (a == null || string.IsNullOrWhiteSpace(a.name) || a.frames == null || a.frames.Count == 0) continue;
                         List<Sprite> list = new List<Sprite>();
-                        float ppu = a.ppu > 0f ? a.ppu : 32f;
+                        float ppu = a.ppu > 0f ? a.ppu : 16f;
                         for (int f = 0; f < a.frames.Count; f++)
                         {
                             Sprite sp = LoadPngSprite(SafePath(modDir, a.frames[f]), ppu);
@@ -183,7 +186,6 @@ namespace Madness.Mods
                 ModExpandedContentFile file = JsonUtility.FromJson<ModExpandedContentFile>(File.ReadAllText(path));
                 if (file == null) return;
 
-                // Yeni kitap turleri
                 if (file.genres != null)
                 {
                     for (int i = 0; i < file.genres.Count; i++)
@@ -202,7 +204,7 @@ namespace Madness.Mods
                         if (n == null || string.IsNullOrWhiteSpace(n.npcIsmi)) continue;
                         if (!string.IsNullOrWhiteSpace(n.portraitPath))
                         {
-                            Sprite p = LoadPngSprite(SafePath(modDir, n.portraitPath), 32f);
+                            Sprite p = LoadPngSprite(SafePath(modDir, n.portraitPath), 16f);
                             if (p != null) ModContentOverride.Register(owner, "portrait_" + n.npcIsmi, p);
                         }
                         loadedNpcs.Add(n);
@@ -219,7 +221,7 @@ namespace Madness.Mods
                         if (b == null) continue;
                         if (!string.IsNullOrWhiteSpace(b.coverPath))
                         {
-                            Sprite c = LoadPngSprite(SafePath(modDir, b.coverPath), 32f);
+                            Sprite c = LoadPngSprite(SafePath(modDir, b.coverPath), 16f);
                             if (c != null) ModContentOverride.Register(owner, "book_" + b.kitapAdi, c);
                         }
                         loadedBooks.Add(b);
@@ -234,7 +236,7 @@ namespace Madness.Mods
                         if (l == null || string.IsNullOrWhiteSpace(l.binaId)) continue;
                         if (!string.IsNullOrWhiteSpace(l.spritePath))
                         {
-                            Sprite s = LoadPngSprite(SafePath(modDir, l.spritePath), 32f);
+                            Sprite s = LoadPngSprite(SafePath(modDir, l.spritePath), 16f);
                             if (s != null) ModContentOverride.Register(owner, "location_" + l.binaId, s);
                         }
                         loadedLocations.Add(l);
@@ -249,7 +251,7 @@ namespace Madness.Mods
                         if (it == null || string.IsNullOrWhiteSpace(it.esyaId)) continue;
                         if (!string.IsNullOrWhiteSpace(it.iconPath))
                         {
-                            Sprite sp = LoadPngSprite(SafePath(modDir, it.iconPath), 32f);
+                            Sprite sp = LoadPngSprite(SafePath(modDir, it.iconPath), 16f);
                             if (sp != null) ModContentOverride.Register(owner, "item_" + it.esyaId.Trim(), sp);
                         }
                         loadedItems.Add(it);
@@ -264,16 +266,49 @@ namespace Madness.Mods
                         if (st == null || string.IsNullOrWhiteSpace(st.heykelId)) continue;
                         if (!string.IsNullOrWhiteSpace(st.spritePath))
                         {
-                            Sprite sp = LoadPngSprite(SafePath(modDir, st.spritePath), 32f);
+                            Sprite sp = LoadPngSprite(SafePath(modDir, st.spritePath), 16f);
                             if (sp != null) ModContentOverride.Register(owner, "statue_" + st.heykelId.Trim(), sp);
                         }
                         loadedStatues.Add(st);
                     }
                 }
 
+                // Ozel sprite'li coklu katli mod evleri / dukkanlari (hazir sablon yok!)
+                if (file.buildings != null)
+                {
+                    for (int i = 0; i < file.buildings.Count; i++)
+                    {
+                        ModExpandedBuildingDto b = file.buildings[i];
+                        if (b == null || string.IsNullOrWhiteSpace(b.arsaId)) continue;
+                        string arsaKey = b.arsaId.Trim();
+
+                        if (!string.IsNullOrWhiteSpace(b.disSpritePath))
+                        {
+                            Sprite disSp = LoadPngSprite(SafePath(modDir, b.disSpritePath), b.disPpu > 0f ? b.disPpu : 16f);
+                            if (disSp != null) ModContentOverride.Register(owner, "building_ext_" + arsaKey, disSp);
+                        }
+
+                        if (b.katlar != null)
+                        {
+                            for (int k = 0; k < b.katlar.Count; k++)
+                            {
+                                ModBinaKatDto kat = b.katlar[k];
+                                if (kat != null && !string.IsNullOrWhiteSpace(kat.zeminSpritePath))
+                                {
+                                    Sprite katSp = LoadPngSprite(SafePath(modDir, kat.zeminSpritePath), kat.ppu > 0f ? kat.ppu : 16f);
+                                    if (katSp != null) ModContentOverride.Register(owner, "building_floor_" + arsaKey + "_" + k, katSp);
+                                }
+                            }
+                        }
+
+                        loadedBuildings.Add(b);
+                    }
+                }
+
                 Debug.Log("[ModExpandedLoader] " + modId + " yuklendi: " +
                           loadedNpcs.Count + " NPC, " + loadedBooks.Count + " kitap, " +
-                          loadedItems.Count + " esya, " + loadedStatues.Count + " heykel.");
+                          loadedItems.Count + " esya, " + loadedStatues.Count + " heykel, " +
+                          loadedBuildings.Count + " bina.");
             }
             catch (Exception ex) { runtime.ReportDiagnostic(modId, "expanded_content.json hatasi: " + ex.Message, true); }
         }
@@ -337,7 +372,7 @@ namespace Madness.Mods
                 switch (p.action)
                 {
                     case "replace_sprite":
-                        Sprite sp = LoadPngSprite(p.value, 32f);
+                        Sprite sp = LoadPngSprite(p.value, 16f);
                         if (sp != null && !string.IsNullOrWhiteSpace(p.target))
                             ModContentOverride.Register("__madness_content_patcher", p.target, sp);
                         break;
