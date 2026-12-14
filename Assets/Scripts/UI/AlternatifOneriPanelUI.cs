@@ -79,15 +79,15 @@ public class AlternatifOneriPanelUI : MonoBehaviour
         NPCKimligi kimlik = aktifMusteri.SecilenKimlik;
         BookData kitap = raf.raftakiKitap;
 
-        OneriSonucuTipi sonuc = MusteriKitapGecmisiYoneticisi.Instance != null
-            ? MusteriKitapGecmisiYoneticisi.Instance.AlternatifKitapDegerlendir(kimlik, kitap, out float fiyatCarpani, out int samimiyet)
-            : OneriSonucuTipi.KabulNotr;
+        float fiyatCarpani = 0.90f;
+int samimiyet = 1;
+OneriSonucuTipi sonuc = OneriSonucuTipi.KabulNotr;
 
-        if (MusteriKitapGecmisiYoneticisi.Instance == null)
-        {
-            fiyatCarpani = 0.90f;
-            samimiyet = 1;
-        }
+if (MusteriKitapGecmisiYoneticisi.Instance != null)
+{
+    sonuc = MusteriKitapGecmisiYoneticisi.Instance
+        .AlternatifKitapDegerlendir(kimlik, kitap, out fiyatCarpani, out samimiyet);
+}
 
         if (sonuc == OneriSonucuTipi.KabulSevdigi || sonuc == OneriSonucuTipi.KabulNotr)
         {
