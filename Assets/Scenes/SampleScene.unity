@@ -17679,9 +17679,14 @@ GameObject:
   - component: {fileID: 1091439756}
   - component: {fileID: 1091439755}
   - component: {fileID: 1091439754}
-  - component: {fileID: 1091439753}
   - component: {fileID: 1091439752}
-  - component: {fileID: 1091439751}
+  - component: {fileID: 1091439764}
+  - component: {fileID: 1091439763}
+  - component: {fileID: 1091439762}
+  - component: {fileID: 1091439761}
+  - component: {fileID: 1091439760}
+  - component: {fileID: 1091439759}
+  - component: {fileID: 1091439758}
   m_Layer: 0
   m_Name: YeniSistemYoneticileri
   m_TagString: Untagged
@@ -17689,23 +17694,6 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &1091439751
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1091439749}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 732152f7f471345389d4b82edea177a9, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::HizliSeyahatDuragi
-  durakId: durak_kutuphane
-  durakAdi: "K\xFCt\xFCphane \xD6n\xFC"
-  varisNoktasi: {fileID: 0}
-  seyahatUcretiEgca: 15
-  baslangictaAcik: 0
 --- !u!114 &1091439752
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -17720,23 +17708,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::KaptanGulgekTezgahi
   gulgekIndirimCarpani: 0.85
   heykelTeklifleri: []
---- !u!114 &1091439753
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1091439749}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 554f79eaf1c6e4a4f956c8b90ec66393, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::ModArsaNoktasi
-  arsaId: arsa_01
-  disBinaRenderer: {fileID: 0}
-  bosArsaVarsayilanSprite: {fileID: 0}
-  disKapi: {fileID: 0}
-  disCikisNoktasi: {fileID: 0}
 --- !u!114 &1091439754
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -17796,6 +17767,111 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1091439758
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1091439749}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0237ac62681b4364909748cd50f31a87, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HizliSeyahatYoneticisi
+--- !u!114 &1091439759
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1091439749}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a38e174b87d6742d4a592687abee9007, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SokakGanimetVeHediyeYoneticisi
+--- !u!114 &1091439760
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1091439749}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 397f2d0ad965242388c2a5f4249eeb9a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CaddeNpcYoneticisi
+  caddeBaslangicA: {fileID: 0}
+  caddeBitisB: {fileID: 0}
+  kutuphaneDisKapiNoktasi: {fileID: 0}
+  caddeNpcPrefab: {fileID: 0}
+  npcHavuzlari: []
+  maksCaddeNpc: 8
+  spawnAraligi: 4.5
+  varsayilanKutuphaneSansi: 0.35
+--- !u!114 &1091439761
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1091439749}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a19927bc9bf846c3bfac919ac15584c7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ModArsaYoneticisi
+--- !u!114 &1091439762
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1091439749}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 263246f4b91df445d80a014f1677477f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BinaGecisYoneticisi
+  kutuphaneGeceDonusNoktasi: {fileID: 0}
+  kutuphaneKameraSiniriKullan: 0
+  kutuphaneMinBounds: {x: -20, y: -20}
+  kutuphaneMaxBounds: {x: 20, y: 20}
+  disDunyaKameraSiniriKullan: 0
+  disDunyaMinBounds: {x: -16, y: -16}
+  disDunyaMaxBounds: {x: 16, y: 16}
+  gecisBeklemeSuresi: 0.35
+--- !u!114 &1091439763
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1091439749}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 621a607466494ee1bcb3631b77de0534, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HeykelYoneticisi
+  heykeller: []
+  resourcesOtomatikYukle: 1
+  sahneKaideleri: []
+--- !u!114 &1091439764
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1091439749}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ece681a8067f4f9ca90ec323a9b959b6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EnvanterYoneticisi
+  esyaVerileri: []
+  resourcesOtomatikYukle: 1
 --- !u!1 &1092743082
 GameObject:
   m_ObjectHideFlags: 0
