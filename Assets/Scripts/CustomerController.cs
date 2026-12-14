@@ -1,5 +1,8 @@
-﻿using UnityEngine;
+﻿// CustomerController.cs — Musteri yapay zekasi (v3.1: ModExpandedLoader canli mod NPC havuzu + Kitap Takibi + Heykel Sabri)
+// NJG Games | Delilik | Unity 6 | UTF-8 with BOM
+using UnityEngine;
 using UnityEngine.AI;
+using Madness.Mods;
 using System;
 using System.Collections.Generic;
 
@@ -23,9 +26,7 @@ public class CustomerController : MonoBehaviour
     [Tooltip("Animator Controller HENUZ yoksa bos birak — kod otomatik atlar, hata vermez.")]
     [SerializeField] private Animator animator;
 
-    // LORE SİSTEMİ: Adamın kendi eşsiz kimliği, ismi ve zevkleri burada!
     public NPCKimligi SecilenKimlik { get; private set; }
-
     public bool DigerKisilikAktifMi { get; private set; }
 
     private void DigerKisiligiBelirle()
@@ -34,7 +35,6 @@ public class CustomerController : MonoBehaviour
                                UnityEngine.Random.value < SecilenKimlik.digerKisilikIhtimali;
     }
 
-    // KASANIN VE SPAWNER'IN ARADIĞI KAN DAMARLARI
     public BookData CarriedBook { get; set; }
     public float CounterArrivalTime { get; set; }
     public event Action<CustomerController, bool> OnFinished;
@@ -103,15 +103,18 @@ public class CustomerController : MonoBehaviour
         if (bodyRenderer == null) bodyRenderer = GetComponent<SpriteRenderer>();
         if (bodyRenderer == null) bodyRenderer = GetComponentInChildren<SpriteRenderer>();
 
-        if (profile != null && profile.karakterHavuzu != null && profile.karakterHavuzu.Count > 0)
+        if (profile != null)
         {
             int bugun = GameManager.Instance != null ? GameManager.Instance.CurrentDay : 1;
 
             List<NPCKimligi> bugunUygunlar = new List<NPCKimligi>();
-            for (int i = 0; i < profile.karakterHavuzu.Count; i++)
+            if (profile.karakterHavuzu != null)
             {
-                NPCKimligi k = profile.karakterHavuzu[i];
-                if (k != null && k.BuGunGelebilirMi(bugun)) bugunUygunlar.Add(k);
+                for (int i = 0; i < profile.karakterHavuzu.Count; i++)
+                {
+                    NPCKimligi k = profile.karakterHavuzu[i];
+                    if (k != null && k.BuGunGelebilirMi(bugun)) bugunUygunlar.Add(k);
+                }
             }
 
             MusteriTipi buTip = MusteriTipi.Normal;
@@ -128,7 +131,17 @@ public class CustomerController : MonoBehaviour
                 }
             }
 
-            if (bugunUygunlar.Count == 0)
+            // MOD NPC HAVUZU (MadModder .madnessmod paketlerinden gelen canli NPC'ler)
+            bool ogrenciProfiliMi = CustomerSpawner.Instance != null && profile == CustomerSpawner.Instance.ogrenciCustomerData;
+            string modTipFiltresi = ogrenciProfiliMi ? "Ogrenci" : buTip.ToString();
+            List<NPCKimligi> modHavuz = ModExpandedLoader.GetModNpcKimlikleri(modTipFiltresi);
+            for (int i = 0; i < modHavuz.Count; i++)
+            {
+                NPCKimligi k = modHavuz[i];
+                if (k != null && k.BuGunGelebilirMi(bugun)) bugunUygunlar.Add(k);
+            }
+
+            if (bugunUygunlar.Count == 0 && profile.karakterHavuzu != null)
             {
                 for (int i = 0; i < profile.karakterHavuzu.Count; i++)
                 {
@@ -210,7 +223,6 @@ public class CustomerController : MonoBehaviour
         List<ShelfController> uygunRaflar;
         if (MusteriKitapGecmisiYoneticisi.Instance != null)
         {
-            // Kitap bazli takip: sevdigi turlerden/kitaplardan HENUZ ALMADIGI en az bir kitap varsa sadece onlari secer.
             uygunRaflar = MusteriKitapGecmisiYoneticisi.Instance.MusteriIcinUygunRaflariFiltrele(SecilenKimlik, tumRaflar);
         }
         else
@@ -731,6 +743,8 @@ public class CustomerController : MonoBehaviour
     public void DurumuGeriYukle(CustomerSaveEntry e, CustomerData profilVerisi, Transform kapi)
     {
         kapiNoktasi = kapi;
+        NPCKimligi bulunan = null;
+
         if (profilVerisi != null && profilVerisi.karakterHavuzu != null)
         {
             for (int i = 0; i < profilVerisi.karakterHavuzu.Count; i++)
@@ -738,16 +752,27 @@ public class CustomerController : MonoBehaviour
                 if (profilVerisi.karakterHavuzu[i] != null &&
                     profilVerisi.karakterHavuzu[i].musteriIsmi == e.kimlikIsmi)
                 {
-                    SecilenKimlik = profilVerisi.karakterHavuzu[i];
-                    DigerKisiligiBelirle();
-
-                    if (SecilenKimlik.tisortSprite != null)
-                    {
-                        if (tisortRenderer != null) tisortRenderer.sprite = SecilenKimlik.tisortSprite;
-                        else if (bodyRenderer != null) bodyRenderer.sprite = SecilenKimlik.tisortSprite;
-                    }
+                    bulunan = profilVerisi.karakterHavuzu[i];
                     break;
                 }
+            }
+        }
+
+        if (bulunan == null && !string.IsNullOrWhiteSpace(e.kimlikIsmi))
+            bulunan = ModExpandedLoader.FindModNpcKimligi(e.kimlikIsmi);
+
+        if (bulunan == null && SamimiyetVeBilgiYoneticisi.Instance != null && !string.IsNullOrWhiteSpace(e.kimlikIsmi))
+            bulunan = SamimiyetVeBilgiYoneticisi.Instance.VeriAl(e.kimlikIsmi);
+
+        if (bulunan != null)
+        {
+            SecilenKimlik = bulunan;
+            DigerKisiligiBelirle();
+
+            if (SecilenKimlik.tisortSprite != null)
+            {
+                if (tisortRenderer != null) tisortRenderer.sprite = SecilenKimlik.tisortSprite;
+                else if (bodyRenderer != null) bodyRenderer.sprite = SecilenKimlik.tisortSprite;
             }
         }
 

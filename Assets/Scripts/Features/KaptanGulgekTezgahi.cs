@@ -1,6 +1,7 @@
-﻿// KaptanGulgekTezgahi.cs — Kaptan Gulgek (Kara Kitap Saticisi): Muzayededen bikmis ama yine de pahali ozel kitap & heykel tezgahi
+﻿// KaptanGulgekTezgahi.cs — Kaptan Gulgek (Kara Kitap Saticisi): Muzayede heykelleri + Mod Heykel entegrasyonu
 // NJG Games | Delilik | Unity 6 | UTF-8 with BOM
 using UnityEngine;
+using Madness.Mods;
 using System;
 using System.Collections.Generic;
 
@@ -24,30 +25,80 @@ public class KaptanGulgekTezgahi : MonoBehaviour
     [Header("Kaptan Gulgek Heykel Havuzu")]
     [SerializeField] private List<GulgekHeykelTeklifi> heykelTeklifleri = new List<GulgekHeykelTeklifi>();
 
-    public IReadOnlyList<GulgekHeykelTeklifi> HeykelTeklifleri => heykelTeklifleri;
+    private readonly List<GulgekHeykelTeklifi> aktifTeklifler = new List<GulgekHeykelTeklifi>();
+
+    public IReadOnlyList<GulgekHeykelTeklifi> HeykelTeklifleri => aktifTeklifler;
     public event Action OnTezgahDegisti;
 
     private void Awake()
     {
         if (Instance != null && Instance != this) { Destroy(gameObject); return; }
         Instance = this;
-        StoklariTazele();
+        TezgahiKur();
     }
 
     private void Start()
     {
         if (GameManager.Instance != null)
             GameManager.Instance.OnDayChanged += HandleYeniGun;
+
+        if (ModRuntime.Instance != null)
+        {
+            ModRuntime.Instance.OnModsChanged += TezgahiKur;
+            TezgahiKur();
+        }
     }
 
     private void OnDestroy()
     {
         if (GameManager.Instance != null)
             GameManager.Instance.OnDayChanged -= HandleYeniGun;
+
+        if (ModRuntime.Instance != null)
+            ModRuntime.Instance.OnModsChanged -= TezgahiKur;
     }
 
     private void HandleYeniGun(int gun)
     {
+        StoklariTazele();
+    }
+
+    public void TezgahiKur()
+    {
+        aktifTeklifler.Clear();
+        HashSet<string> eklenenler = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+        if (heykelTeklifleri != null)
+        {
+            for (int i = 0; i < heykelTeklifleri.Count; i++)
+            {
+                GulgekHeykelTeklifi t = heykelTeklifleri[i];
+                if (t == null || string.IsNullOrWhiteSpace(t.heykelId)) continue;
+                eklenenler.Add(t.heykelId.Trim());
+                aktifTeklifler.Add(t);
+            }
+        }
+
+        // Mod paketlerinden gelen heykelleri otomatik olarak Kaptan Gulgek muzayede tezgahina ekle
+        IReadOnlyList<ModExpandedStatueDto> modHeykeller = ModExpandedLoader.LoadedStatues;
+        if (modHeykeller != null)
+        {
+            for (int i = 0; i < modHeykeller.Count; i++)
+            {
+                ModExpandedStatueDto s = modHeykeller[i];
+                if (s == null || string.IsNullOrWhiteSpace(s.heykelId)) continue;
+                string id = s.heykelId.Trim();
+                if (!eklenenler.Add(id)) continue;
+
+                aktifTeklifler.Add(new GulgekHeykelTeklifi
+                {
+                    heykelId = id,
+                    muzayedeTabanFiyati = Mathf.Max(100, s.fiyat),
+                    gunlukStok = 1
+                });
+            }
+        }
+
         StoklariTazele();
     }
 
@@ -60,9 +111,9 @@ public class KaptanGulgekTezgahi : MonoBehaviour
 
     public void StoklariTazele()
     {
-        for (int i = 0; i < heykelTeklifleri.Count; i++)
-            if (heykelTeklifleri[i] != null)
-                heykelTeklifleri[i].kalanStok = Mathf.Max(0, heykelTeklifleri[i].gunlukStok);
+        for (int i = 0; i < aktifTeklifler.Count; i++)
+            if (aktifTeklifler[i] != null)
+                aktifTeklifler[i].kalanStok = Mathf.Max(0, aktifTeklifler[i].gunlukStok);
 
         OnTezgahDegisti?.Invoke();
     }
@@ -91,8 +142,8 @@ public class KaptanGulgekTezgahi : MonoBehaviour
             return false;
         }
 
-        if (teklifIndex < 0 || teklifIndex >= heykelTeklifleri.Count) return false;
-        GulgekHeykelTeklifi teklif = heykelTeklifleri[teklifIndex];
+        if (teklifIndex < 0 || teklifIndex >= aktifTeklifler.Count) return false;
+        GulgekHeykelTeklifi teklif = aktifTeklifler[teklifIndex];
         if (teklif == null || teklif.kalanStok <= 0)
         {
             if (ToastNotification.Instance != null)
