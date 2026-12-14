@@ -19,10 +19,33 @@ MonoBehaviour:
     loreHikayesi: "\xD6nceki g\xF6revlinin \xE7ok yak\u0131n arkada\u015F\u0131"
     sevilenTurler: 000000000100000002000000
     sevmedigiTurler: 
+    sevilenOzelTurler: []
+    sevmedigiOzelTurler: []
+    sevilenKitapIdleri: []
+    sevmedigiKitapIdleri: []
+    bayildigiEsyaIdleri: []
+    sevdigiEsyaIdleri: []
+    nefretEttigiEsyaIdleri: []
+    kutuphaneyeUgramaSansi: -1
+    gunlukRutinDuraklari: []
     sabirCarpani: 2
     odemeCarpani: 1
     incelemeSuresiCarpani: 1.1
     meslek: 
+    portre: {fileID: 0}
+    lakap: 
+    aileAdi: 
+    akrabalar: []
+    kitapZevkiOzelNot: 
+    gercekKimlik: 
+    baslangicMaxSamimiyet: 25
+    tavanGenislemeKurallari:
+    - tetiklenmeGunu: 48
+      yeniMaxSamimiyet: 240
+    siraliOlaylar: []
+    genelSohbetler: []
+    sikilmaCumlesi: "Bug\xFCnl\xFCk bu kadar sohbet yeter, biraz kitaplara bakay\u0131m."
+    tekSeferlikSecimliOlaylar: []
     ozelDiyaloglar:
     - "Onsuz k\xFCt\xFCphane \xE7ok eksik"
     - "Ke\u015Fke daha \xE7ok yan\u0131nda olabilseydim"
@@ -72,10 +95,31 @@ MonoBehaviour:
     loreHikayesi: "Aforun K\u0131z Kardesi"
     sevilenTurler: 05000000020000000100000009000000
     sevmedigiTurler: 
+    sevilenOzelTurler: []
+    sevmedigiOzelTurler: []
+    sevilenKitapIdleri: []
+    sevmedigiKitapIdleri: []
+    bayildigiEsyaIdleri: []
+    sevdigiEsyaIdleri: []
+    nefretEttigiEsyaIdleri: []
+    kutuphaneyeUgramaSansi: -1
+    gunlukRutinDuraklari: []
     sabirCarpani: 1.29
     odemeCarpani: 0.9
     incelemeSuresiCarpani: 1
     meslek: "2.D\xFCzey \xD6\u011Frenci"
+    portre: {fileID: 0}
+    lakap: 
+    aileAdi: 
+    akrabalar: []
+    kitapZevkiOzelNot: 
+    gercekKimlik: 
+    baslangicMaxSamimiyet: 25
+    tavanGenislemeKurallari: []
+    siraliOlaylar: []
+    genelSohbetler: []
+    sikilmaCumlesi: "Bug\xFCnl\xFCk bu kadar sohbet yeter, biraz kitaplara bakay\u0131m."
+    tekSeferlikSecimliOlaylar: []
     ozelDiyaloglar:
     - "Aforu G\xF6rd\xFCn m\xFC"
     - "Param Az. Yoksa senden daha fazla kitap al\u0131rd\u0131m "
@@ -110,10 +154,31 @@ MonoBehaviour:
     loreHikayesi: "Evrende s\u0131radan bir vatanda\u015F."
     sevilenTurler: 040000000300000005000000
     sevmedigiTurler: 
+    sevilenOzelTurler: []
+    sevmedigiOzelTurler: []
+    sevilenKitapIdleri: []
+    sevmedigiKitapIdleri: []
+    bayildigiEsyaIdleri: []
+    sevdigiEsyaIdleri: []
+    nefretEttigiEsyaIdleri: []
+    kutuphaneyeUgramaSansi: -1
+    gunlukRutinDuraklari: []
     sabirCarpani: 1
     odemeCarpani: 1
     incelemeSuresiCarpani: 1
     meslek: 
+    portre: {fileID: 0}
+    lakap: 
+    aileAdi: 
+    akrabalar: []
+    kitapZevkiOzelNot: 
+    gercekKimlik: 
+    baslangicMaxSamimiyet: 25
+    tavanGenislemeKurallari: []
+    siraliOlaylar: []
+    genelSohbetler: []
+    sikilmaCumlesi: "Bug\xFCnl\xFCk bu kadar sohbet yeter, biraz kitaplara bakay\u0131m."
+    tekSeferlikSecimliOlaylar: []
     ozelDiyaloglar:
     - "Tanr\u0131 g\xF6r\xFCyor. Tar\u0131 da \xF6yle"
     tisortSprite: {fileID: 0}
@@ -135,10 +200,31 @@ MonoBehaviour:
     loreHikayesi: "\xD6nceki g\xF6revlinin a\u015F\u0131k oldu\u011Fu kad\u0131n"
     sevilenTurler: 010000000000000005000000
     sevmedigiTurler: 
+    sevilenOzelTurler: []
+    sevmedigiOzelTurler: []
+    sevilenKitapIdleri: []
+    sevmedigiKitapIdleri: []
+    bayildigiEsyaIdleri: []
+    sevdigiEsyaIdleri: []
+    nefretEttigiEsyaIdleri: []
+    kutuphaneyeUgramaSansi: -1
+    gunlukRutinDuraklari: []
     sabirCarpani: 1
     odemeCarpani: 1
     incelemeSuresiCarpani: 1
     meslek: 
+    portre: {fileID: 0}
+    lakap: 
+    aileAdi: 
+    akrabalar: []
+    kitapZevkiOzelNot: 
+    gercekKimlik: 
+    baslangicMaxSamimiyet: 25
+    tavanGenislemeKurallari: []
+    siraliOlaylar: []
+    genelSohbetler: []
+    sikilmaCumlesi: "Bug\xFCnl\xFCk bu kadar sohbet yeter, biraz kitaplara bakay\u0131m."
+    tekSeferlikSecimliOlaylar: []
     ozelDiyaloglar:
     - "Onu... onu tan\u0131rd\u0131m. \u0130yi biriydi."
     - "Babam gibi a\u015F\xE7\u0131 olaca\u011F\u0131m demi\u015Ftim ona bir keresinde.
@@ -169,10 +255,31 @@ MonoBehaviour:
     loreHikayesi: Luyot ailesinden, Feilin kuzeni
     sevilenTurler: 050000000200000004000000
     sevmedigiTurler: 
+    sevilenOzelTurler: []
+    sevmedigiOzelTurler: []
+    sevilenKitapIdleri: []
+    sevmedigiKitapIdleri: []
+    bayildigiEsyaIdleri: []
+    sevdigiEsyaIdleri: []
+    nefretEttigiEsyaIdleri: []
+    kutuphaneyeUgramaSansi: -1
+    gunlukRutinDuraklari: []
     sabirCarpani: 1
     odemeCarpani: 1
     incelemeSuresiCarpani: 1
     meslek: 
+    portre: {fileID: 0}
+    lakap: 
+    aileAdi: 
+    akrabalar: []
+    kitapZevkiOzelNot: 
+    gercekKimlik: 
+    baslangicMaxSamimiyet: 25
+    tavanGenislemeKurallari: []
+    siraliOlaylar: []
+    genelSohbetler: []
+    sikilmaCumlesi: "Bug\xFCnl\xFCk bu kadar sohbet yeter, biraz kitaplara bakay\u0131m."
+    tekSeferlikSecimliOlaylar: []
     ozelDiyaloglar:
     - "Ruh \xFCst\xFCne bir kitap ar\u0131yorum, meraktan soruyorum sadece."
     - "Necale, sence \xF6l\xFCmden sonra ne olur? Sadece soruyorum, tuhaf bulma."
@@ -211,10 +318,31 @@ MonoBehaviour:
     loreHikayesi: "Evrende s\u0131radan bir vatanda\u015F."
     sevilenTurler: 0600000002000000
     sevmedigiTurler: 
+    sevilenOzelTurler: []
+    sevmedigiOzelTurler: []
+    sevilenKitapIdleri: []
+    sevmedigiKitapIdleri: []
+    bayildigiEsyaIdleri: []
+    sevdigiEsyaIdleri: []
+    nefretEttigiEsyaIdleri: []
+    kutuphaneyeUgramaSansi: -1
+    gunlukRutinDuraklari: []
     sabirCarpani: 1
     odemeCarpani: 1
     incelemeSuresiCarpani: 1
     meslek: 
+    portre: {fileID: 0}
+    lakap: 
+    aileAdi: 
+    akrabalar: []
+    kitapZevkiOzelNot: 
+    gercekKimlik: 
+    baslangicMaxSamimiyet: 25
+    tavanGenislemeKurallari: []
+    siraliOlaylar: []
+    genelSohbetler: []
+    sikilmaCumlesi: "Bug\xFCnl\xFCk bu kadar sohbet yeter, biraz kitaplara bakay\u0131m."
+    tekSeferlikSecimliOlaylar: []
     ozelDiyaloglar:
     - 
     tisortSprite: {fileID: 0}
@@ -236,10 +364,31 @@ MonoBehaviour:
     loreHikayesi: "Evrende s\u0131radan bir vatanda\u015F."
     sevilenTurler: 030000000500000009000000
     sevmedigiTurler: 
+    sevilenOzelTurler: []
+    sevmedigiOzelTurler: []
+    sevilenKitapIdleri: []
+    sevmedigiKitapIdleri: []
+    bayildigiEsyaIdleri: []
+    sevdigiEsyaIdleri: []
+    nefretEttigiEsyaIdleri: []
+    kutuphaneyeUgramaSansi: -1
+    gunlukRutinDuraklari: []
     sabirCarpani: 0.85101384
     odemeCarpani: 1.1439896
     incelemeSuresiCarpani: 0.7430177
     meslek: Esnaf
+    portre: {fileID: 0}
+    lakap: 
+    aileAdi: 
+    akrabalar: []
+    kitapZevkiOzelNot: 
+    gercekKimlik: 
+    baslangicMaxSamimiyet: 25
+    tavanGenislemeKurallari: []
+    siraliOlaylar: []
+    genelSohbetler: []
+    sikilmaCumlesi: "Bug\xFCnl\xFCk bu kadar sohbet yeter, biraz kitaplara bakay\u0131m."
+    tekSeferlikSecimliOlaylar: []
     ozelDiyaloglar:
     - "Raflar aras\u0131nda kaybolmak g\xFCzel bir his."
     - "Sence her insan bir g\xFCn huzur bulur mu?"
@@ -277,10 +426,31 @@ MonoBehaviour:
     loreHikayesi: "Evrende s\u0131radan bir vatanda\u015F."
     sevilenTurler: 000000000500000009000000
     sevmedigiTurler: 
+    sevilenOzelTurler: []
+    sevmedigiOzelTurler: []
+    sevilenKitapIdleri: []
+    sevmedigiKitapIdleri: []
+    bayildigiEsyaIdleri: []
+    sevdigiEsyaIdleri: []
+    nefretEttigiEsyaIdleri: []
+    kutuphaneyeUgramaSansi: -1
+    gunlukRutinDuraklari: []
     sabirCarpani: 0.732337
     odemeCarpani: 1.2166482
     incelemeSuresiCarpani: 0.9733291
     meslek: "M\xFChendis"
+    portre: {fileID: 0}
+    lakap: 
+    aileAdi: 
+    akrabalar: []
+    kitapZevkiOzelNot: 
+    gercekKimlik: 
+    baslangicMaxSamimiyet: 25
+    tavanGenislemeKurallari: []
+    siraliOlaylar: []
+    genelSohbetler: []
+    sikilmaCumlesi: "Bug\xFCnl\xFCk bu kadar sohbet yeter, biraz kitaplara bakay\u0131m."
+    tekSeferlikSecimliOlaylar: []
     ozelDiyaloglar:
     - "Bug\xFCn biraz acelem var ama yine de bakay\u0131m dedim."
     - "Kitaplar\u0131 nas\u0131l s\u0131ral\u0131yorsun, bir sistemin var m\u0131?"
@@ -320,10 +490,31 @@ MonoBehaviour:
     loreHikayesi: "Evrende s\u0131radan bir vatanda\u015F."
     sevilenTurler: 020000000400000006000000
     sevmedigiTurler: 
+    sevilenOzelTurler: []
+    sevmedigiOzelTurler: []
+    sevilenKitapIdleri: []
+    sevmedigiKitapIdleri: []
+    bayildigiEsyaIdleri: []
+    sevdigiEsyaIdleri: []
+    nefretEttigiEsyaIdleri: []
+    kutuphaneyeUgramaSansi: -1
+    gunlukRutinDuraklari: []
     sabirCarpani: 1.2388544
     odemeCarpani: 1.2977896
     incelemeSuresiCarpani: 1.355377
     meslek: "\xD6\u011Fretmen"
+    portre: {fileID: 0}
+    lakap: 
+    aileAdi: 
+    akrabalar: []
+    kitapZevkiOzelNot: 
+    gercekKimlik: 
+    baslangicMaxSamimiyet: 25
+    tavanGenislemeKurallari: []
+    siraliOlaylar: []
+    genelSohbetler: []
+    sikilmaCumlesi: "Bug\xFCnl\xFCk bu kadar sohbet yeter, biraz kitaplara bakay\u0131m."
+    tekSeferlikSecimliOlaylar: []
     ozelDiyaloglar:
     - "Senin en sevdi\u011Fin kitap hangisi, hi\xE7 sormad\u0131m."
     - "\u0130nsan yaln\u0131zl\u0131ktan m\u0131 korkar, yoksa unutulmaktan m\u0131
@@ -365,10 +556,31 @@ MonoBehaviour:
     loreHikayesi: "Evrende s\u0131radan bir vatanda\u015F."
     sevilenTurler: 050000000300000006000000
     sevmedigiTurler: 
+    sevilenOzelTurler: []
+    sevmedigiOzelTurler: []
+    sevilenKitapIdleri: []
+    sevmedigiKitapIdleri: []
+    bayildigiEsyaIdleri: []
+    sevdigiEsyaIdleri: []
+    nefretEttigiEsyaIdleri: []
+    kutuphaneyeUgramaSansi: -1
+    gunlukRutinDuraklari: []
     sabirCarpani: 1.4844686
     odemeCarpani: 1.14478
     incelemeSuresiCarpani: 0.9456321
     meslek: "M\xFChendis"
+    portre: {fileID: 0}
+    lakap: 
+    aileAdi: 
+    akrabalar: []
+    kitapZevkiOzelNot: 
+    gercekKimlik: 
+    baslangicMaxSamimiyet: 25
+    tavanGenislemeKurallari: []
+    siraliOlaylar: []
+    genelSohbetler: []
+    sikilmaCumlesi: "Bug\xFCnl\xFCk bu kadar sohbet yeter, biraz kitaplara bakay\u0131m."
+    tekSeferlikSecimliOlaylar: []
     ozelDiyaloglar:
     - "Kitaplar\u0131 d\xFCzenlemek zor olmal\u0131, sayg\u0131 duyuyorum."
     - "Kitaplar\u0131 kiralamak m\u0131, sat\u0131n almak m\u0131 daha iyi?"
@@ -409,10 +621,31 @@ MonoBehaviour:
     loreHikayesi: "Evrende s\u0131radan bir vatanda\u015F."
     sevilenTurler: 050000000200000007000000
     sevmedigiTurler: 
+    sevilenOzelTurler: []
+    sevmedigiOzelTurler: []
+    sevilenKitapIdleri: []
+    sevmedigiKitapIdleri: []
+    bayildigiEsyaIdleri: []
+    sevdigiEsyaIdleri: []
+    nefretEttigiEsyaIdleri: []
+    kutuphaneyeUgramaSansi: -1
+    gunlukRutinDuraklari: []
     sabirCarpani: 0.7478217
     odemeCarpani: 1.0265338
     incelemeSuresiCarpani: 0.8404639
     meslek: Doktor
+    portre: {fileID: 0}
+    lakap: 
+    aileAdi: 
+    akrabalar: []
+    kitapZevkiOzelNot: 
+    gercekKimlik: 
+    baslangicMaxSamimiyet: 25
+    tavanGenislemeKurallari: []
+    siraliOlaylar: []
+    genelSohbetler: []
+    sikilmaCumlesi: "Bug\xFCnl\xFCk bu kadar sohbet yeter, biraz kitaplara bakay\u0131m."
+    tekSeferlikSecimliOlaylar: []
     ozelDiyaloglar:
     - "Bu k\xFCt\xFCphanenin bir tarihi var m\u0131, merak ediyorum."
     - "\u0130nsan neden ge\xE7mi\u015Fe bu kadar ba\u011Fl\u0131 kal\u0131r sence?"

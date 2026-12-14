@@ -7327,7 +7327,7 @@ BoxCollider2D:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0.5, y: 0.5}
     oldSize: {x: 0.54, y: 0.6}
-    newSize: {x: 1, y: 1}
+    newSize: {x: 0.54, y: 0.6}
     adaptiveTilingThreshold: 0.5
     drawMode: 0
     adaptiveTiling: 0
@@ -8785,7 +8785,7 @@ BoxCollider2D:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0.5, y: 0.5}
     oldSize: {x: 0.54, y: 0.6}
-    newSize: {x: 1, y: 1}
+    newSize: {x: 0.54, y: 0.6}
     adaptiveTilingThreshold: 0.5
     drawMode: 0
     adaptiveTiling: 0
@@ -13925,7 +13925,7 @@ BoxCollider2D:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0.5, y: 0.5}
     oldSize: {x: 0.54, y: 0.6}
-    newSize: {x: 1, y: 1}
+    newSize: {x: 0.54, y: 0.6}
     adaptiveTilingThreshold: 0.5
     drawMode: 0
     adaptiveTiling: 0
@@ -14482,7 +14482,7 @@ BoxCollider2D:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0.5, y: 0.5}
     oldSize: {x: 0.54, y: 0.6}
-    newSize: {x: 1, y: 1}
+    newSize: {x: 0.54, y: 0.6}
     adaptiveTilingThreshold: 0.5
     drawMode: 0
     adaptiveTiling: 0
@@ -14930,7 +14930,7 @@ BoxCollider2D:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0.5, y: 0.5}
     oldSize: {x: 0.54, y: 0.6}
-    newSize: {x: 1, y: 1}
+    newSize: {x: 0.54, y: 0.6}
     adaptiveTilingThreshold: 0.5
     drawMode: 0
     adaptiveTiling: 0
@@ -17467,7 +17467,7 @@ BoxCollider2D:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0.5, y: 0.5}
     oldSize: {x: 0.54, y: 0.6}
-    newSize: {x: 1, y: 1}
+    newSize: {x: 0.54, y: 0.6}
     adaptiveTilingThreshold: 0.5
     drawMode: 0
     adaptiveTiling: 0
@@ -17523,7 +17523,7 @@ BoxCollider2D:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0.5, y: 0.5}
     oldSize: {x: 0.54, y: 0.6}
-    newSize: {x: 1, y: 1}
+    newSize: {x: 0.54, y: 0.6}
     adaptiveTilingThreshold: 0.5
     drawMode: 0
     adaptiveTiling: 0
@@ -17667,6 +17667,149 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1087389390}
   m_CullTransparentMesh: 1
+--- !u!1 &1091439749
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1091439757}
+  - component: {fileID: 1091439756}
+  - component: {fileID: 1091439755}
+  - component: {fileID: 1091439754}
+  - component: {fileID: 1091439753}
+  - component: {fileID: 1091439752}
+  - component: {fileID: 1091439751}
+  - component: {fileID: 1091439750}
+  m_Layer: 0
+  m_Name: YeniSistemYoneticileri
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1091439750
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1091439749}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 84b246c6b78ce1446a45eb2f0bf57cc3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DedikoduYoneticisi
+  tumDedikodular: []
+--- !u!114 &1091439751
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1091439749}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 732152f7f471345389d4b82edea177a9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HizliSeyahatDuragi
+  durakId: durak_kutuphane
+  durakAdi: "K\xFCt\xFCphane \xD6n\xFC"
+  varisNoktasi: {fileID: 0}
+  seyahatUcretiEgca: 15
+  baslangictaAcik: 0
+--- !u!114 &1091439752
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1091439749}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 92c0a49d75348489da601214cff76057, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::KaptanGulgekTezgahi
+  gulgekIndirimCarpani: 0.85
+  heykelTeklifleri: []
+--- !u!114 &1091439753
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1091439749}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 554f79eaf1c6e4a4f956c8b90ec66393, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ModArsaNoktasi
+  arsaId: arsa_01
+  disBinaRenderer: {fileID: 0}
+  bosArsaVarsayilanSprite: {fileID: 0}
+  disKapi: {fileID: 0}
+  disCikisNoktasi: {fileID: 0}
+--- !u!114 &1091439754
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1091439749}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 042dc3e89f0d64532be63902be58dbbf, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::KaraKitapBildirimYoneticisi
+--- !u!114 &1091439755
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1091439749}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 025d37e27d4914483b8f57cead0da75f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MusteriKitapGecmisiYoneticisi
+--- !u!114 &1091439756
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1091439749}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fcdbabdf305374bf7a098f3c8477e1ba, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EnvanterPanelUI
+  root: {fileID: 0}
+  closeButton: {fileID: 0}
+  gridLayout: {fileID: 0}
+  slotPrefab: {fileID: 0}
+  seciliBaslikText: {fileID: 0}
+  seciliAciklamaText: {fileID: 0}
+  kullanButonu: {fileID: 0}
+  kullanButonYazisi: {fileID: 0}
+--- !u!4 &1091439757
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1091439749}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 16.93667, y: -4.88552, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1092743082
 GameObject:
   m_ObjectHideFlags: 0
@@ -17792,7 +17935,7 @@ BoxCollider2D:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0.5, y: 0.5}
     oldSize: {x: 0.54, y: 0.6}
-    newSize: {x: 1, y: 1}
+    newSize: {x: 0.54, y: 0.6}
     adaptiveTilingThreshold: 0.5
     drawMode: 0
     adaptiveTiling: 0
@@ -19153,7 +19296,7 @@ BoxCollider2D:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0.5, y: 0.5}
     oldSize: {x: 0.54, y: 0.6}
-    newSize: {x: 1, y: 1}
+    newSize: {x: 0.54, y: 0.6}
     adaptiveTilingThreshold: 0.5
     drawMode: 0
     adaptiveTiling: 0
@@ -20037,7 +20180,7 @@ BoxCollider2D:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0.5, y: 0.5}
     oldSize: {x: 0.54, y: 0.6}
-    newSize: {x: 1, y: 1}
+    newSize: {x: 0.54, y: 0.6}
     adaptiveTilingThreshold: 0.5
     drawMode: 0
     adaptiveTiling: 0
@@ -21605,7 +21748,7 @@ BoxCollider2D:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0.5, y: 0.5}
     oldSize: {x: 0.54, y: 0.6}
-    newSize: {x: 1, y: 1}
+    newSize: {x: 0.54, y: 0.6}
     adaptiveTilingThreshold: 0.5
     drawMode: 0
     adaptiveTiling: 0
@@ -23894,7 +24037,7 @@ BoxCollider2D:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0.5, y: 0.5}
     oldSize: {x: 0.54, y: 0.6}
-    newSize: {x: 1, y: 1}
+    newSize: {x: 0.54, y: 0.6}
     adaptiveTilingThreshold: 0.5
     drawMode: 0
     adaptiveTiling: 0
@@ -25495,7 +25638,7 @@ BoxCollider2D:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0.5, y: 0.5}
     oldSize: {x: 0.54, y: 0.6}
-    newSize: {x: 1, y: 1}
+    newSize: {x: 0.54, y: 0.6}
     adaptiveTilingThreshold: 0.5
     drawMode: 0
     adaptiveTiling: 0
@@ -25935,7 +26078,7 @@ BoxCollider2D:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0.5, y: 0.5}
     oldSize: {x: 0.54, y: 0.6}
-    newSize: {x: 1, y: 1}
+    newSize: {x: 0.54, y: 0.6}
     adaptiveTilingThreshold: 0.5
     drawMode: 0
     adaptiveTiling: 0
@@ -26729,7 +26872,7 @@ BoxCollider2D:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0.5, y: 0.5}
     oldSize: {x: 0.54, y: 0.6}
-    newSize: {x: 1, y: 1}
+    newSize: {x: 0.54, y: 0.6}
     adaptiveTilingThreshold: 0.5
     drawMode: 0
     adaptiveTiling: 0
@@ -26785,7 +26928,7 @@ BoxCollider2D:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0.5, y: 0.5}
     oldSize: {x: 0.54, y: 0.6}
-    newSize: {x: 1, y: 1}
+    newSize: {x: 0.54, y: 0.6}
     adaptiveTilingThreshold: 0.5
     drawMode: 0
     adaptiveTiling: 0
@@ -27020,7 +27163,7 @@ BoxCollider2D:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0.5, y: 0.5}
     oldSize: {x: 0.54, y: 0.6}
-    newSize: {x: 1, y: 1}
+    newSize: {x: 0.54, y: 0.6}
     adaptiveTilingThreshold: 0.5
     drawMode: 0
     adaptiveTiling: 0
@@ -27655,7 +27798,7 @@ BoxCollider2D:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0.5, y: 0.5}
     oldSize: {x: 0.54, y: 0.6}
-    newSize: {x: 1, y: 1}
+    newSize: {x: 0.54, y: 0.6}
     adaptiveTilingThreshold: 0.5
     drawMode: 0
     adaptiveTiling: 0
@@ -28380,7 +28523,7 @@ BoxCollider2D:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0.5, y: 0.5}
     oldSize: {x: 0.54, y: 0.6}
-    newSize: {x: 1, y: 1}
+    newSize: {x: 0.54, y: 0.6}
     adaptiveTilingThreshold: 0.5
     drawMode: 0
     adaptiveTiling: 0
@@ -28935,7 +29078,7 @@ BoxCollider2D:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0.5, y: 0.5}
     oldSize: {x: 0.54, y: 0.6}
-    newSize: {x: 1, y: 1}
+    newSize: {x: 0.54, y: 0.6}
     adaptiveTilingThreshold: 0.5
     drawMode: 0
     adaptiveTiling: 0
@@ -29553,7 +29696,7 @@ BoxCollider2D:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0.5, y: 0.5}
     oldSize: {x: 0.54, y: 0.6}
-    newSize: {x: 1, y: 1}
+    newSize: {x: 0.54, y: 0.6}
     adaptiveTilingThreshold: 0.5
     drawMode: 0
     adaptiveTiling: 0
@@ -34115,7 +34258,7 @@ BoxCollider2D:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0.5, y: 0.5}
     oldSize: {x: 0.54, y: 0.6}
-    newSize: {x: 1, y: 1}
+    newSize: {x: 0.54, y: 0.6}
     adaptiveTilingThreshold: 0.5
     drawMode: 0
     adaptiveTiling: 0
@@ -35961,7 +36104,7 @@ BoxCollider2D:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0.5, y: 0.5}
     oldSize: {x: 0.54, y: 0.6}
-    newSize: {x: 1, y: 1}
+    newSize: {x: 0.54, y: 0.6}
     adaptiveTilingThreshold: 0.5
     drawMode: 0
     adaptiveTiling: 0
@@ -36560,3 +36703,4 @@ SceneRoots:
   - {fileID: 2089286068}
   - {fileID: 34059483}
   - {fileID: 2035137238}
+  - {fileID: 1091439757}
