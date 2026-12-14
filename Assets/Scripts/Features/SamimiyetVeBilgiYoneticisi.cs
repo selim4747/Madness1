@@ -1,4 +1,4 @@
-﻿// SamimiyetVeBilgiYoneticisi.cs — Gunduz 2.0 V2.3: Slot bazli kayit + ModExpandedLoader (JSON NPC) destegi
+﻿// SamimiyetVeBilgiYoneticisi.cs — Gunduz 2.0 V2.4: Slot bazli kayit + Tek Merkezli ModExpandedLoader NPC koprusu
 // NJG Games | Delilik | Unity 6 | UTF-8 with BOM
 using UnityEngine;
 using Madness.Mods;
@@ -97,7 +97,7 @@ public class SamimiyetVeBilgiYoneticisi : MonoBehaviour
         if (ModRuntime.Instance != null)
         {
             ModRuntime.Instance.OnModsChanged += HaritayiKur;
-            HaritayiKur(); // Awake'den sonra modlar yuklendiyse yakala
+            HaritayiKur();
         }
     }
 
@@ -131,67 +131,10 @@ public class SamimiyetVeBilgiYoneticisi : MonoBehaviour
             }
         }
 
-        // JSON / MadModder ile eklenen NPC'leri canli olarak havuza dahil et
-        ModNpcleriniYukle();
-    }
-
-    private void ModNpcleriniYukle()
-    {
-        IReadOnlyList<ModExpandedNpcDto> modNpcler = ModExpandedLoader.LoadedNpcs;
-        if (modNpcler == null) return;
-
+        // Tek merkezli ModExpandedLoader fabrikasindan tum mod NPC'lerini (sirali, secimli, hediye, rutin) al
+        List<NPCKimligi> modNpcler = ModExpandedLoader.GetModNpcKimlikleri();
         for (int i = 0; i < modNpcler.Count; i++)
-        {
-            ModExpandedNpcDto dto = modNpcler[i];
-            if (dto == null || string.IsNullOrWhiteSpace(dto.npcIsmi)) continue;
-
-            NPCKimligi kimlik = new NPCKimligi
-            {
-                musteriIsmi = dto.npcIsmi.Trim(),
-                aileAdi = dto.aileAdi ?? "",
-                meslek = dto.meslek ?? "",
-                lakap = dto.lakap ?? "",
-                akrabalar = dto.akrabalar != null ? new List<string>(dto.akrabalar) : new List<string>(),
-                kitapZevkiOzelNot = dto.kitapZevki ?? "",
-                gercekKimlik = dto.gercekKimlik ?? "",
-                baslangicMaxSamimiyet = dto.baslangicMaxSamimiyet > 0 ? dto.baslangicMaxSamimiyet : 25,
-                tavanGenislemeKurallari = dto.tavanGenislemeKurallari != null
-                    ? new List<SamimiyetTavanKurali>(dto.tavanGenislemeKurallari)
-                    : new List<SamimiyetTavanKurali>(),
-                sikilmaCumlesi = string.IsNullOrWhiteSpace(dto.sikilmaCumlesi)
-                    ? "Bugünlük bu kadar sohbet yeter, biraz kitaplara bakayım."
-                    : dto.sikilmaCumlesi,
-                genelSohbetler = dto.genelSohbetler != null ? new List<string>(dto.genelSohbetler) : new List<string>(),
-                siraliOlaylar = new List<SiraliOlayBlogu>()
-            };
-
-            if (ModContentOverride.TryGet<Sprite>("portrait_" + dto.npcIsmi, out Sprite modPortre) && modPortre != null)
-                kimlik.portre = modPortre;
-
-            if (dto.siraliOlaylar != null)
-            {
-                for (int e = 0; e < dto.siraliOlaylar.Count; e++)
-                {
-                    ModExpandedEventDto ev = dto.siraliOlaylar[e];
-                    if (ev == null) continue;
-
-                    NPCBilgiAlani alan = NPCBilgiAlani.NotEkle;
-                    if (!string.IsNullOrWhiteSpace(ev.acilanAlan))
-                        Enum.TryParse(ev.acilanAlan, true, out alan);
-
-                    kimlik.siraliOlaylar.Add(new SiraliOlayBlogu
-                    {
-                        olayId = ev.olayId ?? "",
-                        gerekenSamimiyet = ev.gerekenSamimiyet,
-                        acilanAlan = alan,
-                        pcBilgiNotu = ev.pcBilgiNotu ?? "",
-                        satirlar = ev.satirlar != null ? new List<string>(ev.satirlar) : new List<string>()
-                    });
-                }
-            }
-
-            NpcKaydet(kimlik);
-        }
+            NpcKaydet(modNpcler[i]);
     }
 
     private void HavuzdanEkle(CustomerData data)

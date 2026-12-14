@@ -1,4 +1,4 @@
-﻿// ModExpandedModels.cs — MadModder v4 (genres, items, statues, custom multi-floor buildings, npcs, books, patches)
+﻿// ModExpandedModels.cs — MadModder v4.5 (genres, items, statues, custom multi-floor buildings, full NPCs, gossips, books, patches)
 // NJG Games | Delilik | Unity 6 | UTF-8 with BOM
 using System;
 using System.Collections.Generic;
@@ -145,18 +145,37 @@ namespace Madness.Mods
     {
         public string npcIsmi = "";
         public string gorunenAd = "";
+        public int cinsiyet = 1; // 0 = Kadin, 1 = Erkek
+        public int yas = 28;
+        public string musteriTipi = "Normal"; // Normal, Zengin, VIP, Ogrenci
+        public string loreHikayesi = "";
         public string aileAdi = "";
         public string meslek = "";
         public string lakap = "";
         public List<string> akrabalar = new List<string>();
         public string kitapZevki = "";
+        public List<string> sevilenTurler = new List<string>();
+        public List<string> sevmedigiTurler = new List<string>();
+        public List<string> sevilenKitapIdleri = new List<string>();
+        public List<string> sevmedigiKitapIdleri = new List<string>();
+        public List<string> bayildigiEsyaIdleri = new List<string>();
+        public List<string> sevdigiEsyaIdleri = new List<string>();
+        public List<string> nefretEttigiEsyaIdleri = new List<string>();
+        public float kutuphaneyeUgramaSansi = -1f;
+        public List<string> gunlukRutinDuraklari = new List<string>();
+        public float sabirCarpani = 1f;
+        public float odemeCarpani = 1f;
+        public float incelemeSuresiCarpani = 1f;
+        public bool sosyal = true;
         public string gercekKimlik = "";
         public int baslangicMaxSamimiyet = 25;
         public List<SamimiyetTavanKurali> tavanGenislemeKurallari = new List<SamimiyetTavanKurali>();
         public string sikilmaCumlesi = "";
         public List<ModExpandedEventDto> siraliOlaylar = new List<ModExpandedEventDto>();
+        public List<ModExpandedChoiceEventDto> tekSeferlikSecimliOlaylar = new List<ModExpandedChoiceEventDto>();
         public List<string> genelSohbetler = new List<string>();
         public string portraitPath = "";
+        public string tisortSpritePath = "";
     }
 
     [Serializable]
@@ -164,9 +183,30 @@ namespace Madness.Mods
     {
         public string olayId = "";
         public int gerekenSamimiyet = 0;
+        public string hedefNpcIsmi = "";
         public string acilanAlan = "NotEkle";
         public string pcBilgiNotu = "";
         public List<string> satirlar = new List<string>();
+    }
+
+    [Serializable]
+    public sealed class ModExpandedChoiceEventDto
+    {
+        public string olayId = "";
+        public int gerekenSamimiyet = 10;
+        public string soruMetni = "";
+        public List<ModExpandedChoiceOptionDto> secenekler = new List<ModExpandedChoiceOptionDto>();
+    }
+
+    [Serializable]
+    public sealed class ModExpandedChoiceOptionDto
+    {
+        public string secenekMetni = "";
+        public string tepkiMetni = "";
+        public int samimiyetDegisimi = 0;
+        public string hedefNpcIsmi = "";
+        public string acilanAlan = "NotEkle";
+        public string pcNotu = "";
     }
 
     [Serializable]
@@ -177,9 +217,14 @@ namespace Madness.Mods
         public string hedefIsim = "";
         public int minimumGun = 1;
         public string hedefBinaId = "";
+        public string yumusatEtkisi = "Yok";
+        public int yumusatEtkiDegeri = 0;
         public string kiskirtEtkisi = "Yok";
+        public int kiskirtEtkiDegeri = 0;
         public string ogrenmeMetni = "";
         public string paylasimTepkiMetni = "";
+        public string yumusatTepkiMetni = "";
+        public string kiskirtTepkiMetni = "";
     }
 
     [Serializable]

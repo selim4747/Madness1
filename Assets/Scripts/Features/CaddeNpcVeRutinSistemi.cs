@@ -1,7 +1,8 @@
-﻿// CaddeNpcVeRutinSistemi.cs — 6 gunluk hafta takvimi + 256x512 caddede baslangictan sona yuruyen ozel NPC rutinleri
+﻿// CaddeNpcVeRutinSistemi.cs — 6 gunluk hafta takvimi + 256x512 caddede yuruyen ozel & mod NPC rutinleri
 // NJG Games | Delilik | Unity 6 | UTF-8 with BOM
 using UnityEngine;
 using UnityEngine.AI;
+using Madness.Mods;
 using System;
 using System.Collections.Generic;
 using Random = UnityEngine.Random;
@@ -11,14 +12,12 @@ public static class TakvimYardimcisi
 {
     public const int HaftaGunSayisi = 6;
 
-    /// <summary>1..6 arasi haftanin gununu doner.</summary>
     public static int HaftaninGunu(int toplamGun)
     {
         if (toplamGun < 1) return 1;
         return ((toplamGun - 1) % HaftaGunSayisi) + 1;
     }
 
-    /// <summary>Kacinci haftada olundugunu doner (1'den baslar).</summary>
     public static int HaftaNumarasi(int toplamGun)
     {
         if (toplamGun < 1) return 1;
@@ -26,7 +25,6 @@ public static class TakvimYardimcisi
     }
 }
 
-/// <summary>Haritada NPC'lerin ugrayabilecegi rutin noktasi (kutuphane dis kapisi, park banki, mod binasi onunde vb.).</summary>
 public class RutinDurakNoktasi : MonoBehaviour
 {
     [SerializeField] private string durakId = "kutuphane_on_kapi";
@@ -39,7 +37,6 @@ public class RutinDurakNoktasi : MonoBehaviour
     public float RastgeleBeklemeSuresi() => Random.Range(minBeklemeSaniye, Mathf.Max(minBeklemeSaniye, maxBeklemeSaniye));
 }
 
-/// <summary>Caddede baslangictan sona yuruyen tekil ozel NPC'nin yapay zekasi.</summary>
 public class CaddeNpcController : MonoBehaviour, ISohbetHedefi, ISohbetDuraklatilabilir
 {
     private enum Durum { Yuruyor, DuraktaBekliyor, Bitti }
@@ -141,7 +138,6 @@ public class CaddeNpcController : MonoBehaviour, ISohbetHedefi, ISohbetDuraklati
             if (kutuphaneyeGirecekMi && kutuphaneKapiNoktasi != null &&
                 Vector2.Distance(transform.position, kutuphaneKapiNoktasi.position) <= 1.5f)
             {
-                // Kutuphane dis kapisina vardi -> iceride musteri olarak devam etsin
                 kutuphaneyeGirecekMi = false;
                 if (CaddeNpcYoneticisi.Instance != null)
                     CaddeNpcYoneticisi.Instance.NpcKutuphaneyeGirdi(Kimlik);
@@ -378,26 +374,35 @@ public class CaddeNpcYoneticisi : MonoBehaviour
     {
         int gun = GameManager.Instance != null ? GameManager.Instance.CurrentDay : 1;
         List<NPCKimligi> adaylar = new List<NPCKimligi>();
+        HashSet<string> eklenenler = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
         for (int h = 0; h < npcHavuzlari.Count; h++)
         {
             CustomerData d = npcHavuzlari[h];
             if (d == null || d.karakterHavuzu == null) continue;
             for (int i = 0; i < d.karakterHavuzu.Count; i++)
-            {
-                NPCKimligi k = d.karakterHavuzu[i];
-                if (k == null || string.IsNullOrWhiteSpace(k.musteriIsmi)) continue;
-                if (!k.BuGunGelebilirMi(gun)) continue;
-                if (SuAnSahnedeVarMi(k.musteriIsmi)) continue;
-                adaylar.Add(k);
-            }
+                AdayEkle(d.karakterHavuzu[i], gun, adaylar, eklenenler);
         }
+
+        // MOD NPC'LERI: MadModder paketlerinden gelen ozel NPC'ler de caddede yurur!
+        List<NPCKimligi> modNpcler = ModExpandedLoader.GetModNpcKimlikleri();
+        for (int i = 0; i < modNpcler.Count; i++)
+            AdayEkle(modNpcler[i], gun, adaylar, eklenenler);
 
         if (adaylar.Count == 0) return null;
         return adaylar[Random.Range(0, adaylar.Count)];
     }
 
-    /// <summary>Ayni ozel karakterin ayni anda hem caddede hem kutuphanede klonu olusmasini engeller.</summary>
+    private void AdayEkle(NPCKimligi k, int gun, List<NPCKimligi> adaylar, HashSet<string> eklenenler)
+    {
+        if (k == null || string.IsNullOrWhiteSpace(k.musteriIsmi)) return;
+        string ad = k.musteriIsmi.Trim();
+        if (!eklenenler.Add(ad)) return;
+        if (!k.BuGunGelebilirMi(gun)) return;
+        if (SuAnSahnedeVarMi(ad)) return;
+        adaylar.Add(k);
+    }
+
     public bool SuAnSahnedeVarMi(string npcIsmi)
     {
         if (string.IsNullOrWhiteSpace(npcIsmi)) return false;

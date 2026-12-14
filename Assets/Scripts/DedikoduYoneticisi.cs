@@ -1,6 +1,8 @@
-﻿// DedikoduYoneticisi.cs — Gunduz 2.0 V2.2: 3 tavirli paylasim, V2 Samimiyet senkronu ve gelmeden PC arsivine dedikodu notu isleme
+﻿// DedikoduYoneticisi.cs — Gunduz 2.0 V2.3: 3 tavirli paylasim + V2 Samimiyet senkronu + ModExpandedLoader dedikodu koprusu
 // NJG Games | Delilik | Unity 6 | UTF-8 with BOM
 using UnityEngine;
+using Madness.Mods;
+using System;
 using System.Collections.Generic;
 
 public class DedikoduYoneticisi : MonoBehaviour
@@ -10,6 +12,8 @@ public class DedikoduYoneticisi : MonoBehaviour
     [Header("Tum Dedikodu Verileri")]
     [SerializeField] private List<DedikoduData> tumDedikodular = new List<DedikoduData>();
 
+    private readonly List<DedikoduData> aktifDedikodular = new List<DedikoduData>();
+    private readonly List<DedikoduData> runtimeModDedikodular = new List<DedikoduData>();
     private readonly HashSet<string> ogrenilenler = new HashSet<string>();
     private readonly HashSet<string> paylasilanlar = new HashSet<string>();
     private readonly Dictionary<string, List<string>> acilanDiyaloglar = new Dictionary<string, List<string>>();
@@ -19,6 +23,89 @@ public class DedikoduYoneticisi : MonoBehaviour
     {
         if (Instance != null && Instance != this) { Destroy(gameObject); return; }
         Instance = this;
+        DedikodulariKur();
+    }
+
+    private void Start()
+    {
+        if (ModRuntime.Instance != null)
+        {
+            ModRuntime.Instance.OnModsChanged += DedikodulariKur;
+            DedikodulariKur();
+        }
+    }
+
+    private void OnDestroy()
+    {
+        if (ModRuntime.Instance != null)
+            ModRuntime.Instance.OnModsChanged -= DedikodulariKur;
+
+        RuntimeDedikodulariTemizle();
+    }
+
+    private void RuntimeDedikodulariTemizle()
+    {
+        for (int i = 0; i < runtimeModDedikodular.Count; i++)
+            if (runtimeModDedikodular[i] != null) Destroy(runtimeModDedikodular[i]);
+        runtimeModDedikodular.Clear();
+    }
+
+    public void DedikodulariKur()
+    {
+        RuntimeDedikodulariTemizle();
+        aktifDedikodular.Clear();
+        HashSet<string> gorulen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+        if (tumDedikodular != null)
+        {
+            for (int i = 0; i < tumDedikodular.Count; i++)
+            {
+                DedikoduData d = tumDedikodular[i];
+                if (!GecerliMi(d)) continue;
+                gorulen.Add(d.dedikoduId.Trim());
+                aktifDedikodular.Add(d);
+            }
+        }
+
+        // MadModder .madnessmod paketlerinden gelen dedikodulari canli DedikoduData olarak ekle
+        IReadOnlyList<ModExpandedGossipDto> modlar = ModExpandedLoader.LoadedGossips;
+        if (modlar != null)
+        {
+            for (int i = 0; i < modlar.Count; i++)
+            {
+                ModExpandedGossipDto g = modlar[i];
+                if (g == null || string.IsNullOrWhiteSpace(g.dedikoduId)) continue;
+                string id = g.dedikoduId.Trim();
+                if (!gorulen.Add(id)) continue;
+
+                DedikoduData runtimeData = ScriptableObject.CreateInstance<DedikoduData>();
+                runtimeData.dedikoduId = id;
+                runtimeData.minimumGun = Mathf.Max(1, g.minimumGun);
+                runtimeData.hedefBinaId = g.hedefBinaId ?? "";
+                runtimeData.kaynakIsim = g.kaynakIsim ?? "";
+                runtimeData.hedefIsim = g.hedefIsim ?? "";
+                runtimeData.ogrenmeMetni = g.ogrenmeMetni ?? "";
+                runtimeData.paylasimTepkiMetni = g.paylasimTepkiMetni ?? "";
+                runtimeData.yumusatTepkiMetni = g.yumusatTepkiMetni ?? "";
+                runtimeData.kiskirtTepkiMetni = g.kiskirtTepkiMetni ?? "";
+                runtimeData.kaynakIliskiEtkisi = 3;
+                runtimeData.yumusatIliskiEtkisi = 5;
+                runtimeData.kiskirtIliskiEtkisi = -3;
+                runtimeData.yumusatEtkiDegeri = g.yumusatEtkiDegeri;
+                runtimeData.kiskirtEtkiDegeri = g.kiskirtEtkiDegeri;
+
+                if (!string.IsNullOrWhiteSpace(g.yumusatEtkisi) &&
+                    Enum.TryParse(g.yumusatEtkisi, true, out DedikoduMekanikEtkisi yEtki))
+                    runtimeData.yumusatEtkisi = yEtki;
+
+                if (!string.IsNullOrWhiteSpace(g.kiskirtEtkisi) &&
+                    Enum.TryParse(g.kiskirtEtkisi, true, out DedikoduMekanikEtkisi kEtki))
+                    runtimeData.kiskirtEtkisi = kEtki;
+
+                runtimeModDedikodular.Add(runtimeData);
+                aktifDedikodular.Add(runtimeData);
+            }
+        }
     }
 
     private bool GecerliMi(DedikoduData d)
@@ -36,10 +123,10 @@ public class DedikoduYoneticisi : MonoBehaviour
         if (string.IsNullOrEmpty(kaynakIsim)) return null;
         int gun = AktifGun();
 
-        for (int i = 0; i < tumDedikodular.Count; i++)
+        for (int i = 0; i < aktifDedikodular.Count; i++)
         {
-            DedikoduData d = tumDedikodular[i];
-            if (GecerliMi(d) && d.kaynakIsim == kaynakIsim &&
+            DedikoduData d = aktifDedikodular[i];
+            if (GecerliMi(d) && string.Equals(d.kaynakIsim, kaynakIsim, StringComparison.OrdinalIgnoreCase) &&
                 gun >= Mathf.Max(1, d.minimumGun) &&
                 !ogrenilenler.Contains(d.dedikoduId))
                 return d;
@@ -52,7 +139,7 @@ public class DedikoduYoneticisi : MonoBehaviour
         if (!GecerliMi(d) || ogrenilenler.Contains(d.dedikoduId)) return;
 
         ogrenilenler.Add(d.dedikoduId);
-        DevLog.Info($"[DEDIKODU] Ogrenildi: '{d.dedikoduId}' ({d.kaynakIsim} -> {d.hedefIsim})");
+        DevLog.Info("[DEDIKODU] Ogrenildi: '" + d.dedikoduId + "' (" + d.kaynakIsim + " -> " + d.hedefIsim + ")");
 
         if (d.kaynakIliskiEtkisi != 0)
         {
@@ -79,10 +166,10 @@ public class DedikoduYoneticisi : MonoBehaviour
         List<DedikoduData> sonuc = new List<DedikoduData>();
         if (string.IsNullOrEmpty(hedefIsim)) return sonuc;
 
-        for (int i = 0; i < tumDedikodular.Count; i++)
+        for (int i = 0; i < aktifDedikodular.Count; i++)
         {
-            DedikoduData d = tumDedikodular[i];
-            if (GecerliMi(d) && d.hedefIsim == hedefIsim &&
+            DedikoduData d = aktifDedikodular[i];
+            if (GecerliMi(d) && string.Equals(d.hedefIsim, hedefIsim, StringComparison.OrdinalIgnoreCase) &&
                 ogrenilenler.Contains(d.dedikoduId) && !paylasilanlar.Contains(d.dedikoduId))
                 sonuc.Add(d);
         }
@@ -99,7 +186,7 @@ public class DedikoduYoneticisi : MonoBehaviour
         if (!GecerliMi(d) || paylasilanlar.Contains(d.dedikoduId)) return;
 
         paylasilanlar.Add(d.dedikoduId);
-        DevLog.Info($"[DEDIKODU] Paylasildi ({tavir}): '{d.dedikoduId}' -> {d.hedefIsim}");
+        DevLog.Info("[DEDIKODU] Paylasildi (" + tavir + "): '" + d.dedikoduId + "' -> " + d.hedefIsim);
 
         int iliskiDegisimi = d.hedefIliskiEtkisi;
         DedikoduMekanikEtkisi mekanikEtki = DedikoduMekanikEtkisi.Yok;
@@ -233,7 +320,7 @@ public class DedikoduYoneticisi : MonoBehaviour
             {
                 paylasilanlar.Add(kayit.dedikoduId);
 
-                DedikoduData d = tumDedikodular.Find(x => GecerliMi(x) && x.dedikoduId == kayit.dedikoduId);
+                DedikoduData d = aktifDedikodular.Find(x => GecerliMi(x) && x.dedikoduId == kayit.dedikoduId);
                 if (d != null && !string.IsNullOrEmpty(d.hedefIsim) &&
                     d.paylasimSonrasiDiyaloglar != null && d.paylasimSonrasiDiyaloglar.Count > 0)
                 {
