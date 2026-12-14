@@ -623,7 +623,7 @@ namespace Madness.Mods
         private static string SafePath(string modDir, string relativePath)
         {
             if (string.IsNullOrWhiteSpace(relativePath)) return "";
-            string clean = relativePath.Replace('/', Path.DirectorySeparatorChar).Replace('\', Path.DirectorySeparatorChar);
+            string clean = relativePath.Replace('/', Path.DirectorySeparatorChar).Replace('\\', Path.DirectorySeparatorChar);
             string full = Path.GetFullPath(Path.Combine(modDir, clean));
             string root = Path.GetFullPath(modDir).TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar;
             return full.StartsWith(root, StringComparison.OrdinalIgnoreCase) ? full : "";
