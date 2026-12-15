@@ -17836,6 +17836,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BinaGecisYoneticisi
   kutuphaneGeceDonusNoktasi: {fileID: 0}
+  kutuphaneSceneAdi: 
+  kutuphaneSceneGirisSpawnId: giris
+  kutuphaneSceneDisDonusSpawnId: kutuphane_dis
   kutuphaneKameraSiniriKullan: 0
   kutuphaneMinBounds: {x: -20, y: -20}
   kutuphaneMaxBounds: {x: 20, y: 20}
@@ -26762,8 +26765,8 @@ Transform:
   m_GameObject: {fileID: 1586456513}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0.05, y: -2.18, z: 0}
-  m_LocalScale: {x: 0.09, y: 0.09, z: 1}
+  m_LocalPosition: {x: 0.12, y: -14.2, z: 0}
+  m_LocalScale: {x: 0.6, y: 0.6, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 84741799}
@@ -33749,8 +33752,8 @@ Transform:
   m_GameObject: {fileID: 2023132163}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0.02, y: -0.684, z: 0}
-  m_LocalScale: {x: 0.25, y: 0.25, z: 1}
+  m_LocalPosition: {x: 0.12, y: -4.8, z: 0}
+  m_LocalScale: {x: 1.6666667, y: 1.6666667, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 2078698195}
@@ -35152,7 +35155,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: -0.62000036, y: 31.9539, z: 0}
-  m_LocalScale: {x: 20, y: 20, z: 1}
+  m_LocalScale: {x: 3, y: 3, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 2023132164}
