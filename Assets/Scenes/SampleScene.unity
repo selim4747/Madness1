@@ -7232,55 +7232,6 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 454297239}
   m_CullTransparentMesh: 1
---- !u!1 &462900701
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 462900703}
-  - component: {fileID: 462900702}
-  m_Layer: 0
-  m_Name: FesYonetici
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 0
---- !u!114 &462900702
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 462900701}
-  m_Enabled: 0
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: c10562b3977fbcd449e01d886ef6b866, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::FesYonetici
-  oyuncuSpriteRenderer: {fileID: 1871538742}
-  oyuncuFesliSprite: {fileID: -9135948714081620822, guid: 2af4987e823f24552a71b8c3a51d3989, type: 3}
-  oyuncuFessizSprite: {fileID: 0}
-  oyuncuFesGorseli: {fileID: 0}
-  fesButonu: {fileID: 0}
---- !u!4 &462900703
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 462900701}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 16.28871, y: 66.71473, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &463689131 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 5921290617905273793, guid: 34460963316b94e3abe9cdf741a5f921, type: 3}
@@ -36766,7 +36717,6 @@ SceneRoots:
   - {fileID: 2101448298}
   - {fileID: 1030131401}
   - {fileID: 2071696694}
-  - {fileID: 462900703}
   - {fileID: 2089286068}
   - {fileID: 34059483}
   - {fileID: 2035137238}
