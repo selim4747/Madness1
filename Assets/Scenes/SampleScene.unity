@@ -529,7 +529,7 @@ BoxCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: -0.12523934, y: 0.33373684}
+  m_Offset: {x: -0.10732174, y: 1.9121957}
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0.5, y: 0.5}
@@ -539,7 +539,7 @@ BoxCollider2D:
     drawMode: 0
     adaptiveTiling: 0
   m_AutoTiling: 0
-  m_Size: {x: 1.2863278, y: 1.6674737}
+  m_Size: {x: 1.215358, y: 1.5293566}
   m_EdgeRadius: 0
 --- !u!4 &32619852
 Transform:
@@ -652,7 +652,7 @@ BoxCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: -0.008145332, y: 0.035149217}
+  m_Offset: {x: 0.06508076, y: -0.7117572}
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0.5, y: 0.5}
@@ -662,7 +662,7 @@ BoxCollider2D:
     drawMode: 0
     adaptiveTiling: 0
   m_AutoTiling: 0
-  m_Size: {x: 2.9731598, y: 1.4465978}
+  m_Size: {x: 2.9162061, y: 1.4758871}
   m_EdgeRadius: 0
 --- !u!4 &40615188
 Transform:
@@ -2954,7 +2954,10 @@ PrefabInstance:
     m_RemovedComponents:
     - {fileID: -4964481646551584346, guid: 179cb8c836c678a43adddfc8fe8c6b2a, type: 3}
     m_RemovedGameObjects: []
-    m_AddedGameObjects: []
+    m_AddedGameObjects:
+    - targetCorrespondingSourceObject: {fileID: 8970795186003403567, guid: 34460963316b94e3abe9cdf741a5f921, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 463689136}
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: 5921290617905273793, guid: 34460963316b94e3abe9cdf741a5f921, type: 3}
       insertIndex: -1
@@ -3920,7 +3923,7 @@ BoxCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: -0.012137055, y: 0.71234787}
+  m_Offset: {x: -0.012137055, y: 0.18873882}
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0.5, y: 0.5}
@@ -3930,7 +3933,7 @@ BoxCollider2D:
     drawMode: 0
     adaptiveTiling: 0
   m_AutoTiling: 0
-  m_Size: {x: 1.0234246, y: 0.2164231}
+  m_Size: {x: 1.0234246, y: 1.4032593}
   m_EdgeRadius: 0
 --- !u!4 &251177544
 Transform:
@@ -3941,7 +3944,7 @@ Transform:
   m_GameObject: {fileID: 251177542}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 82.32, z: 0}
+  m_LocalPosition: {x: 0, y: 80.16, z: 0}
   m_LocalScale: {x: 50, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -6314,7 +6317,7 @@ BoxCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: 0.16, y: -0.3}
+  m_Offset: {x: 0.1193138, y: 1.1162882}
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0.5, y: 0.5}
@@ -6324,7 +6327,7 @@ BoxCollider2D:
     drawMode: 0
     adaptiveTiling: 0
   m_AutoTiling: 0
-  m_Size: {x: 0.755, y: 0.2}
+  m_Size: {x: 0.7065889, y: 0.5605085}
   m_EdgeRadius: 0
 --- !u!4 &395141314
 Transform:
@@ -8911,7 +8914,7 @@ PrefabInstance:
   serializedVersion: 2
   m_Modification:
     serializedVersion: 3
-    m_TransformParent: {fileID: 0}
+    m_TransformParent: {fileID: 1600494704}
     m_Modifications:
     - target: {fileID: 660997393616490903, guid: 34460963316b94e3abe9cdf741a5f921, type: 3}
       propertyPath: m_Sprite
@@ -8943,19 +8946,19 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8970795186003403567, guid: 34460963316b94e3abe9cdf741a5f921, type: 3}
       propertyPath: m_LocalScale.x
-      value: 9
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 8970795186003403567, guid: 34460963316b94e3abe9cdf741a5f921, type: 3}
       propertyPath: m_LocalScale.y
-      value: 8
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 8970795186003403567, guid: 34460963316b94e3abe9cdf741a5f921, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 8
+      value: -0.8888889
       objectReference: {fileID: 0}
     - target: {fileID: 8970795186003403567, guid: 34460963316b94e3abe9cdf741a5f921, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 35
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 8970795186003403567, guid: 34460963316b94e3abe9cdf741a5f921, type: 3}
       propertyPath: m_LocalPosition.z
@@ -8967,15 +8970,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8970795186003403567, guid: 34460963316b94e3abe9cdf741a5f921, type: 3}
       propertyPath: m_LocalRotation.x
-      value: 0
+      value: -0
       objectReference: {fileID: 0}
     - target: {fileID: 8970795186003403567, guid: 34460963316b94e3abe9cdf741a5f921, type: 3}
       propertyPath: m_LocalRotation.y
-      value: 0
+      value: -0
       objectReference: {fileID: 0}
     - target: {fileID: 8970795186003403567, guid: 34460963316b94e3abe9cdf741a5f921, type: 3}
       propertyPath: m_LocalRotation.z
-      value: 0
+      value: -0
       objectReference: {fileID: 0}
     - target: {fileID: 8970795186003403567, guid: 34460963316b94e3abe9cdf741a5f921, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
@@ -17290,7 +17293,7 @@ BoxCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: 0.00580287, y: 0.017576784}
+  m_Offset: {x: -0.11603999, y: -0.8304496}
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0.5, y: 0.5}
@@ -17300,7 +17303,7 @@ BoxCollider2D:
     drawMode: 0
     adaptiveTiling: 0
   m_AutoTiling: 0
-  m_Size: {x: 2.9683452, y: 1.4466016}
+  m_Size: {x: 2.8058882, y: 1.5635755}
   m_EdgeRadius: 0
 --- !u!212 &1075229612
 SpriteRenderer:
@@ -21388,7 +21391,7 @@ Transform:
   m_GameObject: {fileID: 1297564082}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: -18.6, z: 0}
+  m_LocalPosition: {x: 0, y: -15.24, z: 0}
   m_LocalScale: {x: 50, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -34126,7 +34129,7 @@ BoxCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: 0.16, y: -0.3}
+  m_Offset: {x: 0.11931384, y: -1.7162858}
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0.5, y: 0.5}
@@ -34136,7 +34139,7 @@ BoxCollider2D:
     drawMode: 0
     adaptiveTiling: 0
   m_AutoTiling: 0
-  m_Size: {x: 0.755, y: 0.19999999}
+  m_Size: {x: 0.7045288, y: 0.5605109}
   m_EdgeRadius: 0
 --- !u!4 &2037504798
 Transform:
@@ -36552,7 +36555,7 @@ BoxCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: -0.1279797, y: 0.79999995}
+  m_Offset: {x: -0.10982776, y: -0.93467677}
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0.5, y: 0.5}
@@ -36562,7 +36565,7 @@ BoxCollider2D:
     drawMode: 0
     adaptiveTiling: 0
   m_AutoTiling: 0
-  m_Size: {x: 1.2900406, y: 1.44}
+  m_Size: {x: 1.2095411, y: 0.96329665}
   m_EdgeRadius: 0
 --- !u!4 &2140019841
 Transform:
@@ -36714,7 +36717,6 @@ SceneRoots:
   - {fileID: 1585762512}
   - {fileID: 282277651}
   - {fileID: 1805665658}
-  - {fileID: 548696852}
   - {fileID: 146330661}
   - {fileID: 1297564084}
   - {fileID: 251177544}
