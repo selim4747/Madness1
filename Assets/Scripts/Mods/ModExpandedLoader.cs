@@ -521,6 +521,7 @@ namespace Madness.Mods
                         }
 
                         loadedBuildings.Add(b);
+                        b.ownerModId = modId;
                     }
                 }
 

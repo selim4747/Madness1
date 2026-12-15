@@ -1,4 +1,4 @@
-// BinaVeIcMekanSistemi.cs — Tek sahnede Dis Dunya <-> Ic Mekan Cebi gecisi, coklu kat ve Gece Kutuphane Kilidi
+﻿// BinaVeIcMekanSistemi.cs — Tek sahnede Dis Dunya <-> Ic Mekan Cebi gecisi, coklu kat ve Gece Kutuphane Kilidi
 // NJG Games | Delilik | Unity 6 | UTF-8 with BOM
 using UnityEngine;
 using UnityEngine.AI;
@@ -24,6 +24,10 @@ public class BinaGecisYoneticisi : MonoBehaviour
     [Header("Kutuphane Gece Savunma Donusu (Zorunlu)")]
     [Tooltip("Gece basladiginda oyuncu disaridaki haritadaysa otomatik isinlanacagi kutuphane ic noktasi.")]
     [SerializeField] private Transform kutuphaneGeceDonusNoktasi;
+    [Tooltip("Boşsa mevcut sahne içi teleport kullanılır; doluysa kütüphane ayrı Scene olarak yüklenir.")]
+    [SerializeField] private string kutuphaneSceneAdi = "";
+    [SerializeField] private string kutuphaneSceneGirisSpawnId = "giris";
+    [SerializeField] private string kutuphaneSceneDisDonusSpawnId = "kutuphane_dis";
     [SerializeField] private bool kutuphaneKameraSiniriKullan = false;
     [SerializeField] private Vector2 kutuphaneMinBounds = new Vector2(-20f, -20f);
     [SerializeField] private Vector2 kutuphaneMaxBounds = new Vector2(20f, 20f);
@@ -82,6 +86,28 @@ public class BinaGecisYoneticisi : MonoBehaviour
 
     public void KutuphaneyeZorlaDon(string bildirimMesaji = null)
     {
+        if (!string.IsNullOrWhiteSpace(kutuphaneSceneAdi))
+        {
+            string kaynakBinaId = string.IsNullOrWhiteSpace(AktifBinaId) ? DisDunyaId : AktifBinaId;
+            bool basladi = BinaSahneGecisServisi.EnsureExists().TryEnterLocation(
+                kutuphaneSceneAdi,
+                kutuphaneSceneGirisSpawnId,
+                KutuphaneId,
+                kutuphaneSceneDisDonusSpawnId,
+                kaynakBinaId,
+                kameraSiniriUygula: kutuphaneKameraSiniriKullan,
+                kameraMin: kutuphaneMinBounds,
+                kameraMax: kutuphaneMaxBounds);
+            if (ToastNotification.Instance != null)
+            {
+                if (basladi && !string.IsNullOrEmpty(bildirimMesaji))
+                    ToastNotification.Instance.Show(bildirimMesaji, 3.5f);
+                else if (!basladi)
+                    ToastNotification.Instance.Show("Kütüphane Scene geçişi yapılandırılamadı.", 3.5f);
+            }
+            return;
+        }
+
         Vector3 hedef = kutuphaneGeceDonusNoktasi != null ? kutuphaneGeceDonusNoktasi.position : Vector3.zero;
         OyuncuyuTasi(hedef, KutuphaneId, 0, kutuphaneKameraSiniriKullan, kutuphaneMinBounds, kutuphaneMaxBounds, gecisBeklemeAtla: true);
         if (!string.IsNullOrEmpty(bildirimMesaji) && ToastNotification.Instance != null)
@@ -111,6 +137,79 @@ public class BinaGecisYoneticisi : MonoBehaviour
 
         OyuncuyuTasi(hedefKonum, temizHedef, Mathf.Max(0, hedefKatIndex), kameraSiniriUygula, minBounds, maxBounds, gecisBeklemeAtla: false);
         return true;
+    }
+
+    /// <summary>Harita/bina kapılarından ayrı lokasyon Scene'ine geçiş.</summary>
+    public bool SahneGecisiYap(
+        string sceneAdi,
+        string spawnId,
+        string hedefBinaId,
+        string donusSpawnId,
+        string modId,
+        bool geceKilitliKapi,
+        bool kameraSiniriUygula,
+        Vector2 minBounds,
+        Vector2 maxBounds)
+    {
+        if (Time.unscaledTime - sonGecisZamani < gecisBeklemeSuresi) return false;
+
+        string temizHedef = string.IsNullOrWhiteSpace(hedefBinaId) ? DisDunyaId : hedefBinaId.Trim();
+        bool hedefKutuphaneMi = string.Equals(temizHedef, KutuphaneId, StringComparison.OrdinalIgnoreCase);
+        if (geceKilitliKapi && GeceKilidiAktifMi() && !hedefKutuphaneMi)
+        {
+            if (ToastNotification.Instance != null)
+                ToastNotification.Instance.Show("Gece dışarı çıkılamaz — kütüphaneyi savun!", 2.5f);
+            return false;
+        }
+
+        bool basladi = BinaSahneGecisServisi.EnsureExists().TryEnterLocation(
+            sceneAdi,
+            spawnId,
+            temizHedef,
+            donusSpawnId,
+            AktifBinaId,
+            modId,
+            kameraSiniriUygula,
+            minBounds,
+            maxBounds);
+        if (basladi) sonGecisZamani = Time.unscaledTime;
+        return basladi;
+    }
+
+    /// <summary>İç mekân çıkış kapısından, son giriş Scene'ine döner.</summary>
+    public bool OncekiSahneyeDon(
+        string hedefBinaId,
+        bool geceKilitliKapi,
+        bool kameraSiniriUygula,
+        Vector2 minBounds,
+        Vector2 maxBounds)
+    {
+        if (Time.unscaledTime - sonGecisZamani < gecisBeklemeSuresi) return false;
+
+        string temizHedef = string.IsNullOrWhiteSpace(hedefBinaId) ? DisDunyaId : hedefBinaId.Trim();
+        bool hedefKutuphaneMi = string.Equals(temizHedef, KutuphaneId, StringComparison.OrdinalIgnoreCase);
+        if (geceKilitliKapi && GeceKilidiAktifMi() && !hedefKutuphaneMi)
+        {
+            if (ToastNotification.Instance != null)
+                ToastNotification.Instance.Show("Gece dışarı çıkılamaz — kütüphaneyi savun!", 2.5f);
+            return false;
+        }
+
+        bool basladi = BinaSahneGecisServisi.EnsureExists().TryReturnToPreviousLocation(
+            temizHedef,
+            kameraSiniriUygula,
+            minBounds,
+            maxBounds);
+        if (basladi) sonGecisZamani = Time.unscaledTime;
+        return basladi;
+    }
+
+    /// <summary>Scene geçişi tamamlanınca aktif bina/kat bilgisini ve dinleyicileri günceller.</summary>
+    public void SahneKonumunuGuncelle(string binaId, int katIndex)
+    {
+        AktifBinaId = string.IsNullOrWhiteSpace(binaId) ? DisDunyaId : binaId.Trim();
+        AktifKatIndex = Mathf.Max(0, katIndex);
+        OnBolgeDegisti?.Invoke(AktifBinaId, AktifKatIndex);
     }
 
     public void DisDunyaSinirlariniGuncelle(Vector2 minBounds, Vector2 maxBounds)

@@ -1,12 +1,12 @@
-using System.Collections;
+﻿using System.IO;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
 namespace Madness.Mods
 {
     /// <summary>
-    /// Modun içindeki sahneyi AssetBundle'dan yükler.
-    /// Sahne Build Settings'te olmak zorunda değil.
+    /// Modun içindeki sahneleri AssetBundle'dan yükler veya bina geçiş servisine
+    /// bundle içindeki sahnenin yolunu verir. Bundle, sahne kullanıldığı sürece yükte kalır.
     /// </summary>
     public static class ModSceneLoader
     {
@@ -26,19 +26,17 @@ namespace Madness.Mods
                 return false;
             }
 
-            string target = null;
-            if (!string.IsNullOrWhiteSpace(sceneName))
+            string target = ResolveScenePath(scenes, sceneName);
+            if (string.IsNullOrWhiteSpace(target))
             {
-                foreach (var s in scenes)
-                    if (s.EndsWith(sceneName + ".unity") || System.IO.Path.GetFileNameWithoutExtension(s) == sceneName)
-                    { target = s; break; }
+                Debug.LogError("[ModSceneLoader] Bundle içinde istenen Scene bulunamadı: " + modId + " / " + sceneName);
+                return false;
             }
-            if (target == null) target = scenes[0];
 
             var context = ModEventBus.Publish(new WorldLoadContext
             {
                 WorldId = modId,
-                SceneName = System.IO.Path.GetFileNameWithoutExtension(target),
+                SceneName = Path.GetFileNameWithoutExtension(target),
                 Additive = additive
             });
             if (context.CancelLoad) return false;
@@ -46,6 +44,53 @@ namespace Madness.Mods
             SceneManager.LoadScene(target, additive ? LoadSceneMode.Additive : LoadSceneMode.Single);
             Debug.Log("[ModSceneLoader] Sahne yüklendi: " + target);
             return true;
+        }
+
+        /// <summary>
+        /// Mod AssetBundle içindeki istenen Scene'in asset path'ini döndürür.
+        /// Bina geçiş servisi bunu Additive yükleyip çıkışta eski lokasyonu boşaltır.
+        /// </summary>
+        public static bool TryResolveScenePath(string modId, string sceneName, out string scenePath)
+        {
+            scenePath = null;
+            if (string.IsNullOrWhiteSpace(modId)) return false;
+
+            AssetBundle bundle = ModAssetLoader.LoadBundle(modId.Trim());
+            if (bundle == null) return false;
+
+            string[] scenes = bundle.GetAllScenePaths();
+            if (scenes == null || scenes.Length == 0) return false;
+
+            if (string.IsNullOrWhiteSpace(sceneName))
+            {
+                scenePath = scenes[0];
+                return true;
+            }
+
+            string wanted = sceneName.Trim();
+            for (int i = 0; i < scenes.Length; i++)
+            {
+                bool exactName = string.Equals(Path.GetFileNameWithoutExtension(scenes[i]), wanted, System.StringComparison.OrdinalIgnoreCase);
+                bool exactPath = scenes[i].EndsWith(wanted + ".unity", System.StringComparison.OrdinalIgnoreCase);
+                if (exactName || exactPath)
+                {
+                    scenePath = scenes[i];
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        private static string ResolveScenePath(string[] scenes, string sceneName)
+        {
+            if (string.IsNullOrWhiteSpace(sceneName)) return scenes[0];
+
+            for (int i = 0; i < scenes.Length; i++)
+                if (string.Equals(Path.GetFileNameWithoutExtension(scenes[i]), sceneName.Trim(), System.StringComparison.OrdinalIgnoreCase) ||
+                    scenes[i].EndsWith(sceneName.Trim() + ".unity", System.StringComparison.OrdinalIgnoreCase))
+                    return scenes[i];
+
+            return null;
         }
 
         public static string[] ListScenes(string modId)

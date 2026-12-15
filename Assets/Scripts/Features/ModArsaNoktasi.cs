@@ -1,4 +1,4 @@
-// ModArsaSistemi.cs — Modlanabilir bos ev/dukkan arsalari (hazir sablon YOK — her mod kendi sprite & katlarini kurar)
+﻿// ModArsaSistemi.cs — Modlanabilir bos ev/dukkan arsalari (hazir sablon YOK — her mod kendi sprite & katlarini kurar)
 // NJG Games | Delilik | Unity 6 | UTF-8 with BOM
 using UnityEngine;
 using Madness.Mods;
@@ -23,11 +23,16 @@ public class ModArsaNoktasi : MonoBehaviour
     [SerializeField] private BinaKapisi disKapi;
     [SerializeField] private Transform disCikisNoktasi;
 
+    [Header("Eski mod uyumluluğu")]
+    [Tooltip("Yalnız eski mod paketleri için; açılırsa Scene adı olmayan binalar geçici olarak eski gizli cep sistemini kullanır.")]
+    [SerializeField] private bool eskiIcMekanCebiUyumlulugu = false;
+
     public string ArsaId => arsaId;
     public Transform DisCikisNoktasi => disCikisNoktasi != null ? disCikisNoktasi : transform;
     public bool ModIleAcildiMi { get; private set; }
     public string AktifBinaAdi { get; private set; } = "";
     public string AktifBinaTipi { get; private set; } = "";
+    public string AktifBinaSahnesi { get; private set; } = "";
 
     private GameObject olusturulanIcMekanKoku;
 
@@ -58,6 +63,7 @@ public class ModArsaNoktasi : MonoBehaviour
         ModIleAcildiMi = false;
         AktifBinaAdi = "";
         AktifBinaTipi = "";
+        AktifBinaSahnesi = "";
 
         if (disBinaRenderer != null && bosArsaVarsayilanSprite != null)
             disBinaRenderer.sprite = bosArsaVarsayilanSprite;
@@ -74,6 +80,7 @@ public class ModArsaNoktasi : MonoBehaviour
         ModIleAcildiMi = true;
         AktifBinaAdi = string.IsNullOrWhiteSpace(dto.binaAdi) ? arsaId : dto.binaAdi;
         AktifBinaTipi = string.IsNullOrWhiteSpace(dto.binaTipi) ? "Ev" : dto.binaTipi;
+        AktifBinaSahnesi = dto.sceneName ?? "";
 
         // 1) Modcunun kendi cizdigi dis bina sprite'ini uygula
         if (disBinaRenderer != null &&
@@ -83,7 +90,44 @@ public class ModArsaNoktasi : MonoBehaviour
             disBinaRenderer.sprite = disSprite;
         }
 
-        // 2) Ic mekan cebi (dis haritadan tamamen uzak guvenli koordinat: Y = +2000+)
+        // Yeni mod paketleri her binayı kendi AssetBundle Scene'inde tutar.
+        if (!string.IsNullOrWhiteSpace(dto.sceneName))
+        {
+            string girisSpawnId = string.IsNullOrWhiteSpace(dto.sceneEntrySpawnId) ? "giris" : dto.sceneEntrySpawnId.Trim();
+            string disDonusSpawnId = string.IsNullOrWhiteSpace(dto.exteriorReturnSpawnId)
+                ? dto.arsaId.Trim() + "_return"
+                : dto.exteriorReturnSpawnId.Trim();
+
+            if (disKapi != null)
+            {
+                disKapi.KapiyiSahneyeYapilandir(
+                    dto.sceneName.Trim(),
+                    girisSpawnId,
+                    disDonusSpawnId,
+                    dto.arsaId.Trim(),
+                    dto.ownerModId,
+                    kilitli: false,
+                    geceKilit: true);
+            }
+            else
+            {
+                Debug.LogError("[ModArsaNoktasi] Scene tabanlı mod binasında dış kapı yok: " + dto.arsaId);
+            }
+            return;
+        }
+
+        if (!eskiIcMekanCebiUyumlulugu)
+        {
+            if (disKapi != null)
+                disKapi.KapiyiYapilandir(null, dto.arsaId.Trim(), 0, kilitli: true,
+                    mesaj: "Bu mod binası için ayrı Scene tanımlanmamış.");
+            Debug.LogError("[ModArsaNoktasi] '" + dto.arsaId + "' bina verisinde sceneName boş; her mod binası için ayrı Scene gerekli. Eski cep kullanımı Inspector'dan geçici açılabilir.");
+            return;
+        }
+
+        Debug.LogWarning("[ModArsaNoktasi] '" + dto.arsaId + "' bina verisinde sceneName boş; geçici olarak eski iç mekân cebi kullanılıyor.");
+
+        // 2) Ic mekan cebi (yalnizca eski mod uyumlulugu icin)
         olusturulanIcMekanKoku = new GameObject("ModIcMekan_" + dto.arsaId.Trim());
         Vector3 cepTaban = new Vector3(0f, 2000f + cepIndeksi * 150f, 0f);
         olusturulanIcMekanKoku.transform.position = cepTaban;

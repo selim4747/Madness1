@@ -102,6 +102,21 @@ public class CameraFollow : MonoBehaviour
     {
         minBounds = min;
         maxBounds = max;
+        useBounds = true;
+    }
+
+    /// <summary>Scene tabanli lokasyonlarda kamera sinirlarini acip kapatir.</summary>
+    public void SetBounds(Vector2 min, Vector2 max, bool enabled)
+    {
+        minBounds = min;
+        maxBounds = max;
+        useBounds = enabled;
+    }
+
+    /// <summary>Onceki lokasyondan kalmis sinirlari temizler.</summary>
+    public void ClearBounds()
+    {
+        useBounds = false;
     }
 
     /// <summary>StoryManager/StoryNPCController cagirir: kamera bu hedefe odaklanir.</summary>

@@ -77,6 +77,12 @@ namespace Madness.Mods
         public string binaTipi = "Ev"; // Ev, Dukkan, Atolye
         public string disSpritePath = "";
         public float disPpu = 16f;
+        // Yeni sürümlerde her bina kendi AssetBundle Scene'inde yaşar.
+        public string sceneName = "";
+        public string sceneEntrySpawnId = "giris";
+        public string exteriorReturnSpawnId = "";
+        // Loader tarafından JSON'dan sonra atanır; bina Scene'inin sahibi olan mod.
+        public string ownerModId = "";
         public List<string> sakinNpcler = new List<string>();
         public List<ModBinaKatDto> katlar = new List<ModBinaKatDto>();
     }
